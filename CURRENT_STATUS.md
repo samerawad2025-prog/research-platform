@@ -1,5 +1,13 @@
 # CURRENT_STATUS.md
 
+## Comparison clarity, newest free reader model and keep-alive: 11 December 2026
+
+Production database was found paused on 8 December (Supabase free-plan inactivity) and restored by the founder. A daily GitHub Actions request to `/api/research` (PR #54) now keeps it active and fails visibly if the public API is down.
+
+Comparison (PR #55): checkboxes appear only after Compare studies; the count is capped at the number of listed studies; when AI comparison is refused, the page names each study lacking reader permission and says only its author can allow it. No permission was granted. Financial Dynamics (submitted 16 November under V4, opt-in not chosen) remains without reader permission; V5 submissions receive it through the single agreement checkbox.
+
+Reader, comparison and article drafts use `gemini-4-hydrogen` (Production env, newest free-tier text model per Google's pricing page on 11 December; paid Gemini 4 models stay refused). Extraction stays on `gemini-3.5-flash-lite`. Real reader calls on the permitted record returned exact, correctly attributed quotations in English and Arabic, but 2 of 6 calls failed within about one second. PR #56 logs the failure category to identify the cause before judging the model. To revert, delete both Production variables and redeploy.
+
 ## Single-study follow-up planning: 19 November 2026
 
 Students can open Plan a follow-up study directly on a public paper, without selecting an unrelated second paper. The same compact bilingual planner keeps proposals in browser memory and exports a source-linked plan. One-study exports include the approved abstracts verbatim, a visible one-source limitation and tailored supervisor questions. Comparisons still require two or three studies.
