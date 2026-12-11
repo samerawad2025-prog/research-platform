@@ -7,7 +7,7 @@ import k from './knowledge.module.css'
 export default function Directions({ cards, unavailable }) {
   const { locale } = useLocale(), t = DIRECTIONS_MESSAGES[locale]
   return <div className={s.wrap}>
-    <Link className={s.link} href="/research">{t.browse}</Link>
+    <p className={s.eyebrow}><Link className={s.link} href="/research">{t.browse}</Link></p>
     <header className={s.catalogueHero}><h1 className={s.h1}>{t.title}</h1><p className={s.lead}>{t.intro}</p></header>
     {unavailable && <p role="status">{t.unavailable}</p>}
     {!cards.length && <div className={s.empty}><h2>{t.empty}</h2><p>{t.emptyBody}</p></div>}

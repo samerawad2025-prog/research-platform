@@ -5,4 +5,5 @@
 .table th:first-child{width:9rem}.table thead,.table tbody th{background:var(--surface-raised)}
 .table p{white-space:pre-line;margin-block-start:0}.questions{margin-block:2rem;line-height:1.8}
 .bar{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;padding:1rem;margin-block:1rem;border:1px solid var(--line);border-radius:var(--radius-sm)}
+.inline{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
 .choice{display:flex;gap:.5rem;align-items:center;min-height:44px;cursor:pointer}.choice input{width:20px;height:20px}

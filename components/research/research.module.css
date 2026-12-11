@@ -1,6 +1,6 @@
 /* Public research pages (Phase 3 M5). Logical properties throughout, so
    Arabic mirrors without a second stylesheet; existing tokens only. */
-.wrap { max-width: 64rem; margin-inline: auto; padding: var(--space-6) var(--space-4) var(--space-7); box-sizing: border-box; width: 100%; }
+.wrap { max-width: var(--measure-page); margin-inline: auto; padding: var(--space-6) var(--space-4) var(--space-7); box-sizing: border-box; width: 100%; }
 .narrow { max-width: 46rem; }
 .eyebrow { color: var(--ink-muted); font-size: var(--text-sm); margin: 0 0 var(--space-2); }
 .h1 { font-size: var(--text-2xl); line-height: var(--leading-heading); margin: 0 0 var(--space-3); overflow-wrap: anywhere; }
@@ -15,13 +15,15 @@
 .buttonSecondary { background: var(--surface-raised); color: var(--accent); }
 .layout { display: grid; gap: var(--space-5); grid-template-columns: minmax(0, 1fr); }
 .layout > * { min-width: 0; }
-.filters { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); padding: var(--space-4); margin: 0; display: grid; gap: var(--space-3); align-content: start; }
+.filters { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); padding: var(--space-4); margin: 0; display: grid; gap: var(--space-3); align-content: start; align-self: start; }
 .filters legend { font-weight: 600; padding-inline: var(--space-1); }
 .field { display: grid; gap: var(--space-1); font-size: var(--text-sm); font-weight: 600; min-width: 0; }
 .field select { font: inherit; font-weight: 400; font-size: var(--text-control); min-height: 44px; width: 100%; padding: var(--space-2); border: 1px solid var(--line-control); border-radius: var(--radius-sm); background: var(--surface-raised); color: var(--ink); box-sizing: border-box; }
 .filterActions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .link { color: var(--accent); font-weight: 600; }
 .count { margin: 0 0 var(--space-3); color: var(--ink-muted); font-size: var(--text-sm); }
+.resultsHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); margin-block-end: var(--space-3); }
+.resultsHead .count { margin: 0; }
 .results { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
 .result { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); padding: var(--space-4); }
 .resultTitle { font-size: var(--text-lg); line-height: var(--leading-heading); margin: 0 0 var(--space-1); overflow-wrap: anywhere; }
@@ -69,6 +71,9 @@
 .catalogueHero { position: relative; overflow: hidden; padding: clamp(1.25rem, 4vw, 2.5rem); margin-block-end: var(--space-5); background: var(--identity-navy); color: white; border-radius: var(--radius-lg); border-block-end: 3px solid var(--identity-gold); }
 .catalogueHero .h1, .catalogueHero .lead { position: relative; }
 .catalogueHero .lead { color: #e4edf2; margin: 0; }
+.catalogueHero .filterActions { position: relative; margin-block-start: var(--space-3); column-gap: var(--space-4); }
+.catalogueHero .link { color: white; text-underline-offset: 0.2em; }
+.catalogueHero .link:hover { color: #e4edf2; }
 .confluence { position: absolute; width: 19rem; max-width: 55%; inset-inline-end: -3rem; inset-block-end: -4rem; color: var(--identity-light); opacity: .14; pointer-events: none; }
 .resultsOnly { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .article { margin-inline: auto; }

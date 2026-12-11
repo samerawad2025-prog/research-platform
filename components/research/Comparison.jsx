@@ -12,7 +12,7 @@ export default function Comparison({records,state,question='',terms=[]}) {
  const title=p=>locale==='ar'?p.title_ar||p.title:p.title||p.title_ar
  const rows=[['year',p=>p.year],['institution',p=>name(p.institution)],['unit',p=>name(p.unit)],['type',p=>t[p.document_type]||p.document_type],['degree',p=>p.degree_type]]
  return <div className={s.wrap}>
-  <Link href="/research">{t.browse}</Link>
+  <p className={s.eyebrow}><Link className={s.link} href="/research">{t.browse}</Link></p>
   <header className={s.catalogueHero}><h1 className={s.h1}>{t.title}</h1><p className={s.lead}>{t.intro}</p></header>
   {state!=='ready'?<p role="status" className={s.empty}>{t[state]}</p>:<>
    <p>{t.scope}</p>

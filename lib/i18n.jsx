@@ -303,6 +303,7 @@ export const MESSAGES = {
       empty: 'No country matches that.',
     },
     confirmation: {
+      linkInvalidHeading: 'This link isn’t recognised',
       linkInvalid:
         'We couldn’t find a submission for this link. If you believe this is a mistake, please contact us directly.',
       publication: {
@@ -675,6 +676,7 @@ export const MESSAGES = {
       empty: 'لا توجد دولة مطابقة.',
     },
     confirmation: {
+      linkInvalidHeading: 'تعذّر التعرّف على هذا الرابط',
       linkInvalid:
         'لم نتمكن من العثور على طلب تقديم مرتبط بهذا الرابط. إذا كنت تعتقد أن هناك خطأ، يرجى التواصل معنا مباشرةً.',
       publication: {

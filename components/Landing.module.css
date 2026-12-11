@@ -131,7 +131,7 @@
 }
 
 /* Editorial identity taken from the founder's platform overview. */
-.page { max-width: 68rem; }
+.page { max-width: var(--measure-page); padding-inline: var(--space-4); }
 .hero { position: relative; overflow: hidden; background: var(--identity-navy); color: white; border-radius: var(--radius-lg); border-block-end: 4px solid var(--identity-gold); padding: clamp(1.5rem, 5vw, 4rem); margin-block-end: var(--space-6); }
 .heroContent { position: relative; max-width: 42rem; }
 .hero .title { font-size: clamp(1.75rem, 4vw, 3rem); }

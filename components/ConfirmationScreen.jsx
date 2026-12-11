@@ -723,6 +723,7 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
   if (linkInvalid) {
     return (
       <div className={styles.centered} lang={locale} dir={dir}>
+        <h1 className={styles.noticeHeading}>{t.linkInvalidHeading}</h1>
         <p>{t.linkInvalid}</p>
       </div>
     )
