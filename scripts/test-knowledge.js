@@ -130,6 +130,25 @@ async function run(){
     assert.equal(fx.calls.some(c=>c.name==='knowledge_save_draft'),false)
   }
   await assert.rejects(()=>generate({context,article:true,env:gEnv,fetchImpl:async()=>({ok:true,json:async()=>({candidates:[{finishReason:'STOP',content:{parts:[{text:'not JSON'}]}}]})})}),/provider_invalid_json/)
+  // Overload fallback: only HTTP 500/503 from the chosen model gets one retry on the extraction model.
+  {
+    const logged=[],orig=console.error;console.error=m=>logged.push(String(m))
+    try{
+      const hEnv={...gEnv,GEMINI_READER_MODEL:'gemini-4-hydrogen'}
+      assert.equal(generationProfile(hEnv,false).fallback,'gemini-3.5-flash-lite')
+      assert.equal(generationProfile(gEnv,false).fallback,null,'no fallback to the same model')
+      assert.equal(generationProfile({...hEnv,GEMINI_MODEL:'gemini-4-carbon'},false).fallback,null,'never a paid fallback')
+      const seq=(statuses)=>{const urls=[];return{urls,fetchImpl:async url=>{urls.push(url);const st=statuses[urls.length-1];return st===200?{ok:true,status:200,json:async()=>({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify(good)}]}}]})}:{ok:false,status:st,json:async()=>{throw Error('must not read provider details')}}}}}
+      let f=seq([503,200])
+      assert.deepEqual(await generate({context,question:'test',language:'en',env:hEnv,fetchImpl:f.fetchImpl}),good)
+      assert.equal(f.urls.length,2);assert.ok(f.urls[0].includes('gemini-4-hydrogen'));assert.ok(f.urls[1].includes('gemini-3.5-flash-lite'))
+      assert.deepEqual(JSON.parse(logged.pop()),{stage:'knowledge_reader',outcome:'provider_overloaded_fallback',httpStatus:503,finishReason:null,model:'gemini-4-hydrogen'})
+      f=seq([500,200]);await generate({context,question:'test',language:'en',env:hEnv,fetchImpl:f.fetchImpl});assert.equal(f.urls.length,2)
+      for(const st of [400,404,429]){f=seq([st,200]);await assert.rejects(()=>generate({context,question:'test',language:'en',env:hEnv,fetchImpl:f.fetchImpl}));assert.equal(f.urls.length,1,'no fallback on '+st)}
+      f=seq([503,503]);await assert.rejects(()=>generate({context,question:'test',language:'en',env:hEnv,fetchImpl:f.fetchImpl}),err=>err.model==='gemini-3.5-flash-lite'&&err.message==='provider_unavailable');assert.equal(f.urls.length,2,'at most two requests')
+      f=seq([503,200]);await generate({context,question:'test',language:'en',env:gEnv,fetchImpl:f.fetchImpl}).catch(()=>{});assert.equal(f.urls.length,1,'no fallback without a distinct model')
+    }finally{console.error=orig}
+  }
   // A reader provider failure logs fixed diagnostic fields only, never the question or source.
   {
     const logged=[],orig=console.error;console.error=m=>logged.push(String(m))
