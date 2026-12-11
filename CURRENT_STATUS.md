@@ -1,5 +1,9 @@
 # CURRENT_STATUS.md
 
+## Live reader evaluation on the newest model: 11 December 2026
+
+The reader quality check from November (branch `codex/reader-quality-evaluation`, never opened as a PR) is now a manual-only workflow, `reader-quality-live`, described in `docs/knowledge-validation.md`. Run once against the current production deployment (commit `2af1e59`, `gemini-4-hydrogen` with the overload fallback): 3 of 3 cases passed, with exact quotations, a correct Arabic distinction between proposed and tested, and a correct refusal for a detail the abstract does not contain. No provider errors in this run. This is a smoke check on one record, not a reliability rate; real two-study quality still needs a second record with reader permission.
+
 ## Comparison clarity, newest free reader model and keep-alive: 11 December 2026
 
 Production database was found paused on 8 December (Supabase free-plan inactivity) and restored by the founder. A daily GitHub Actions request to `/api/research` (PR #54) now keeps it active and fails visibly if the public API is down.
