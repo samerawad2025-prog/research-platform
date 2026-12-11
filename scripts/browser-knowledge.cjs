@@ -231,7 +231,12 @@ async function main(){
       await page.screenshot({path:'artifacts/ui/directions-'+locale+'.png',fullPage:true})
       await page.goto(APP+'/research')
       const ct=COMPARISON_MESSAGES[locale]
+      // Comparison is opt-in: no selection checkboxes until the reader asks for it.
+      assert.equal(await page.getByRole('checkbox',{name:ct.select+': '+(locale==='ar'?rec.title_ar:rec.title),exact:true}).count(),0)
+      await page.getByRole('button',{name:ct.start,exact:true}).click()
       await page.getByRole('checkbox',{name:ct.select+': '+(locale==='ar'?rec.title_ar:rec.title),exact:true}).check()
+      const listed=await page.locator('main li h2 a').count()
+      await page.getByText(ct.count(1,Math.min(3,listed)),{exact:true}).waitFor()
       await page.getByRole('checkbox',{name:ct.select+': '+(locale==='ar'?'دراسة متابعة تجريبية':'Synthetic follow-up study'),exact:true}).check()
       await page.getByRole('link',{name:ct.title,exact:true}).click()
       await page.getByRole('table',{name:ct.title,exact:true}).waitFor()

@@ -14,12 +14,12 @@ function Session({records,question,locale}){
   const t=SYNTHESIS_MESSAGES[locale],k=KNOWLEDGE_MESSAGES[locale]
   const ids=records.map(r=>r.public_id).join(',')
   const [available,setAvailable]=useState(null),[answer,setAnswer]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('')
-  const [attempt,setAttempt]=useState(0)
+  const [attempt,setAttempt]=useState(0),[blocked,setBlocked]=useState([])
   const active=useRef(null)
   useEffect(()=>{
     let live=true;const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),10000)
     fetch('/api/knowledge/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'source',ids:ids.split(','),language:locale}),cache:'no-store',signal:ac.signal})
-      .then(async r=>{const data=await r.json();if(live)setAvailable(r.ok&&data.available===true)})
+      .then(async r=>{const data=await r.json();if(live){setAvailable(r.ok&&data.available===true);setBlocked(Array.isArray(data.blocked)?data.blocked:[])}})
       .catch(()=>{if(live)setAvailable(false)}).finally(()=>clearTimeout(timer))
     return()=>{live=false;clearTimeout(timer);ac.abort();if(active.current){clearTimeout(active.current.timer);active.current.ac.abort();active.current=null}}
   },[ids,locale,attempt])
@@ -45,7 +45,9 @@ function Session({records,question,locale}){
   return <section className={s.panel} aria-labelledby="comparison-reader-heading">
     <h2 id="comparison-reader-heading">{t.title}</h2>
     {available===null?<p role="status">{t.checking}</p>:!available?<>
-      <p role="status">{error||t.unavailable}</p>
+      <p role="status">{error||(blocked.length?t.notPermitted:t.unavailable)}</p>
+      {!error&&blocked.length>0&&<ul>{blocked.map(id=>{const r=records.find(x=>x.public_id===id);return <li key={id} dir="auto">{(locale==='ar'?r?.title_ar||r?.title:r?.title||r?.title_ar)||id}</li>})}</ul>}
+      {!error&&blocked.length>0&&<p className={s.hint}>{t.notPermittedHelp}</p>}
       <button type="button" className={s.secondary} onClick={()=>{
         setAvailable(null);setAnswer(null);setError('');setAttempt(n=>n+1)
       }}>{t.retry}</button>

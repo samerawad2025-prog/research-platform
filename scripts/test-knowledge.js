@@ -99,6 +99,8 @@ async function run(){
   assert.equal(generationProfile(gEnv,false).thinkingLevel,'low')
   const split={...gEnv,GEMINI_READER_MODEL:'gemini-3.8-flash',GEMINI_ARTICLE_MODEL:'gemini-3.6-flash'}
   assert.equal(generationProfile(split,false).model,'gemini-3.8-flash')
+  assert.equal(generationProfile({...gEnv,GEMINI_READER_MODEL:'gemini-4-hydrogen'},false).model,'gemini-4-hydrogen')
+  assert.throws(()=>generationProfile({...gEnv,GEMINI_READER_MODEL:'gemini-4-carbon'},false),'paid models stay excluded')
   assert.equal(generationProfile(split,true).model,'gemini-3.6-flash')
   assert.equal(gEnv.GEMINI_MODEL,'gemini-3.5-flash-lite','extraction setting is independent')
   const bodies=[]
