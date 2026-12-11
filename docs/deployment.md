@@ -10,7 +10,8 @@
 | `SUPABASE_SERVICE_ROLE_KEY` | Yes | Server-only. Bypasses RLS. A missing value here once caused an uncaught crash with zero diagnostics (`BUG_HISTORY.md` #4) — now caught explicitly with a clear `config` error. |
 | `AI_PROVIDER` | No, defaults to `mock` | `mock` or `gemini` |
 | `GEMINI_API_KEY` | Only if `AI_PROVIDER=gemini` | |
-| `GEMINI_MODEL` | No, defaults to `gemini-3.6-flash` | Pinned to a specific GA model, not a `-latest` alias (Google's own docs mark `-latest` aliases experimental). Production was set to `gemini-3.5-flash-lite` on 2026-09-21 (`CURRENT_STATUS.md`; not re-read since; see the note below). The code default is stale. |
+| `GEMINI_MODEL` | No, defaults to `gemini-3.5-flash-lite` | Document extraction model. Pinned to a specific model, not a `-latest` alias (Google's own docs mark `-latest` aliases experimental). Production: `gemini-3.5-flash-lite` (confirmed 2026-12-11). Change only after a real-document test. |
+| `GEMINI_READER_MODEL`, `GEMINI_ARTICLE_MODEL` | No, inherit `GEMINI_MODEL` | AI reader/comparison and article drafts. Must be in the free-tier allowlist in `lib/knowledge/gemini.js`; anything else stops before dispatch. Production: both `gemini-4-hydrogen`, Production scope only, set 2026-12-11 (`CURRENT_STATUS.md`). |
 | `GEMINI_MAX_OUTPUT_TOKENS` | No, defaults to `4096` | Explicit on purpose — see `extraction-pipeline.md` |
 | `GEMINI_THINKING_LEVEL` | No, defaults to `low` | `minimal \| low \| medium \| high` |
 | `GEMINI_TIMEOUT_MS` | No, defaults to `45000` | Default lowered from 120000 in `bbebf8b1`. Deleted from production on 2026-09-21 (`CURRENT_STATUS.md`). |
