@@ -232,6 +232,7 @@
   --measure-notice: 520px;   /* centred notices, completion page            */
   --measure-form: 620px;     /* a form being filled in                      */
   --measure-document: 660px; /* a record being read and corrected           */
+  --measure-page: 64rem;     /* site header/footer and public research pages */
 
   /* ---------- focus ring ---------- */
 

@@ -13,14 +13,14 @@ export default function Discovery({question,result}){
  const visible=selected.filter(id=>result.items.some(r=>r.publicId===id))
  function toggle(id){setSelected(ids=>ids.includes(id)?ids.filter(x=>x!==id):visible.length<3?[...visible,id]:visible)}
  return <div className={s.wrap}>
-  <Link className={s.link} href="/research">{t.browse}</Link>
+  <p className={s.eyebrow}><Link className={s.link} href="/research">{t.browse}</Link></p>
   <header className={s.catalogueHero}><h1 className={s.h1}>{t.title}</h1><p className={s.lead}>{t.intro}</p></header>
   <form action="/research/discover" method="get" role="search" aria-label={t.title}>
    <label htmlFor="discovery-question">{t.label}</label>
    <div className={s.search}><input id="discovery-question" name="q" type="search" defaultValue={question} placeholder={t.placeholder} maxLength={200} required dir="auto"/><button className={s.button}>{t.search}</button></div>
   </form>
   <p className={k.hint}>{t.scope}</p>
-  {!question&&<div><p>{t.examples}</p><ul>{[t.example1,t.example2].map(q=><li key={q}><Link href={'/research/discover?q='+encodeURIComponent(q)}>{q}</Link></li>)}</ul></div>}
+  {!question&&<div><p>{t.examples}</p><ul>{[t.example1,t.example2].map(q=><li key={q}><Link href={'/research/discover?q='+encodeURIComponent(q)} lang="en" dir="ltr">{q}</Link></li>)}</ul></div>}
   {!!question&&<section aria-live="polite">
    {!!result.terms.length&&<p>{t.terms}: <bdi>{result.terms.join(' · ')}</bdi></p>}
    {result.unavailable?<p role="alert">{t.unavailable}</p>:<>

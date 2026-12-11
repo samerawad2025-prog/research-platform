@@ -41,9 +41,12 @@
 
 .headerInner,
 .footerInner {
-  max-width: var(--measure-document);
+  /* The widest page column (public research, landing), so the wordmark,
+     page content and footer share one inline-start edge. Narrower reading
+     and form columns sit centred inside it. */
+  max-width: var(--measure-page);
   margin: 0 auto;
-  padding: 0 var(--space-5);
+  padding: 0 var(--space-4);
 }
 
 .headerInner {
@@ -67,8 +70,9 @@
 
 /* The official name, typeset as the wordmark. Identity comes from weight,
    not size or tracking: at 16px bold the English name (~360px) still
-   shares one row with the nav and language toggle inside the 660px
-   content column, where 18px (~405px) pushed them onto a second row.
+   shares one row with the nav and language toggle. That was measured in
+   the former 660px column, where 18px (~405px) pushed them onto a second
+   row; the 64rem column leaves room either way.
 
    Arabic is set one step larger. At the same pixel size Arabic script
    reads optically smaller than Latin, so --text-lg is what gives the two

@@ -61,14 +61,6 @@ export default function Catalogue({ data, filters, error, children }) {
       </header>
 
       {children}
-      {total>1&&!comparing&&<div className={comparisonStyles.bar}>
-        <button className={s.buttonSecondary} type="button" onClick={()=>setComparing(true)}>{comparison.start}</button>
-      </div>}
-      {total>1&&comparing&&<div className={comparisonStyles.bar}>
-        <span role="status">{comparison.count(selected.length,Math.min(3,total))}</span>
-        {selected.length>=2&&<Link className={s.button} href={'/research/compare?ids='+selected.join(',')}>{comparison.title}</Link>}
-        <button className={s.buttonSecondary} type="button" onClick={()=>{setSelected([]);setComparing(false)}}>{comparison.cancel}</button>
-      </div>}
 
       <form action="/research" method="get" role="search" aria-label={c.searchLabel}>
         <div className={s.search}>
@@ -100,7 +92,16 @@ export default function Catalogue({ data, filters, error, children }) {
 
           <section aria-live="polite" aria-busy="false">
             {error && <p role="alert" className={s.error}>{c.error} <Link className={s.link} href={hrefWith(filters, {})}>{c.retry}</Link></p>}
-            {!error && <p className={s.count}>{filters.q ? c.countFor(total, filters.q) : c.count(total)}</p>}
+            {!error && <div className={s.resultsHead}>
+              <p className={s.count}>{filters.q ? c.countFor(total, filters.q) : c.count(total)}</p>
+              {/* Comparison sits with the results it acts on, and is opt-in. */}
+              {total>1&&!comparing&&<button className={s.buttonSecondary} type="button" onClick={()=>setComparing(true)}>{comparison.start}</button>}
+              {total>1&&comparing&&<div className={comparisonStyles.inline}>
+                <span role="status">{comparison.count(selected.length,Math.min(3,total))}</span>
+                {selected.length>=2&&<Link className={s.button} href={'/research/compare?ids='+selected.join(',')}>{comparison.title}</Link>}
+                <button className={s.buttonSecondary} type="button" onClick={()=>{setSelected([]);setComparing(false)}}>{comparison.cancel}</button>
+              </div>}
+            </div>}
             {!error && total === 0 && (
               <div className={s.empty}>
                 <h2 className={s.h2}>{c.emptyTitle}</h2>
@@ -116,7 +117,7 @@ export default function Catalogue({ data, filters, error, children }) {
                       <input type="checkbox" checked={selected.includes(r.public_id)} disabled={selected.length>=3&&!selected.includes(r.public_id)} onChange={()=>toggle(r.public_id)} aria-label={comparison.select+': '+(main?.text||r.public_id)}/>
                       <span>{comparison.select}</span>
                     </label>}
-                    <h2 className={s.resultTitle}><Link href={`/research/${r.public_id}`} lang={main?.lang} dir="auto">{main?.text}</Link></h2>
+                    <h2 className={s.resultTitle} lang={main?.lang} dir="auto"><Link href={`/research/${r.public_id}`}>{main?.text}</Link></h2>
                     {other && <p className={s.altTitle} lang={other.lang} dir="auto">{other.text}</p>}
                     {r.authors.length > 0 && <p className={s.byline} dir="auto">{r.authors.map((a) => a.name).join(locale === 'ar' ? '، ' : ', ')}</p>}
                     {r.snippet && <p className={s.snippet} lang={r.snippet_lang || undefined} dir="auto">{r.snippet}</p>}

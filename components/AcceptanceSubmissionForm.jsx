@@ -466,6 +466,9 @@ export default function AcceptanceSubmissionForm() {
         aria-hidden="true"
       />
 
+      <h1 className={styles.pageHeading}>{ux.pageTitle}</h1>
+      <p className={styles.pageIntro}>{ux.pageIntro}</p>
+
       {recovery && (
         <div className={styles.callout} role="region" aria-labelledby="recovery-heading">
           <h2 id="recovery-heading" className={styles.calloutHeading}>{a.recoveryHeading}</h2>
