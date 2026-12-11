@@ -130,6 +130,19 @@ async function run(){
     assert.equal(fx.calls.some(c=>c.name==='knowledge_save_draft'),false)
   }
   await assert.rejects(()=>generate({context,article:true,env:gEnv,fetchImpl:async()=>({ok:true,json:async()=>({candidates:[{finishReason:'STOP',content:{parts:[{text:'not JSON'}]}}]})})}),/provider_invalid_json/)
+  // A reader provider failure logs fixed diagnostic fields only, never the question or source.
+  {
+    const logged=[],orig=console.error;console.error=m=>logged.push(String(m))
+    try{
+      const fx=fixture(),secretQuestion='Unique private reader question text'
+      const r=await handleKnowledge({...fx,env,clientKey:'198.51.100.7',body:{action:'ask',language:'en',publicId,question:secretQuestion},
+        generate:args=>generate({...args,env:gEnv,fetchImpl:async()=>({ok:false,status:503,json:async()=>{throw Error('must not read provider details')}})})})
+      assert.equal(r.status,503);assert.equal(r.body.reason,'unavailable')
+      assert.equal(logged.length,1)
+      assert.deepEqual(JSON.parse(logged[0]),{stage:'knowledge_reader',outcome:'provider_unavailable',httpStatus:503,finishReason:null,model:generationProfile(gEnv).model})
+      for(const text of [secretQuestion,context.source.abstract,gEnv.GEMINI_API_KEY])assert.ok(!logged[0].includes(text))
+    }finally{console.error=orig}
+  }
 
   // Readiness diagnostics are administrator-only, fail closed, and do not write or generate.
   for(const [record,permission,expected] of [
