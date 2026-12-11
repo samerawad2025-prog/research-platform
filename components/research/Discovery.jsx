@@ -28,7 +28,7 @@ export default function Discovery({question,result}){
      {!result.items.length&&<div className={s.empty}><h2>{t.empty}</h2><p>{t.emptyHelp}</p></div>}
      {result.limited&&<p>{t.limited}</p>}
      {result.items.length>1&&<div className={c.bar}>
-      <span role="status">{ct.count(visible.length)}</span>
+      <span role="status">{ct.count(visible.length,Math.min(3,result.items.length))}</span>
       {visible.length>=2?<Link className={s.button} href={'/research/compare?ids='+visible.join(',')+'&q='+encodeURIComponent(question)}>{ct.title}</Link>:<span>{ct.chooseResults}</span>}
       {!!visible.length&&<button className={s.buttonSecondary} type="button" onClick={()=>setSelected([])}>{ct.clear}</button>}
      </div>}

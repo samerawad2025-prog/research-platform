@@ -57,6 +57,9 @@ async function main(){
  assert.ok(!JSON.stringify(r).includes('PRIVATE'))
  f=setup();r=await handleComparison({...f,env,body:{action:'source',ids:body.ids,language:'ar'}})
  assert.deepEqual(r.body,{available:true,count:2});assert.equal(f.count(),0)
+ // A study without AI permission is named, so the reader sees why; nothing private is returned.
+ f=setup({missing:1});r=await handleComparison({...f,env,body:{action:'source',ids:body.ids,language:'en'}})
+ assert.equal(r.status,404);assert.deepEqual(r.body,{reason:'not_available',blocked:[ids[1]]});assert.equal(f.count(),0);assert.ok(!JSON.stringify(r).includes('PRIVATE'))
  for(const options of [{missing:1},{quota:false},{error:true}]){
   f=setup(options);r=await handleComparison({...f,env,body});assert.ok(r.status>=400);assert.equal(f.count(),0)
  }

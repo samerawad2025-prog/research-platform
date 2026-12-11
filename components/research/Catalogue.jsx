@@ -27,7 +27,7 @@ function hrefWith(filters, change) {
 
 export default function Catalogue({ data, filters, error, children }) {
   const { locale } = useLocale()
-  const [selected,setSelected]=useState([])
+  const [selected,setSelected]=useState([]),[comparing,setComparing]=useState(false)
   const comparison=COMPARISON_MESSAGES[locale]
   function toggle(id){setSelected(ids=>ids.includes(id)?ids.filter(x=>x!==id):ids.length<3?[...ids,id]:ids)}
   const t = messagesFor(locale).research
@@ -61,10 +61,13 @@ export default function Catalogue({ data, filters, error, children }) {
       </header>
 
       {children}
-      {(total>1||selected.length>0)&&<div className={comparisonStyles.bar}>
-        <span role="status">{comparison.count(selected.length)}</span>
-        {selected.length>=2?<Link className={s.button} href={'/research/compare?ids='+selected.join(',')}>{comparison.title}</Link>:<span>{comparison.choose}</span>}
-        {selected.length>0&&<button className={s.buttonSecondary} type="button" onClick={()=>setSelected([])}>{comparison.clear}</button>}
+      {total>1&&!comparing&&<div className={comparisonStyles.bar}>
+        <button className={s.buttonSecondary} type="button" onClick={()=>setComparing(true)}>{comparison.start}</button>
+      </div>}
+      {total>1&&comparing&&<div className={comparisonStyles.bar}>
+        <span role="status">{comparison.count(selected.length,Math.min(3,total))}</span>
+        {selected.length>=2&&<Link className={s.button} href={'/research/compare?ids='+selected.join(',')}>{comparison.title}</Link>}
+        <button className={s.buttonSecondary} type="button" onClick={()=>{setSelected([]);setComparing(false)}}>{comparison.cancel}</button>
       </div>}
 
       <form action="/research" method="get" role="search" aria-label={c.searchLabel}>
@@ -109,7 +112,7 @@ export default function Catalogue({ data, filters, error, children }) {
                 const { main, other } = titles(r, locale)
                 return (
                   <li key={r.public_id} className={s.result}>
-                    {total>1&&<label className={comparisonStyles.choice}>
+                    {total>1&&comparing&&<label className={comparisonStyles.choice}>
                       <input type="checkbox" checked={selected.includes(r.public_id)} disabled={selected.length>=3&&!selected.includes(r.public_id)} onChange={()=>toggle(r.public_id)} aria-label={comparison.select+': '+(main?.text||r.public_id)}/>
                       <span>{comparison.select}</span>
                     </label>}
