@@ -31,7 +31,7 @@ function Session({records,question,locale}){
   async function ask(){
     if(!available||active.current||question.trim().length<3)return
     const request={ac:new AbortController(),timer:null,timedOut:false}
-    active.current=request;request.timer=setTimeout(()=>{request.timedOut=true;request.ac.abort()},35000)
+    active.current=request;request.timer=setTimeout(()=>{request.timedOut=true;request.ac.abort()},60000)
     setBusy(true);setError('');setAnswer(null)
     try{
       const r=await fetch('/api/knowledge/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'ask',ids:ids.split(','),question,language:locale}),cache:'no-store',signal:request.ac.signal})

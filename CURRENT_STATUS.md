@@ -1,5 +1,9 @@
 # CURRENT_STATUS.md
 
+## First real two-study AI comparison: 12 December 2026
+
+A new V5 submission (insurance-company financial performance, k2yv2v9p69bn) was extracted in one pass, confirmed and approved; its reader permission was recorded by the single agreement checkbox. With two permitted public studies, the multi-study reader was tested on real sources for the first time. The single-study reader and an Arabic two-study comparison returned exact, correctly attributed quotations from both studies and kept their methods distinct. An English two-study comparison timed out at the 25-second single-study deadline (logged outcome timeout, gemini-4-hydrogen). Comparison now has a 50-second provider deadline, a 60-second route limit and a 60-second browser wait. Supervisor review of answer quality remains a separate step.
+
 ## Comparison clarity, newest free reader model and keep-alive: 11 December 2026
 
 Production database was found paused on 8 December (Supabase free-plan inactivity) and restored by the founder. A daily GitHub Actions request to `/api/research` (PR #54) now keeps it active and fails visibly if the public API is down.
