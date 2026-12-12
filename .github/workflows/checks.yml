@@ -114,6 +114,9 @@ jobs:
       - name: Public study comparison
         run: node scripts/test-comparison.js
 
+      - name: Research-design rows (verbatim abstract sentences, EN/AR)
+        run: node scripts/test-research-design.js
+
       - name: Private publication status
         run: node scripts/test-publication-status.js
 
