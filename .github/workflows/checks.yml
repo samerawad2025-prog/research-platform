@@ -144,6 +144,15 @@ jobs:
           SUBMISSION_TOKEN_SECRET: synthetic-test-only-secret
           EXTRACTION_MODE: manual
 
+      - name: Deleting a submission, browser checks (synthetic only)
+        run: NODE_PATH="$RUNNER_TEMP/sarp-browser/node_modules" node scripts/browser-deletion.cjs
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:3199
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key
+          ADMIN_REVIEW: enabled
+          PUBLIC_RESEARCH: enabled
+          EXTRACTION_MODE: manual
+
       - name: Save synthetic interface screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -185,3 +194,7 @@ jobs:
         run: node supabase/tests/knowledge-postgres.test.js
       - name: Upgrade existing schema without rewriting existing records
         run: KNOWLEDGE_UPGRADE=1 node supabase/tests/knowledge-postgres.test.js
+      - name: Deleting a submission, migration 0023 on the current schema, real Postgres
+        run: node supabase/tests/deletion-postgres.test.js
+      - name: Deleting a submission, fresh install from schema.sql, real Postgres
+        run: DELETION_FRESH=1 node supabase/tests/deletion-postgres.test.js
