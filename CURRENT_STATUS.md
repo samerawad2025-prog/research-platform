@@ -1,5 +1,11 @@
 # CURRENT_STATUS.md
 
+## Smarter study comparison: 12 December 2026
+
+Comparison now shows research-design rows for every selected study: aim or question, method, sample and setting, key findings, and the limitations or future work the authors state. Each row quotes up to two sentences from the approved abstract, picked by common research wording in English and Arabic. No AI call or reader permission is involved, nothing is rewritten, and an empty row says the abstract does not state it. The page discloses that wording-based picking can miss or misplace a sentence. The full abstract is folded under "Show full abstract". The reading brief carries the same rows.
+
+The AI reader now answers the reader's question study by study, above the table: for each study it says whether the abstract addresses the question (yes, partly, no), gives one sentence with exact supporting quotations, and then up to three cross-study relations that each cite two studies. A "no" carries no model text. Studies whose authors have not allowed AI reading are no longer a blocker for the others: they are named and never sent to the provider, and the rest are answered. One explicit click still makes exactly one provider call within the existing 10-per-client and 50-per-day caps. No migration, permission, provider or cost change. Checked on the three live public abstracts through a local stub; real Gemini output for the new answer shape is still to be reviewed after release.
+
 ## First real two-study AI comparison: 12 December 2026
 
 A new V5 submission (insurance-company financial performance, k2yv2v9p69bn) was extracted in one pass, confirmed and approved; its reader permission was recorded by the single agreement checkbox. With two permitted public studies, the multi-study reader was tested on real sources for the first time. The single-study reader and an Arabic two-study comparison returned exact, correctly attributed quotations from both studies and kept their methods distinct. An English two-study comparison timed out at the 25-second single-study deadline (logged outcome timeout, gemini-4-hydrogen). Comparison now has a 50-second provider deadline, a 60-second route limit and a 60-second browser wait. Supervisor review of answer quality remains a separate step.

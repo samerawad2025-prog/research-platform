@@ -67,14 +67,16 @@ async function main(){
         if(u.pathname==='/api/admin/metrics-exclusion')return json(route,{ok:true})
         if(u.pathname==='/api/knowledge/compare'){
           const b=req.postDataJSON()
-          if(b.action==='source')return comparisonMode==='unavailable'?json(route,{reason:'unavailable'},503):json(route,{available:true,count:2})
+          const other='abcdefghjkmp',partial=comparisonMode==='partial'
+          if(b.action==='source')return comparisonMode==='unavailable'?json(route,{reason:'unavailable'},503):json(route,{available:true,count:partial?1:2,blocked:partial?[other]:[]})
           comparisonCalls.push(b)
           if(comparisonMode==='changed')return json(route,{reason:'source_changed'},409)
-          if(comparisonMode==='insufficient')return json(route,{insufficient:true,claims:[],covered:0,count:2})
-          return json(route,{insufficient:false,count:2,covered:2,claims:[{kind:'comparison',text:'Synthetic comparison of the selected studies.',evidence:[
-            {publicId:PID,source:locale==='ar'?'abstract_ar':'abstract',quote:locale==='ar'?rec.abstract_ar:rec.abstract},
-            {publicId:'abcdefghjkmp',source:'abstract',quote:rec.abstract}
-          ]}]})
+          const quote={source:locale==='ar'?'abstract_ar':'abstract',quote:locale==='ar'?rec.abstract_ar:rec.abstract}
+          const first={publicId:PID,addresses:'yes',text:'Synthetic answer for the first study.',evidence:[{publicId:PID,...quote}]}
+          if(comparisonMode==='insufficient')return json(route,{answers:[{...first,addresses:'no',text:'',evidence:[]},{publicId:other,addresses:'no',text:'',evidence:[]}],relations:[],addressed:0,count:2,blocked:[]})
+          if(partial)return json(route,{answers:[first],relations:[],addressed:1,count:1,blocked:[other]})
+          return json(route,{answers:[first,{publicId:other,addresses:'partly',text:'Synthetic partial answer for the second study.',evidence:[{publicId:other,source:'abstract',quote:rec.abstract}]}],
+            relations:[{text:'Synthetic comparison of the selected studies.',evidence:[{publicId:PID,...quote},{publicId:other,source:'abstract',quote:rec.abstract}]}],addressed:2,count:2,blocked:[]})
         }
         if(u.pathname==='/api/knowledge'){
           const b=req.postDataJSON()
@@ -130,6 +132,10 @@ async function main(){
       await page.getByRole('rowheader',{name:focused.passages,exact:true}).waitFor()
       assert.equal(new URL(page.url()).searchParams.get('q'),locale==='ar'?'كيف شملت الدراسة مزرعة؟':'How did the study survey farms?')
       assert.equal(await page.locator('table blockquote').count(),2)
+      // Research-design rows quote the abstract without any AI request.
+      for(const row of ['aim','method','sample','findings','limits'])await page.getByRole('rowheader',{name:focused[row],exact:true}).waitFor()
+      assert.ok(await page.getByRole('row',{name:new RegExp(focused.sample)}).getByText(locale==='ar'?rec.abstract_ar:rec.abstract,{exact:true}).count()>=1)
+      await page.getByText(focused.limitsAbsent,{exact:true}).first().waitFor()
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
       await page.screenshot({path:'artifacts/ui/focused-comparison-'+locale+'.png',fullPage:true})
       const briefLink=page.getByRole('link',{name:focused.downloadBrief,exact:true})
@@ -188,16 +194,24 @@ async function main(){
       await page.getByText(st.coverage(2,2),{exact:true}).waitFor()
       assert.deepEqual(comparisonCalls[0].ids,[PID,'abcdefghjkmp'])
       assert.equal(comparisonCalls[0].language,locale)
-      await page.getByText(st.evidence,{exact:true}).click()
       const aiPanel=page.getByRole('region',{name:st.title,exact:true})
-      assert.equal(await aiPanel.locator('blockquote').count(),2)
+      await aiPanel.getByText(st.yes,{exact:true}).waitFor()
+      await aiPanel.getByText(st.partly,{exact:true}).waitFor()
+      await aiPanel.getByRole('heading',{name:st.relations,exact:true}).waitFor()
+      // The per-study answers sit above the table, so the question leads the page.
+      assert.ok(await page.evaluate(()=>{const r=document.getElementById('comparison-reader-heading'),t=document.querySelector('table');return !!(r.compareDocumentPosition(t)&Node.DOCUMENT_POSITION_FOLLOWING)}))
+      await aiPanel.getByText(st.evidence,{exact:true}).first().click()
+      assert.equal(await aiPanel.locator('blockquote').count(),4)
       assert.ok((await aiPanel.locator('a[href^="/research/"]').first().getAttribute('href')).includes(PID+'#abstract-'))
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
       await page.screenshot({path:'artifacts/ui/multi-study-reader-'+locale+'.png',fullPage:true})
       comparisonMode='insufficient'
       await page.getByRole('button',{name:st.ask,exact:true}).click()
-      await page.getByText(st.insufficient,{exact:true}).waitFor()
+      await page.getByText(st.none,{exact:true}).waitFor()
       assert.equal(await page.getByText('Synthetic comparison of the selected studies.',{exact:true}).count(),0)
+      assert.equal(await aiPanel.getByText(st.noAnswer,{exact:true}).count(),2)
+      assert.equal(await aiPanel.getByText(st.caution,{exact:true}).count(),0)
+      // A study whose author has not allowed AI reading is named, not answered.
       comparisonMode='changed'
       await page.getByRole('button',{name:st.ask,exact:true}).click()
       await page.getByText(st.changed,{exact:true}).waitFor()
@@ -215,6 +229,14 @@ async function main(){
       await page.getByRole('button',{name:st.ask,exact:true}).click()
       await page.getByText(st.coverage(2,2),{exact:true}).waitFor()
       assert.equal(comparisonCalls.length,asksBeforeRetry+1)
+      comparisonMode='partial'
+      await page.reload()
+      await page.getByText(st.partial(1,2),{exact:true}).waitFor()
+      await page.getByRole('button',{name:st.ask,exact:true}).click()
+      await page.getByText(st.coverage(1,1),{exact:true}).waitFor()
+      await page.getByText(st.blockedStudy,{exact:true}).waitFor()
+      assert.equal(await page.getByText('Synthetic partial answer for the second study.',{exact:true}).count(),0)
+      comparisonMode='normal'
       await page.getByRole('searchbox',{name:focused.question,exact:true}).fill('zzzznomatch')
       await page.getByRole('button',{name:focused.apply,exact:true}).click()
       await page.getByText(focused.noPassage,{exact:true}).first().waitFor()
