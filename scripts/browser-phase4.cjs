@@ -13,6 +13,17 @@ const TOKEN = 'a'.repeat(64)
 const PUBLIC = '/research/abcdefghjkmn'
 const json = (route, data, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) })
 const wait = ms => new Promise(r => setTimeout(r, ms))
+function scorecard(since) {
+  return {
+    snapshot_at: '2026-12-12T12:00:00Z', since, truncated: false,
+    submissions: { started: 5, confirmed: 3, not_confirmed: 2 },
+    processing: { extraction: { pending: 1, processing: 0, completed: 1, partial: 1, failed: 2 }, failure_codes: { api_error: 1, not_research: 1 }, manual_entries: 1, not_research: 1 },
+    review: { pending: 2, needs_changes: 0, reviewed: 0, approved: 1, declined: 0, withdrawn: 0 },
+    backlog: { awaiting_decision: 2, oldest_waiting_days: 8, needs_changes: 0 },
+    reader_permission: { granted: 1, not_granted: 1, no_choice: 3 },
+    activity: { page_view: 7, document_open: 0, document_download: 0, citation_export: 2 },
+  }
+}
 function detail(status = 'approved', revision = 'r1', enabled = true) {
   const approved = status === 'approved'
   return {
@@ -51,6 +62,7 @@ async function run() {
         }))
       })
       let granted = false
+      const scorecardQueries = []
       let d = detail(), saves = [], publication = 'published', publicationCalls = 0
       const failures = []
       const page = await ctx.newPage()
@@ -71,6 +83,10 @@ async function run() {
         if (u.pathname === '/api/admin/me') return json(route, { role: 'administrator', confidentiality_required: false })
         if (u.pathname === '/api/admin/institutions' || u.pathname === '/api/admin/staff') return json(route, [])
         if (u.pathname === '/api/admin/metrics-exclusion') return json(route, { ok: true })
+        if (u.pathname === '/api/admin/scorecard') {
+          scorecardQueries.push(u.searchParams.get('since'))
+          return json(route, scorecard(u.searchParams.get('since')))
+        }
         if (u.pathname === '/api/admin/reviews/' + PAPER) return json(route, d)
         if (u.pathname.endsWith('/decision')) {
           saves.push(req.postDataJSON())
@@ -149,6 +165,21 @@ async function run() {
       assert.equal(await page.getByRole('link', { name: t.review.publicLinkOpen, exact: true }).count(), 0)
       await page.getByRole('button',{name:a.edit,exact:true}).click()
       assert.equal(await page.getByText(t.review.publicLinkOff, { exact: true }).isVisible(), true)
+
+      // Pilot scorecard: administrator navigation, counts, date filter, text copy.
+      const sc=t.scorecard
+      await page.getByRole('link',{name:t.nav.scorecard,exact:true}).click()
+      await page.getByRole('heading',{name:sc.heading,exact:true}).waitFor()
+      await page.getByText(sc.completion(3,5),{exact:true}).waitFor()
+      assert.equal(await page.getByText(sc.days(8),{exact:true}).count(),1,'oldest waiting age shown')
+      assert.equal(await page.getByText(sc.failure.not_research,{exact:true}).count(),1,'failure reasons named in words')
+      assert.ok((await page.locator('pre').innerText()).includes(sc.cohortAll))
+      await page.getByLabel(sc.since,{exact:true}).fill('2026-12-01')
+      await page.getByRole('button',{name:sc.apply,exact:true}).click()
+      await page.getByText(sc.cohortSince('2026-12-01'),{exact:false}).first().waitFor()
+      assert.deepEqual(scorecardQueries,[null,'2026-12-01'])
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'scorecard fits viewport')
+      await page.screenshot({path:'artifacts/ui/scorecard-'+lang+'.png',fullPage:true})
 
       const kt=KNOWLEDGE_MESSAGES[lang]
       publication='not_public'
