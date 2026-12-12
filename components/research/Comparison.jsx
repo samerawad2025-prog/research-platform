@@ -63,7 +63,8 @@ function Ready({records,question,terms,t,locale,title}){
    </li>)}</ol>
   </header>
   <div className={c.toolbar}>
-   <p className={c.scope}>{t.scope}</p>
+   {/* The one caveat the removed question list carried is kept here. */}
+   <p className={c.scope}>{t.scope} {t.narrow}</p>
    <Link className={s.link} href="/research">{t.change}</Link>
   </div>
   <ComparisonReader records={records} question={terms.length?question:''}/>
@@ -98,6 +99,5 @@ function Ready({records,question,terms,t,locale,title}){
    </div>
    <ResearchPlan records={records} question={question}/>
   </section>
-  <section className={c.questions}><h2>{t.questions}</h2><ul>{t.prompts.map(p=><li key={p}>{p}</li>)}</ul><p>{t.narrow}</p></section>
  </>
 }
