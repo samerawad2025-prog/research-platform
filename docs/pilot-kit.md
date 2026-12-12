@@ -123,6 +123,8 @@ Report counts with denominators, even when small. Do not put participant-level r
 | Processing quality | Field categories corrected and extraction failures, with counts |
 | Platform activity | Existing page/document/export counts; these include non-pilot activity and are not unique readers or academic citations |
 
+Administrators can read the platform's part of this table at **Review area → Pilot scorecard** (`/admin/scorecard`): submissions started and confirmed, review outcome for confirmed submissions, the backlog and age of the oldest waiting decision, extraction results and failure reasons, hand-entered details, AI reader permission choices and existing activity counts, for submissions started on or after a chosen date. It shows counts only, never titles, names or contacts, and offers a plain-text copy for the weekly notes. Volunteers cannot open it. Participation, usability, review minutes and content coverage are still recorded by hand.
+
 The platform does not currently measure abandoned forms or per-task timings. Record observed starts and timings manually; label unobserved totals unknown. Do not invent a conversion rate from stored submissions alone. Allow for papers started in one week and confirmed in another; report by cohort and snapshot date.
 
 ## Decision after five sessions
