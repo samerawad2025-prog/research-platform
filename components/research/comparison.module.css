@@ -7,3 +7,7 @@
 .bar{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;padding:1rem;margin-block:1rem;border:1px solid var(--line);border-radius:var(--radius-sm)}
 .inline{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
 .choice{display:flex;gap:.5rem;align-items:center;min-height:44px;cursor:pointer}.choice input{width:20px;height:20px}
+.note{font-size:var(--text-sm);color:var(--ink-muted)}
+.table .quote{font-size:var(--text-sm);padding-inline-start:.75rem;border-inline-start:3px solid var(--line);margin-block-end:.75rem}
+.table .absent{font-size:var(--text-sm);color:var(--ink-muted)}
+.full summary{cursor:pointer;min-height:44px;align-content:center;font-weight:600}
