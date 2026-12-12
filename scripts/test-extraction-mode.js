@@ -529,6 +529,36 @@ async function main() {
     }
   })
 
+  await check('permanent rejections record their failure_code (bug N) and stay non-retryable', async () => {
+    const { token, row } = paperRow()
+    const db = makeDb({ papers: [row] })
+    db.files[row.file_path] = Buffer.from('%PDF-synthetic')
+    const s = spies({
+      getProvider: () => ({}),
+      runExtraction: async () => ({ ...extractionReturning('x'), documentType: 'not_research' }),
+    })
+    const res = await call(db, token, { EXTRACTION_MODE: 'automatic', GEMINI_DATA_TERMS: 'paid' }, s)
+    assert.strictEqual(res.status, 422)
+    assert.strictEqual(db.papers[0].extraction_status, 'failed')
+    assert.strictEqual(db.papers[0].document_type, 'not_research')
+    assert.strictEqual(db.papers[0].failure_code, 'not_research')
+    const again = await call(db, token, { EXTRACTION_MODE: 'automatic', GEMINI_DATA_TERMS: 'paid' }, s)
+    assert.strictEqual(again.body.alreadyHandled, true, 'a not-research paper is not claimed again')
+    assert.strictEqual(again.body.retryable, false)
+    assert.strictEqual(s.extractionRuns, 1, 'no second provider run')
+  })
+
+  await check('an unsupported file type records failure_code unsupported_file_type and calls no provider', async () => {
+    const { token, row } = paperRow({ file_path: 'thesis.txt' })
+    const db = makeDb({ papers: [row] })
+    db.files[row.file_path] = Buffer.from('plain text')
+    const res = await call(db, token, { EXTRACTION_MODE: 'automatic', GEMINI_DATA_TERMS: 'paid' })
+    assert.strictEqual(res.status, 422)
+    assert.strictEqual(res.body.reason, 'unsupported_file_type')
+    assert.strictEqual(db.papers[0].failure_code, 'unsupported_file_type')
+    assert.strictEqual(res.spies.extractionRuns, 0)
+  })
+
   await check('a confirmed paper never starts a provider call, whatever its status', async () => {
     const confirmedAt = new Date().toISOString()
     const old = new Date(Date.now() - 10 * 60_000).toISOString()
