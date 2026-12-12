@@ -2,7 +2,7 @@ import {getSupabaseAdmin} from '../../../../lib/supabaseAdminClient'
 import {handleComparison} from '../../../../lib/knowledge/comparison'
 export const dynamic='force-dynamic'
 export const runtime='nodejs'
-export const maxDuration=40
+export const maxDuration=60
 export async function POST(request){
   const headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer'}
   const raw=await request.text()
