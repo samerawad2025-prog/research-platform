@@ -1,5 +1,9 @@
 # CURRENT_STATUS.md
 
+## Administrators can delete a submission: 12 December 2026 (open PR, not applied)
+
+Delete on the review page hides a submission at once from the queue, staff pages, every public path, the AI reader and the researcher's private link; it can be restored for 30 days from Recently deleted, then its files and rows are removed for good, leaving one audit event without title, names or contacts. Migration 0023 (not applied to production; apply before deploying). Tested on local Postgres 16 and in English/Arabic browser checks with synthetic data. See `docs/admin-review.md`, "Deleting a submission".
+
 ## First real two-study AI comparison: 12 December 2026
 
 A new V5 submission (insurance-company financial performance, k2yv2v9p69bn) was extracted in one pass, confirmed and approved; its reader permission was recorded by the single agreement checkbox. With two permitted public studies, the multi-study reader was tested on real sources for the first time. The single-study reader and an Arabic two-study comparison returned exact, correctly attributed quotations from both studies and kept their methods distinct. An English two-study comparison timed out at the 25-second single-study deadline (logged outcome timeout, gemini-4-hydrogen). Comparison now has a 50-second provider deadline, a 60-second route limit and a 60-second browser wait. Supervisor review of answer quality remains a separate step.

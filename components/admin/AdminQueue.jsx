@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { api } from '../../lib/admin/adminClient'
 import { useAdmin, errorText } from './AdminProvider'
+import { RecentlyDeleted } from './AdminDeletion'
 import s from './admin.module.css'
 
 const PAGE = 25
@@ -109,6 +110,7 @@ export default function AdminQueue() {
           <button className={s.secondary} disabled={offset + PAGE >= total} onClick={() => setOffset(offset + PAGE)}>{q.next}</button>
         </div>
       )}
+      {me.role === 'administrator' && <div className={s.recentWrap}><RecentlyDeleted t={t} locale={locale} onChanged={load} /></div>}
     </div>
   )
 }
