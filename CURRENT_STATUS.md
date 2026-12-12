@@ -1,5 +1,9 @@
 # CURRENT_STATUS.md
 
+## First real two-study AI comparison: 12 December 2026
+
+A new V5 submission (insurance-company financial performance, k2yv2v9p69bn) was extracted in one pass, confirmed and approved; its reader permission was recorded by the single agreement checkbox. With two permitted public studies, the multi-study reader was tested on real sources for the first time. The single-study reader and an Arabic two-study comparison returned exact, correctly attributed quotations from both studies and kept their methods distinct. An English two-study comparison timed out at the 25-second single-study deadline (logged outcome timeout, gemini-4-hydrogen). Comparison now has a 50-second provider deadline, a 60-second route limit and a 60-second browser wait. Supervisor review of answer quality remains a separate step.
+
 ## Live reader evaluation on the newest model: 11 December 2026
 
 The reader quality check from November (branch `codex/reader-quality-evaluation`, never opened as a PR) is now a manual-only workflow, `reader-quality-live`, described in `docs/knowledge-validation.md`. Run once against the current production deployment (commit `2af1e59`, `gemini-4-hydrogen` with the overload fallback): 3 of 3 cases passed, with exact quotations, a correct Arabic distinction between proposed and tested, and a correct refusal for a detail the abstract does not contain. No provider errors in this run. This is a smoke check on one record, not a reliability rate; real two-study quality still needs a second record with reader permission.
