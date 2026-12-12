@@ -17,7 +17,9 @@ async function main(){
  const ar=new URLSearchParams({ids:ids.join(','),q:'مزرعة',lang:'ar'})
  r=await readingBrief({sb,params:ar,env,now});assert.equal(r.status,200);assert.ok(r.body.includes('دراسة تجريبية'));assert.ok(r.body.includes('#abstract-ar'))
  assert.ok(r.body.includes(require('../lib/i18nComparison').COMPARISON_MESSAGES.ar.briefDesign))
+ assert.ok(r.body.includes('الدراسة أ: دراسة تجريبية'),'two studies keep the page labels')
  r=await readingBrief({sb,params:new URLSearchParams({ids:ids.join(',')}),env,now});assert.equal(r.status,200);assert.ok(r.body.includes('No question specified.'))
+ assert.ok(r.body.includes('Study B: Synthetic study'))
  // A single public study is enough for a plan, but still requires a fresh read.
  const single=new URLSearchParams({ids:ids[0],lang:'en'})
  const before=reads

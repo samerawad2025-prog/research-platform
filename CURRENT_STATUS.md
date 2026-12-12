@@ -1,5 +1,11 @@
 # CURRENT_STATUS.md
 
+## Two-study comparison with prepared questions: 12 December 2026
+
+A comparison is now exactly two studies, labelled A and B (أ and ب) on every surface: the header, the questions, the details table, the AI explanations, the selection tray and the reading brief. Selection in the catalogue and question search stops at two and keeps the chosen pair in a tray that stays on screen. The comparison API, provider prompt and schema accept two studies only (S1, S2). Older three-study links open a page that offers the three possible pairs instead of failing; the reading brief accepts one or two studies.
+
+There is no free-text question box any more. The page offers up to five prepared questions (aim, method, sample and setting, findings, stated limitations) and shows only those both abstracts address, decided without AI from the quoted research-design rows. A question carried over from question search is offered only when its words match a passage in both abstracts. Each question is answered at once by the two verbatim quotations; "Explain with AI" is an optional second step, one provider call per click within the existing 10-per-client and 50-per-day caps, and a repeated click reuses the answer on the page. Questions left out are named. No migration, permission, provider or cost change.
+
 ## Smarter study comparison: 12 December 2026
 
 Comparison now shows research-design rows for every selected study: aim or question, method, sample and setting, key findings, and the limitations or future work the authors state. Each row quotes up to two sentences from the approved abstract, picked by common research wording in English and Arabic. No AI call or reader permission is involved, nothing is rewritten, and an empty row says the abstract does not state it. The page discloses that wording-based picking can miss or misplace a sentence. The full abstract is folded under "Show full abstract". The reading brief carries the same rows.

@@ -34,6 +34,7 @@ async function main(){
   o=>o.answers[0].evidence=[],
   o=>o.answers[0].evidence=[own(0),own(0)],
   o=>o.answers[0].evidence[0].source='private_file',
+  o=>o.answers[0].study='S3',
   o=>o.answers[0].study='S4',
   o=>o.answers[1].study='S1',
   o=>o.answers.pop(),
@@ -64,7 +65,7 @@ async function main(){
  const units=contexts.map(c=>({...c,source:{abstract:'The area was 40 m².'}}))
  assert.throws(()=>validateComparison({answers:[{...answer(0),evidence:[own(0,'The area was 40 m2.')]},answer(1,'no')],relations:[]},units))
  for(const invalid of [
-  {...body,ids:[ids[0]]},{...body,ids:[ids[0],ids[0]]},{...body,ids:[...ids,ids[0]]},
+  {...body,ids:[ids[0]]},{...body,ids:[ids[0],ids[0]]},{...body,ids},{...body,ids:[...ids,ids[0]]},
   {...body,ids:[ids[0],'private-token']},{...body,question:'a'},{...body,question:'x'.repeat(601)},
   {...body,language:'xx'},{...body,source:'injected'}
  ]){
@@ -100,8 +101,10 @@ async function main(){
  f=setup({output:{answers:[{...answer(0),evidence:[own(0,'Invented')]},answer(1)],relations:[]}})
  r=await handleComparison({...f,env,body});assert.equal(r.status,503);assert.ok(!r.body.answers)
  f=setup();assert.equal((await handleComparison({...f,env:{},body})).status,404);assert.equal(f.calls.length,0)
- f=setup({output:{answers:[answer(0),answer(1),answer(2,'no')],relations:good.relations}});r=await handleComparison({...f,env,body:{...body,ids}})
- assert.equal(r.body.count,3);assert.equal(r.body.addressed,2)
+ // A comparison is exactly two studies: a third is refused before any read.
+ f=setup();r=await handleComparison({...f,env,body:{...body,ids}})
+ assert.equal(r.status,400);assert.equal(f.calls.length,0);assert.equal(f.count(),0)
+ assert.throws(()=>validateComparison({answers:[answer(0),answer(1),answer(2,'no')],relations:good.relations},contexts))
  const huge={rpc:async(name,args)=>({data:name==='consume_submission_rate_limit'?true:{...contexts[0],public_id:args.p_public_id,source:{abstract:'x'.repeat(31000)}}})}
  let hugeCalls=0
  r=await handleComparison({supabase:huge,env,body,generate:async()=>{hugeCalls++;return good}})
@@ -115,6 +118,8 @@ async function main(){
   assert.ok(!JSON.stringify(sent).includes('PRIVATE'));assert.ok(!sent.tools&&!sent.cachedContent)
   assert.ok(sent.systemInstruction.parts[0].text.includes('at least two distinct studies'))
   assert.ok(sent.systemInstruction.parts[0].text.includes('exactly one item per supplied study'))
+  assert.ok(!sent.systemInstruction.parts[0].text.includes('S3'))
+  assert.deepEqual(sent.generationConfig.responseSchema.properties.answers.items.properties.study.enum,['S1','S2'])
   assert.equal(sent.generationConfig.maxOutputTokens,4096)
   return {ok:true,json:async()=>({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify(good)}]}}]})}
  }
@@ -124,10 +129,10 @@ async function main(){
  assert.equal(requests,1)
  await assert.rejects(()=>generateComparison({source:[],question:'test',language:'en',env:gEnv,fetchImpl}))
  assert.equal(requests,1)
- await generateComparison({source:providerSources(contexts),question:'test',language:'en',env:gEnv,fetchImpl})
- assert.equal(requests,2)
+ await assert.rejects(()=>generateComparison({source:providerSources(contexts),question:'test',language:'en',env:gEnv,fetchImpl}),/invalid_source/)
+ assert.equal(requests,1,'three sources are never sent')
  await generateComparison({source:providerSources(contexts.slice(0,1)),question:body.question,language:'en',env:gEnv,fetchImpl})
- assert.equal(requests,3)
- console.log('PASS multi-study reader: per-study answers, permitted-only sources, citations, relations, quotas, freshness and provider isolation')
+ assert.equal(requests,2)
+ console.log('PASS two-study reader: per-study answers, permitted-only sources, citations, relations, quotas, freshness and provider isolation')
 }
 main().catch(e=>{console.error(e);process.exitCode=1})
