@@ -1,0 +1,33 @@
+name: reader-quality-live
+# Manual only. Each run makes three real reader requests against the live
+# site (free-tier Gemini, counted against the site's normal AI limits).
+# No submissions, writes, private data or secrets are involved.
+on:
+  workflow_dispatch:
+    inputs:
+      public_id:
+        description: Public record ID that has AI reader permission
+        required: true
+        default: frsp3vfhk6zq
+        type: string
+      unpermitted_id:
+        description: Optional public record ID that must stay unavailable to the reader (leave empty to skip)
+        required: false
+        default: 3tgtqz6e69bf
+        type: string
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Evaluate live reader answers (structure only; read the printed answers)
+        run: node scripts/evaluate-reader-live.cjs
+        env:
+          READER_PUBLIC_ID: ${{ inputs.public_id }}
+          READER_UNPERMITTED_ID: ${{ inputs.unpermitted_id }}
