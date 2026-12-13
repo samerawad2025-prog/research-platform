@@ -151,6 +151,7 @@ export default function AdminProvider({ children }) {
         {phase === 'ready' && me && (
           <nav className={s.nav} aria-label={t.areaName}>
             <Link href="/admin">{t.nav.queue}</Link>
+            {me.role === 'administrator' && <Link href="/admin/scorecard">{t.nav.scorecard}</Link>}
             {me.role === 'administrator' && <Link href="/admin/settings">{t.nav.settings}</Link>}
             <span className={s.spacer} />
             <span className={s.muted}>{t.nav.signedInAs(t.roles[me.role])}</span>

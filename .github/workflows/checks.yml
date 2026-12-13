@@ -86,6 +86,9 @@ jobs:
       - name: Admin review handlers (Phase 3 M4)
         run: node scripts/test-admin-handlers.js
 
+      - name: Pilot scorecard (Phase 4 M2)
+        run: node scripts/test-admin-scorecard.js
+
       - name: Public research pages and files (Phase 3 M5)
         run: node scripts/test-public.js
 
@@ -99,6 +102,9 @@ jobs:
         run: node scripts/test-consent-handoff.js
       - name: Multi-study reader gates and source citations
         run: node scripts/test-knowledge-comparison.js
+
+      - name: Pass-2 text selection for DOCX (keyword scan)
+        run: node scripts/test-keyword-scan.js
 
       - name: Reviewed research directions and source eligibility
         run: node scripts/test-directions.js
