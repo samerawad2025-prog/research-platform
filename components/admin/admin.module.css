@@ -70,3 +70,4 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .sectionBody { padding-block-start: var(--space-3); }
 .documentDetails { margin-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
 .section [id] { scroll-margin-block-start: 1rem; }
+.scoreSub { margin-block: var(--space-4) var(--space-2); font-size: var(--text-base); }
