@@ -174,6 +174,12 @@ async function main() {
     assert.ok(!log.includes('private detail') && !JSON.stringify(r.body).includes('private detail'))
   })
 
+  await check('deleted submissions (migration 0023) leave the scorecard at once, with their review and permission rows', () => {
+    const deleted = { id: 'x', created_at: '2026-12-08T08:00:00Z', metadata_confirmed_at: '2026-12-08T09:00:00Z', extraction_status: 'completed', failure_code: null, manual_entry_source: null, document_type: 'thesis', deleted_at: '2026-12-09T00:00:00Z' }
+    const withDeleted = buildScorecard({ papers: [...PAPERS, deleted], reviews: [...REVIEWS, { paper_id: 'x', status: 'pending' }], permissions: [...PERMISSIONS, { id: 9, paper_id: 'x', granted: true }], activity: ACTIVITY, since: '2026-12-01', now: NOW })
+    assert.deepStrictEqual(withDeleted, card(), 'identical to the scorecard without the deleted submission')
+  })
+
   if (failed) {
     console.error(`\n${failed} check(s) failed.`)
     process.exit(1)

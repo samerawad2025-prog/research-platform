@@ -2,7 +2,7 @@
 
 ## Administrators can delete a submission: 12 December 2026 (open PR, not applied)
 
-Delete on the review page hides a submission at once from the queue, staff pages, every public path, the AI reader and the researcher's private link; it can be restored for 30 days from Recently deleted, then its files and rows are removed for good, leaving one audit event without title, names or contacts. Migration 0023 (not applied to production; apply before deploying). Tested on local Postgres 16 and in English/Arabic browser checks with synthetic data. See `docs/admin-review.md`, "Deleting a submission".
+Delete on the review page hides a submission at once from the queue, staff pages, every public path, the AI reader and the researcher's private link; it can be restored for 30 days from Recently deleted, then its files and rows are removed for good, leaving one audit event without title, names or contacts. Migration 0023 (not applied to production; apply before deploying). Tested on local Postgres 16 and in English/Arabic browser checks with synthetic data. See `docs/admin-review.md`, "Deleting a submission". The pilot scorecard leaves a deleted submission out from the moment it is deleted (it reads `papers.deleted_at`, so it also needs 0023 first).
 
 ## Pilot scorecard for administrators: 12 December 2026
 
