@@ -2,7 +2,11 @@
 
 Prepared 2026-10-20. Status: materials ready; recruitment and participant sessions have not started. These are proposed operating targets, not measured results or external benchmarks.
 
-## Current scope, 18 November 2026
+## Current scope, 12 December 2026
+
+Three genuine public records are live, two of them with AI reader permission, so a reader can now compare two real studies. Administrators can read the platform's weekly counts at Review area → Pilot scorecard (see "Weekly scorecard" below). The study comparison is being simplified to exactly two studies with prepared questions; describe Task 4 from the live page rather than from memory. New submissions accept Version 5 of the terms, which includes the AI reader and reviewed articles (section 6A), so the author invitation now says so. Still nothing has been sent and no session has taken place.
+
+## Scope as of 18 November 2026
 
 Participation is optional. Contacting submitters, recruiting five people, or collecting feedback is not a prerequisite for development or publication. The cohort sizes and targets below are suggestions for a voluntary evaluation, not mandatory gates. No invitations have been sent. Completed feedback stays private.
 
@@ -20,7 +24,7 @@ Use the live site for genuine deposits only:
 - Submit: https://research-platform-5zpu.vercel.app/submit
 - Browse: https://research-platform-5zpu.vercel.app/research
 
-For demonstrations, use the existing public record. Do not create synthetic papers in Production or republish old test deposits.
+For demonstrations, use the existing public records. Do not create synthetic papers in Production or republish old test deposits.
 
 ## Session script
 
@@ -42,11 +46,11 @@ Observe: finding the form, understanding the choices, upload progress, extractio
 
 ### Task 2: find a paper (all participants)
 
-“Find a paper relevant to your interests. If none is available, find the current published paper and tell me what you can learn from its record.”
+“Find a paper relevant to your interests. If none is available, open one of the published papers and tell me what you can learn from its record.”
 
-«ابحث عن بحث يرتبط باهتماماتك. إذا لم تجد، افتح البحث المنشور حالياً وأخبرني بما فهمته من صفحته.»
+«ابحث عن بحث يرتبط باهتماماتك. إذا لم تجد، افتح أحد البحوث المنشورة وأخبرني بما فهمته من صفحته.»
 
-Record catalogue navigation, search/filter confusion and whether the participant can identify the authors, institution and year. Separate “no relevant content in this small collection” from “could not use search”. Do not imply that a one-record collection proves discovery quality.
+Record catalogue navigation, search/filter confusion and whether the participant can identify the authors, institution and year. Separate “no relevant content in this small collection” from “could not use search”. Do not imply that a collection of a few records proves discovery quality.
 
 ### Task 3: cite and access (all participants)
 
