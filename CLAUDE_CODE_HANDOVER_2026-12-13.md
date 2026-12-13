@@ -77,7 +77,7 @@ Production has RLS on public tables. Browser access is limited to the intended R
 
 ### Administrator
 
-The administrator account is live and tested. Email: sarpcontact2026@gmail.com. Never write or ask for the password in code, a file or a message.
+The administrator account is live and tested. The founder-admin email is already configured in the service. Do not reproduce the address or ask for the password in code, a file or a message.
 
 ## 4. Phase status
 
