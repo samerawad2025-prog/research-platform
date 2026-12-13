@@ -25,7 +25,7 @@ Asks about every currently-missing field, not just whatever triggered it — the
 
 | File type | Input |
 |---|---|
-| DOCX | A non-AI keyword-scan excerpt around a matched marker phrase (`lib/extraction/keywordScan.js`) — a ±300/+500-character window (widened from an original ±100/+400 after the narrower one was proven to truncate a real 6-person researcher list, `BUG_HISTORY.md` #14), or a 12000-character fallback if nothing matches. |
+| DOCX | A non-AI keyword-scan excerpt around a matched marker phrase (`lib/extraction/keywordScan.js`) — a ±300/+500-character window (widened from an original ±100/+400 after the narrower one was proven to truncate a real 6-person researcher list, `BUG_HISTORY.md` #14), or a 12000-character fallback if nothing matches. When some missing fields match and others don't (`year` has no markers on purpose), the unmatched ones get the start of the document, where cover and approval pages live, in a labelled section; the total stays within the same 12000 characters (since 2026-12-13). |
 | PDF | A broader 25-page native slice — no text extraction, same reasoning as pass 1. |
 
 ## Merge

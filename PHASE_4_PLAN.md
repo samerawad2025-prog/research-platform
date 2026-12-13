@@ -123,3 +123,14 @@ Every export rechecks publication eligibility; a missing, withdrawn or mismatche
 
 Hosted checks cover single-source English/Arabic exports, missing abstracts, unavailable or mismatched records, retained notes on failed download, and desktop/mobile interaction. Real supervisor feedback and multi-study Gemini quality remain pending genuine eligible sources. See PR checks and exact deployment for release status.
 
+
+## Progress: 12 December 2026
+
+Released since 19 November: a daily keep-alive for the free-plan production database (PR #54); comparison clarity and the newest free reader model, `gemini-4-hydrogen` (PR #55), with failure logging (PR #56) and an overload fallback to the extraction model (PR #57); a 50-second deadline for two-study comparison (PR #60); Next.js 16.5.1 for critical security advisories plus a manual live reader check (PR #58); recorded reasons for not-research and unsupported-file rejections (PR #59); an administrator Pilot scorecard for the M2 weekly counts (PR #62); and the redrawn Nile confluence art (PR #63).
+
+A second genuine V5 record with reader permission made the first real two-study AI comparison possible; the earlier "second grant" blocker is resolved. Supervisor review of answer quality is still pending.
+
+In progress: comparison limited to two studies with prepared questions both abstracts can answer (PRs #61, #65), and administrator deletion of submissions (PR #64, which needs migration 0023 applied by the founder before merging).
+
+M2 remains open. The pilot kit and invitations were refreshed for V5 consent and the current features; recruitment and sessions are the founder's step. M2 is complete only after real sessions and a findings review.
+

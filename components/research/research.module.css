@@ -74,7 +74,8 @@
 .catalogueHero .filterActions { position: relative; margin-block-start: var(--space-3); column-gap: var(--space-4); }
 .catalogueHero .link { color: white; text-underline-offset: 0.2em; }
 .catalogueHero .link:hover { color: #e4edf2; }
-.confluence { position: absolute; width: 19rem; max-width: 55%; inset-inline-end: -3rem; inset-block-end: -4rem; color: var(--identity-light); opacity: .14; pointer-events: none; }
+.confluence { position: absolute; inset-block-start: 0; inset-inline-end: 0; block-size: 100%; inline-size: min(24rem, 60%); color: var(--identity-light); opacity: .26; pointer-events: none; -webkit-mask-image: linear-gradient(to left, #000 50%, transparent); mask-image: linear-gradient(to left, #000 50%, transparent); }
+.confluence:dir(rtl) { -webkit-mask-image: linear-gradient(to right, #000 50%, transparent); mask-image: linear-gradient(to right, #000 50%, transparent); }
 .resultsOnly { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .article { margin-inline: auto; }
 .article > .h1 { color: var(--identity-navy); font-size: clamp(1.75rem, 3vw, 2.25rem); line-height: 1.35; }
