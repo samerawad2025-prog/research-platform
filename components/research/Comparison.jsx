@@ -3,6 +3,7 @@ import Link from 'next/link'
 import ResearchPlan from './ResearchPlan'
 import ComparisonReader from './ComparisonReader'
 import StudyBadge from './StudyBadge'
+import {named} from './format'
 import {useLocale} from '../LocaleProvider'
 import {COMPARISON_MESSAGES} from '../../lib/i18nComparison'
 import s from './research.module.css'
@@ -39,7 +40,9 @@ function Pick({records,question,t,title}){
  </>
 }
 function Ready({records,question,terms,t,locale,title}){
- const name=x=>x?.[locale==='ar'?'name_ar':'name_en']||x?.name_en||x?.name_ar||''
+ // Shared with the paper page: a unit typed by the submitter is stored as
+ // {text}, not as a named unit, and must not read as "not reported".
+ const name=x=>named(x,locale)||''
  const ids=records.map(p=>p.public_id).join(',')
  const briefHref='/api/public/reading-brief?'+new URLSearchParams({ids,q:question,lang:locale}).toString()
  const lang=field=>field==='abstract_ar'?'ar':'en'

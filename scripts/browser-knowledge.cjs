@@ -20,7 +20,7 @@ async function main(){
   const db=createServer(async(req,res)=>{
     let raw='';for await(const chunk of req)raw+=chunk
     const requested=raw?JSON.parse(raw):{}
-    const other={...rec,public_id:'abcdefghjkmp',title:'Synthetic follow-up study',title_ar:'دراسة متابعة تجريبية'}
+    const other={...rec,public_id:'abcdefghjkmp',title:'Synthetic follow-up study',title_ar:'دراسة متابعة تجريبية',unit:{text:'Synthetic Department of Hydrology'}}
     let data=null,status=200
     if(req.url.endsWith('/public_record'))data=requested.p_public_id===PID?rec:requested.p_public_id==='abcdefghjkmp'?other:null
     else if(req.url.endsWith('/public_catalogue'))data={ok:true,total:2,page:1,limit:20,items:[{...rec,snippet:rec.abstract},{...other,snippet:other.abstract}],facets:{unit:[],year:[],degree:[],type:[]}}
@@ -277,6 +277,8 @@ async function main(){
       await page.getByRole('link',{name:ct.compareNow,exact:true}).click()
       await page.getByRole('table',{name:ct.title,exact:true}).waitFor()
       await page.getByText(ct.scope,{exact:true}).waitFor()
+      // A unit typed by the submitter ({text}) is shown, not "not reported".
+      assert.ok(await page.getByText('Synthetic Department of Hydrology').count()>=1,'typed academic unit shown in record details')
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
       await page.screenshot({path:'artifacts/ui/comparison-'+locale+'.png',fullPage:true})
       await page.goto(APP+'/research/compare?ids='+PID+',abcdefghjkmq')
