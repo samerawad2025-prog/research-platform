@@ -5,6 +5,7 @@ import {useLocale} from '../LocaleProvider'
 import {SYNTHESIS_MESSAGES} from '../../lib/i18nSynthesis'
 import {KNOWLEDGE_MESSAGES} from '../../lib/i18nKnowledge'
 import s from './knowledge.module.css'
+const studyTitle=(r,locale)=>(locale==='ar'?r?.title_ar||r?.title:r?.title||r?.title_ar)||''
 export default function ComparisonReader({records,question}){
   const {locale}=useLocale()
   const ids=records.map(r=>r.public_id)
@@ -16,6 +17,11 @@ function Session({records,question,locale}){
   const [available,setAvailable]=useState(null),[answer,setAnswer]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('')
   const [attempt,setAttempt]=useState(0),[blocked,setBlocked]=useState([])
   const active=useRef(null)
+  const titleOf=r=>studyTitle(r,locale)
+  const evidence=(items,named)=><details><summary>{t.evidence}</summary>{items.map((e,j)=>
+    <div key={j}><blockquote dir="auto">{e.quote}</blockquote>
+      <Link href={'/research/'+e.publicId+'#'+(e.source==='abstract_ar'?'abstract-ar':'abstract-en')} dir="auto">{named?titleOf(records.find(r=>r.public_id===e.publicId)):k.source}</Link>
+    </div>)}</details>
   useEffect(()=>{
     let live=true;const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),10000)
     fetch('/api/knowledge/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'source',ids:ids.split(','),language:locale}),cache:'no-store',signal:ac.signal})
@@ -46,31 +52,37 @@ function Session({records,question,locale}){
     <h2 id="comparison-reader-heading">{t.title}</h2>
     {available===null?<p role="status">{t.checking}</p>:!available?<>
       <p role="status">{error||(blocked.length?t.notPermitted:t.unavailable)}</p>
-      {!error&&blocked.length>0&&<ul>{blocked.map(id=>{const r=records.find(x=>x.public_id===id);return <li key={id} dir="auto">{(locale==='ar'?r?.title_ar||r?.title:r?.title||r?.title_ar)||id}</li>})}</ul>}
-      {!error&&blocked.length>0&&<p className={s.hint}>{t.notPermittedHelp}</p>}
+      {!error&&blocked.length>0&&<details><summary>{t.whichStudies}</summary>
+        <ul>{blocked.map(id=>{const r=records.find(x=>x.public_id===id);return <li key={id} dir="auto">{titleOf(r)||id}</li>})}</ul>
+        <p className={s.hint}>{t.notPermittedHelp}</p>
+      </details>}
       <button type="button" className={s.secondary} onClick={()=>{
         setAvailable(null);setAnswer(null);setError('');setAttempt(n=>n+1)
       }}>{t.retry}</button>
     </>:<>
       <p>{t.scope}</p>
+      {blocked.length>0&&<p className={s.hint}>{t.partial(blocked.length,records.length)}</p>}
       <details><summary>{locale==='ar'?'معالجة السؤال والمصادر':'Question and source processing'}</summary><p>{t.privacy} <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">{locale==='ar'?'شروط Google':'Google terms'}</a></p></details>
       {question.trim().length<3?<p>{t.needQuestion}</p>:<><p dir="auto">{question}</p><button className={s.button} type="button" disabled={busy} onClick={ask}>{busy?k.working:t.ask}</button></>}
       {busy&&<button className={s.button} type="button" onClick={cancel}>{k.cancel}</button>}
       {error&&<p role="alert">{error}</p>}
     </>}
     {answer&&<div aria-live="polite">
-      {answer.insufficient?<p>{t.insufficient}</p>:<>
-        <p className={s.hint}>{t.coverage(answer.covered,answer.count)}</p><p>{t.caution}</p>
-        {answer.claims.map((claim,i)=><div className={s.claim} key={i}>
-          <h3>{t[claim.kind]}</h3><p dir="auto">{claim.text}</p>
-          <details><summary>{t.evidence}</summary>{claim.evidence.map((e,j)=>{
-            const record=records.find(r=>r.public_id===e.publicId)
-            return <div key={j}><blockquote dir="auto">{e.quote}</blockquote>
-              <Link href={'/research/'+e.publicId+'#'+(e.source==='abstract_ar'?'abstract-ar':'abstract-en')} dir="auto">{locale==='ar'?record?.title_ar||record?.title:record?.title||record?.title_ar}</Link>
-            </div>
-          })}</details>
-        </div>)}
-      </>}
+      <p className={s.hint}>{answer.addressed?t.coverage(answer.addressed,answer.count):t.none}</p>
+      {answer.addressed>0&&<p>{t.caution}</p>}
+      <ul className={s.studyAnswers}>{records.map(r=>{
+        const a=answer.answers.find(x=>x.publicId===r.public_id),blockedStudy=!a&&answer.blocked?.includes(r.public_id)
+        if(!a&&!blockedStudy)return null
+        return <li className={s.claim} key={r.public_id}>
+          <h3 dir="auto">{titleOf(r)}</h3>
+          <p className={s.status}>{blockedStudy?t.blockedStudy:t[a.addresses]}</p>
+          {a&&a.addresses==='no'&&<p className={s.hint}>{t.noAnswer}</p>}
+          {a&&a.addresses!=='no'&&<><p dir="auto">{a.text}</p>{evidence(a.evidence)}</>}
+        </li>
+      })}</ul>
+      {answer.relations.length>0&&<><h3>{t.relations}</h3>{answer.relations.map((c,i)=><div className={s.claim} key={i}>
+        <p dir="auto">{c.text}</p>{evidence(c.evidence,true)}
+      </div>)}</>}
     </div>}
   </section>
 }
