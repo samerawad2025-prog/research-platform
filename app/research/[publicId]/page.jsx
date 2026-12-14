@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import RecordView from '../../../components/research/RecordView'
 import { isPublicEnabled, siteOrigin, recordUrl } from '../../../lib/public/server'
 import { citationText } from '../../../lib/public/citation'
+import { scholarTags, jsonLd, jsonLdText } from '../../../lib/public/scholarMeta'
 import { getActivity } from '../../../lib/public/activity'
 import { publicClient } from '../../../lib/public/pageData'
 import { loadRecord, pageLocale } from '../../../lib/public/pageData'
@@ -34,6 +35,8 @@ export async function generateMetadata({ params }) {
     ...(url ? { alternates: { canonical: url } } : {}),
     openGraph: { type: 'article', title, description, ...(url ? { url } : {}), siteName: t.shell?.wordmark },
     twitter: { card: 'summary', title, description },
+    // Google Scholar reads these; the same values in every interface language.
+    other: scholarTags(rec),
   }
 }
 
@@ -48,6 +51,10 @@ export default async function Page({ params }) {
   // the page still renders, saying so.
   const sb = publicClient()
   const act = sb ? await getActivity(sb, r.data.public_id) : { error: true }
-  return <RecordView record={r.data} citation={citationText(r.data, url)} hasUrl={!!url} activity={act.error ? null : act.data} activityError={!!act.error}
-    directions={<Suspense fallback={null}><RelatedDirectionsSection publicId={r.data.public_id} /></Suspense>} />
+  const ld = jsonLdText(jsonLd(r.data, url))
+  return <>
+    {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld }} />}
+    <RecordView record={r.data} citation={citationText(r.data, url)} hasUrl={!!url} activity={act.error ? null : act.data} activityError={!!act.error}
+      directions={<Suspense fallback={null}><RelatedDirectionsSection publicId={r.data.public_id} /></Suspense>} />
+  </>
 }
