@@ -106,6 +106,9 @@ jobs:
       - name: Pass-2 text selection for DOCX (keyword scan)
         run: node scripts/test-keyword-scan.js
 
+      - name: Share image text and share links
+        run: node scripts/test-share-card.js
+
       - name: Reviewed research directions and source eligibility
         run: node scripts/test-directions.js
 

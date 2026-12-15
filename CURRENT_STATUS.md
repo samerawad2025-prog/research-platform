@@ -1,5 +1,11 @@
 # CURRENT_STATUS.md
 
+## Share image and share buttons for each study: 15 December 2026 (open PR)
+
+Launch plan day 2. A shared research link now shows a proper preview. Each public record has a 1200x630 image at `/research/<id>/share.png`, drawn on request from the allowlisted public fields only (title, type, year, up to three authors, unit, institution in English and Arabic) in the navy, gold and al-Mogran identity of the home page. The card is in the language of the record's main title; Arabic is drawn right to left with joined letters (`lib/public/arabicShape.js`, needed because the image library mismeasures Arabic words). The page announces it as `og:image` and `twitter:image` (summary_large_image) only when `PUBLIC_SITE_ORIGIN` is set, with a version parameter that changes when the drawn text changes. The image route reads through the same `public_record()` call as the page, so anything not public is the same neutral 404; it is cached for 10 minutes. Fonts: IBM Plex Sans Arabic (SIL OFL, `assets/fonts/`), about 125 KB, no new npm dependency.
+
+Each record page has a "Share this research" row: WhatsApp, Telegram, Facebook, LinkedIn and X links to each service's own share page with a prefilled message in the reader's language, the device share sheet where the browser has one, and Copy link. No third-party script, widget or tracker is loaded and shares are not counted. Unit checks (`scripts/test-share-card.js`) and the knowledge browser checks (English desktop, Arabic mobile) cover the text, links, meta tags and image response. No migration, permission, provider or cost change.
+
 ## Two-study comparison with prepared questions: 12 December 2026
 
 A comparison is now exactly two studies, labelled A and B (أ and ب) on every surface: the header, the questions, the details table, the AI explanations, the selection tray and the reading brief. Selection in the catalogue and question search stops at two and keeps the chosen pair in a tray that stays on screen. The comparison API, provider prompt and schema accept two studies only (S1, S2). Older three-study links open a page that offers the three possible pairs instead of failing; the reading brief accepts one or two studies.

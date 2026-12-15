@@ -11,6 +11,7 @@ const {COMPARISON_MESSAGES}=require('../lib/i18nComparison')
 const {SUBMISSION_UX}=require('../lib/i18nSubmissionUX')
 const {KNOWLEDGE_MESSAGES}=require('../lib/i18nKnowledge')
 const {SYNTHESIS_MESSAGES}=require('../lib/i18nSynthesis')
+const {PUBLIC_MESSAGES}=require('../lib/i18nPublic')
 const APP='http://127.0.0.1:3101',PID='abcdefghjkmn',PAPER='22222222-2222-4222-8222-222222222222'
 const rec={public_id:PID,title:'Synthetic water study',title_ar:'دراسة تجريبية للمياه',abstract:'The study surveyed 40 farms.',abstract_ar:'شملت الدراسة 40 مزرعة.',authors:[{name:'Synthetic Author'}],year:2026,setting:'record_abstract',fulltext:null,institution:{name_en:'University of Khartoum'},document_type:'article'}
 const json=(route,data,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)})
@@ -286,6 +287,23 @@ async function main(){
       assert.equal(await page.getByRole('table').count(),0)
       await page.goto(APP+'/research/'+PID)
       await page.getByRole('heading',{name:t.reader}).waitFor()
+      // Launch plan day 2: share links to each service's own page, and the
+      // share image announced to link previews and served as a PNG.
+      const share=PUBLIC_MESSAGES[locale].record.share
+      await page.getByRole('heading',{name:share.title,exact:true}).waitFor()
+      const wa=new URL(await page.locator('a[data-share="whatsapp"]').getAttribute('href'))
+      assert.equal(wa.origin,'https://wa.me')
+      assert.ok(wa.searchParams.get('text').endsWith(' '+APP+'/research/'+PID))
+      assert.ok(wa.searchParams.get('text').includes(locale==='ar'?'«دراسة تجريبية للمياه»':'“Synthetic water study”'))
+      assert.equal(new URL(await page.locator('a[data-share="linkedin"]').getAttribute('href')).searchParams.get('url'),APP+'/research/'+PID)
+      const ogImage=await page.locator('meta[property="og:image"]').getAttribute('content')
+      assert.ok(ogImage.startsWith(APP+'/research/'+PID+'/share.png?v='),ogImage)
+      assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'),'summary_large_image')
+      const img=await page.request.get(ogImage)
+      assert.equal(img.status(),200)
+      assert.equal(img.headers()['content-type'],'image/png')
+      assert.deepEqual([...(await img.body()).subarray(0,4)],[0x89,0x50,0x4e,0x47])
+      assert.equal((await page.request.get(APP+'/research/abcdefghjkmz/share.png')).status(),404)
       // Plan directly from one public record, with no comparison or AI request.
       await page.getByText(plan.title,{exact:true}).click()
       await page.getByText(plan.singleScope,{exact:true}).waitFor()

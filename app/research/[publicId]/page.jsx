@@ -8,6 +8,8 @@ import { getActivity } from '../../../lib/public/activity'
 import { publicClient } from '../../../lib/public/pageData'
 import { loadRecord, pageLocale } from '../../../lib/public/pageData'
 import { messagesFor } from '../../../lib/i18n'
+import { createHash } from 'node:crypto'
+import { cardFingerprint } from '../../../lib/public/shareCard'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,13 +29,17 @@ export async function generateMetadata({ params }) {
   const description = abs.length > 200 ? `${abs.slice(0, 197).trimEnd()}…` : abs
   const origin = siteOrigin()
   const url = origin ? `${origin}/research/${rec.public_id}` : undefined
+  // The share image needs an absolute address, so it is announced only when
+  // the site has its permanent origin. The version changes with its text.
+  const v = createHash('sha256').update(cardFingerprint(rec)).digest('hex').slice(0, 10)
+  const images = origin ? [{ url: `${origin}/research/${rec.public_id}/share.png?v=${v}`, width: 1200, height: 630, alt: title }] : undefined
   return {
     title,
     description,
     robots: origin ? { index: true, follow: true } : { index: false, follow: false },
     ...(url ? { alternates: { canonical: url } } : {}),
-    openGraph: { type: 'article', title, description, ...(url ? { url } : {}), siteName: t.shell?.wordmark },
-    twitter: { card: 'summary', title, description },
+    openGraph: { type: 'article', title, description, ...(url ? { url } : {}), siteName: t.shell?.wordmark, ...(images ? { images } : {}) },
+    twitter: images ? { card: 'summary_large_image', title, description, images } : { card: 'summary', title, description },
   }
 }
 
@@ -48,6 +54,6 @@ export default async function Page({ params }) {
   // the page still renders, saying so.
   const sb = publicClient()
   const act = sb ? await getActivity(sb, r.data.public_id) : { error: true }
-  return <RecordView record={r.data} citation={citationText(r.data, url)} hasUrl={!!url} activity={act.error ? null : act.data} activityError={!!act.error}
+  return <RecordView record={r.data} citation={citationText(r.data, url)} hasUrl={!!url} shareUrl={url} activity={act.error ? null : act.data} activityError={!!act.error}
     directions={<Suspense fallback={null}><RelatedDirectionsSection publicId={r.data.public_id} /></Suspense>} />
 }
