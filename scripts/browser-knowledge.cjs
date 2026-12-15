@@ -11,6 +11,7 @@ const {COMPARISON_MESSAGES}=require('../lib/i18nComparison')
 const {SUBMISSION_UX}=require('../lib/i18nSubmissionUX')
 const {KNOWLEDGE_MESSAGES}=require('../lib/i18nKnowledge')
 const {SYNTHESIS_MESSAGES}=require('../lib/i18nSynthesis')
+const {RELATED_MESSAGES}=require('../lib/i18nRelated')
 const APP='http://127.0.0.1:3101',PID='abcdefghjkmn',PAPER='22222222-2222-4222-8222-222222222222'
 const rec={public_id:PID,title:'Synthetic water study',title_ar:'دراسة تجريبية للمياه',abstract:'The study surveyed 40 farms.',abstract_ar:'شملت الدراسة 40 مزرعة.',authors:[{name:'Synthetic Author'}],year:2026,setting:'record_abstract',fulltext:null,institution:{name_en:'University of Khartoum'},document_type:'article'}
 const json=(route,data,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)})
@@ -286,6 +287,14 @@ async function main(){
       assert.equal(await page.getByRole('table').count(),0)
       await page.goto(APP+'/research/'+PID)
       await page.getByRole('heading',{name:t.reader}).waitFor()
+      // Launch plan day 6: related studies by shared words (none here: the
+      // synthetic catalogue gives every word to every study) with an invitation
+      // to submit; no "left open" panel for an abstract that states no limits.
+      const rel=RELATED_MESSAGES[locale],related=page.locator('section[aria-labelledby="related-heading"]')
+      await related.getByRole('heading',{name:rel.heading,exact:true}).waitFor()
+      await related.getByText(rel.empty,{exact:true}).waitFor()
+      assert.equal(await related.getByRole('link',{name:rel.invite,exact:true}).getAttribute('href'),'/submit')
+      assert.equal(await page.locator('#leaves-open-heading').count(),0)
       // Plan directly from one public record, with no comparison or AI request.
       await page.getByText(plan.title,{exact:true}).click()
       await page.getByText(plan.singleScope,{exact:true}).waitFor()

@@ -109,6 +109,9 @@ jobs:
       - name: Google Scholar tags and JSON-LD for public records
         run: node scripts/test-scholar-meta.js
 
+      - name: Related studies by shared words
+        run: node scripts/test-related-studies.js
+
       - name: Reviewed research directions and source eligibility
         run: node scripts/test-directions.js
 

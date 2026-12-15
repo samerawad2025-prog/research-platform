@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import RelatedDirectionsSection from '../../../components/research/RelatedDirectionsSection'
+import RelatedStudiesSection from '../../../components/research/RelatedStudiesSection'
 import { notFound } from 'next/navigation'
 import RecordView from '../../../components/research/RecordView'
 import { isPublicEnabled, siteOrigin, recordUrl } from '../../../lib/public/server'
@@ -55,6 +56,7 @@ export default async function Page({ params }) {
   return <>
     {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld }} />}
     <RecordView record={r.data} citation={citationText(r.data, url)} hasUrl={!!url} activity={act.error ? null : act.data} activityError={!!act.error}
-      directions={<Suspense fallback={null}><RelatedDirectionsSection publicId={r.data.public_id} /></Suspense>} />
+      directions={<Suspense fallback={null}><RelatedDirectionsSection publicId={r.data.public_id} /></Suspense>}
+      related={<Suspense fallback={null}><RelatedStudiesSection record={r.data} /></Suspense>} />
   </>
 }

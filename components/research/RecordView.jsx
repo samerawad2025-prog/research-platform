@@ -7,13 +7,14 @@
 import Link from 'next/link'
 import KnowledgeReader from './KnowledgeReader'
 import ResearchPlan from './ResearchPlan'
+import LeavesOpen from './LeavesOpen'
 import { useLocale } from '../LocaleProvider'
 import { CONTACT_EMAIL, messagesFor } from '../../lib/i18n'
 import { titles, named, fileSize } from './format'
 import { CitePanel, ActivityPanel, PageViewBeacon } from './CiteAndActivity'
 import s from './research.module.css'
 
-export default function RecordView({ record: r, citation, hasUrl, activity, activityError, directions }) {
+export default function RecordView({ record: r, citation, hasUrl, activity, activityError, directions, related }) {
   const { locale } = useLocale()
   const t = messagesFor(locale).research
   const rt = t.record
@@ -80,9 +81,11 @@ export default function RecordView({ record: r, citation, hasUrl, activity, acti
           </section>
         )}
 
+        <LeavesOpen record={r} />
         <ResearchPlan records={[r]} question="" />
         <KnowledgeReader publicId={r.public_id} />
         {directions}
+        {related}
 
         <CitePanel publicId={r.public_id} text={citation} hasUrl={hasUrl} />
 
