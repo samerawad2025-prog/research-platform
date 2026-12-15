@@ -11,6 +11,7 @@ const {COMPARISON_MESSAGES}=require('../lib/i18nComparison')
 const {SUBMISSION_UX}=require('../lib/i18nSubmissionUX')
 const {KNOWLEDGE_MESSAGES}=require('../lib/i18nKnowledge')
 const {SYNTHESIS_MESSAGES}=require('../lib/i18nSynthesis')
+const {PUBLIC_MESSAGES}=require('../lib/i18nPublic')
 const APP='http://127.0.0.1:3101',PID='abcdefghjkmn',PAPER='22222222-2222-4222-8222-222222222222'
 const rec={public_id:PID,title:'Synthetic water study',title_ar:'دراسة تجريبية للمياه',abstract:'The study surveyed 40 farms.',abstract_ar:'شملت الدراسة 40 مزرعة.',authors:[{name:'Synthetic Author'}],year:2026,setting:'record_abstract',fulltext:null,institution:{name_en:'University of Khartoum'},document_type:'article'}
 const json=(route,data,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)})
@@ -284,6 +285,25 @@ async function main(){
       await page.goto(APP+'/research/compare?ids='+PID+',abcdefghjkmq')
       await page.getByText(ct.missing,{exact:true}).waitFor()
       assert.equal(await page.getByRole('table').count(),0)
+      await page.goto(APP+'/research/'+PID)
+      await page.getByRole('heading',{name:t.reader}).waitFor()
+      // Launch plan day 3: the printable deposit record, public fields only,
+      // with a QR code of the permanent address and the not-a-credential note.
+      const dep=PUBLIC_MESSAGES[locale].record.deposit
+      assert.equal(await page.getByRole('link',{name:dep.link,exact:true}).getAttribute('href'),'/research/'+PID+'/deposit')
+      await page.goto(APP+'/research/'+PID+'/deposit')
+      await page.getByRole('heading',{name:dep.heading,exact:true}).waitFor()
+      await page.getByText(dep.notCredential,{exact:true}).waitFor()
+      await page.getByRole('img',{name:dep.qr,exact:true}).waitFor()
+      await page.getByRole('button',{name:dep.print,exact:true}).waitFor()
+      assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'),'noindex, follow')
+      assert.ok((await page.locator('main').innerText()).includes(APP+'/research/'+PID))
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'deposit record fits viewport')
+      await page.emulateMedia({media:'print'})
+      assert.equal(await page.locator('header').first().isVisible(),false,'site header hidden in print')
+      assert.equal(await page.getByRole('button',{name:dep.print,exact:true}).isVisible(),false,'print button hidden in print')
+      await page.emulateMedia({media:'screen'})
+      assert.equal((await page.request.get(APP+'/research/abcdefghjkmz/deposit')).status(),404)
       await page.goto(APP+'/research/'+PID)
       await page.getByRole('heading',{name:t.reader}).waitFor()
       // Plan directly from one public record, with no comparison or AI request.

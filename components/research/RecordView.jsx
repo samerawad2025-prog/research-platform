@@ -85,6 +85,7 @@ export default function RecordView({ record: r, citation, hasUrl, activity, acti
         {directions}
 
         <CitePanel publicId={r.public_id} text={citation} hasUrl={hasUrl} />
+        <p className={s.muted}><a className={s.link} href={`/research/${r.public_id}/deposit`}>{rt.deposit.link}</a></p>
 
         <details className={s.cite}>
           <summary className={s.citeSummary}>{rt.rightsTitle}</summary>
