@@ -11,6 +11,7 @@ const {COMPARISON_MESSAGES}=require('../lib/i18nComparison')
 const {SUBMISSION_UX}=require('../lib/i18nSubmissionUX')
 const {KNOWLEDGE_MESSAGES}=require('../lib/i18nKnowledge')
 const {SYNTHESIS_MESSAGES}=require('../lib/i18nSynthesis')
+const {LANDING_MESSAGES}=require('../lib/i18nLanding')
 const APP='http://127.0.0.1:3101',PID='abcdefghjkmn',PAPER='22222222-2222-4222-8222-222222222222'
 const rec={public_id:PID,title:'Synthetic water study',title_ar:'دراسة تجريبية للمياه',abstract:'The study surveyed 40 farms.',abstract_ar:'شملت الدراسة 40 مزرعة.',authors:[{name:'Synthetic Author'}],year:2026,setting:'record_abstract',fulltext:null,institution:{name_en:'University of Khartoum'},document_type:'article'}
 const json=(route,data,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)})
@@ -266,6 +267,19 @@ async function main(){
       assert.equal(await page.locator('main article').count(),0)
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
       await page.screenshot({path:'artifacts/ui/directions-'+locale+'.png',fullPage:true})
+      // Launch plan day 5: reasons to submit and live counts of public records
+      // on the home page (2 synthetic studies, 1 named researcher, no full text).
+      const lm=LANDING_MESSAGES[locale]
+      await page.goto(APP)
+      await page.getByRole('heading',{name:lm.whyHeading,exact:true}).waitFor()
+      const statsBand=page.locator('section[aria-labelledby="home-stats"]')
+      await statsBand.getByRole('heading',{name:lm.statsHeading,exact:true}).waitFor()
+      assert.deepEqual(await statsBand.locator('dd').allInnerTexts(),['2','1','2026'])
+      assert.deepEqual(await statsBand.locator('dt').allInnerTexts(),[lm.stats.studies(2),lm.stats.researchers(1),lm.stats.years])
+      assert.equal(await page.locator('section[aria-labelledby="home-why"] li').count(),lm.reasons.length)
+      assert.equal(await page.locator('section[aria-labelledby="home-why"]').getByRole('link',{name:lm.submit,exact:true}).getAttribute('href'),'/submit')
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'home fits viewport')
+      await page.screenshot({path:'artifacts/ui/home-why-'+locale+'.png',fullPage:true})
       await page.goto(APP+'/research')
       const ct=COMPARISON_MESSAGES[locale]
       // Comparison is opt-in: no selection checkboxes until the reader asks for it.

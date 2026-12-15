@@ -1,6 +1,10 @@
 # CURRENT_STATUS.md
 
-## Google Scholar indexing tags: 14 December 2026 (open PR)
+## Why submit and live counts on the home page: 15 December 2026 (open PR)
+
+The home page now gives authors reasons to submit and shows honest live counts. When public pages are enabled and at least one record is public, an "On the platform now" band shows the number of public studies, distinct researchers named on them (by name as recorded) and the years covered, computed by `lib/public/homeStats.js` from the same `public_catalogue()` pages anyone can browse; nothing is estimated, and the band is omitted when the catalogue errors, is too large to page within 1.2 seconds, or is empty. A "Why submit your research here" section lists four reasons (findable and prepared for Google Scholar; correct citations and reference-manager files; the author chooses what is public, keeps copyright and can ask to withdraw, as in the V5 terms §8; little effort, free, no account), the AI-permission note, who can submit, and links to submit and browse. Text lives in `lib/i18nLanding.js` (EN/AR with Arabic dual and plural forms). Checks: `scripts/test-home-stats.js` and the knowledge browser run (EN 1280px, AR 390px). No migration, permission, provider or cost change.
+
+## Google Scholar indexing tags: 14 December 2026
 
 Public paper pages carried only Open Graph text, so Google Scholar had no bibliographic metadata to index. Each public record page now emits Highwire `citation_*` tags (title, every confirmed author in order, year, awarding institution for theses, language, abstract) and a schema.org `Thesis`/`ScholarlyArticle` JSON-LD block, built only from the allowlisted `public_record()` fields by `lib/public/scholarMeta.js`. Nothing is invented (no journal, publisher, DOI or pages). The values are the same in every interface language. There is no `citation_pdf_url`: the public file route answers with a 60-second signed link on another host and is marked noindex, which does not meet Scholar's same-site full-text rule, so Scholar indexes from the complete abstract on the page. Sitemap and robots were already correct (all three public records listed). Unit checks: `scripts/test-scholar-meta.js`; a local production build rendered the tags for the real records in English and Arabic. Indexing itself is Google's and can take weeks.
 
