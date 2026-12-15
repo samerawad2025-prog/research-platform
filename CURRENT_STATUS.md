@@ -1,5 +1,9 @@
 # CURRENT_STATUS.md
 
+## Google Scholar indexing tags: 14 December 2026 (open PR)
+
+Public paper pages carried only Open Graph text, so Google Scholar had no bibliographic metadata to index. Each public record page now emits Highwire `citation_*` tags (title, every confirmed author in order, year, awarding institution for theses, language, abstract) and a schema.org `Thesis`/`ScholarlyArticle` JSON-LD block, built only from the allowlisted `public_record()` fields by `lib/public/scholarMeta.js`. Nothing is invented (no journal, publisher, DOI or pages). The values are the same in every interface language. There is no `citation_pdf_url`: the public file route answers with a 60-second signed link on another host and is marked noindex, which does not meet Scholar's same-site full-text rule, so Scholar indexes from the complete abstract on the page. Sitemap and robots were already correct (all three public records listed). Unit checks: `scripts/test-scholar-meta.js`; a local production build rendered the tags for the real records in English and Arabic. Indexing itself is Google's and can take weeks.
+
 ## Two-study comparison with prepared questions: 12 December 2026
 
 A comparison is now exactly two studies, labelled A and B (أ and ب) on every surface: the header, the questions, the details table, the AI explanations, the selection tray and the reading brief. Selection in the catalogue and question search stops at two and keeps the chosen pair in a tray that stays on screen. The comparison API, provider prompt and schema accept two studies only (S1, S2). Older three-study links open a page that offers the three possible pairs instead of failing; the reading brief accepts one or two studies.
