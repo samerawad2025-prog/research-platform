@@ -106,6 +106,9 @@ jobs:
       - name: Pass-2 text selection for DOCX (keyword scan)
         run: node scripts/test-keyword-scan.js
 
+      - name: Google Scholar tags and JSON-LD for public records
+        run: node scripts/test-scholar-meta.js
+
       - name: Deposit record QR code and wording
         run: node scripts/test-deposit-record.js
 
