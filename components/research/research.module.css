@@ -82,6 +82,7 @@
 .article section[id] { scroll-margin-block-start: 1.5rem; }
 .result { padding: var(--space-5); }
 .resultTitle { line-height: 1.5; }
+.depositLink { display: inline-flex; align-items: center; min-height: 44px; }
 /* Launch plan day 2: sharing, secondary to the research itself. */
 .share { margin: var(--space-5) 0; padding-top: var(--space-4); border-top: 1px solid var(--line); }
 .shareTitle { font-size: var(--text-base); margin: 0 0 var(--space-2); }

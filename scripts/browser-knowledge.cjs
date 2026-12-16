@@ -287,6 +287,25 @@ async function main(){
       assert.equal(await page.getByRole('table').count(),0)
       await page.goto(APP+'/research/'+PID)
       await page.getByRole('heading',{name:t.reader}).waitFor()
+      // Launch plan day 3: the printable deposit record, public fields only,
+      // with a QR code of the permanent address and the not-a-credential note.
+      const dep=PUBLIC_MESSAGES[locale].record.deposit
+      assert.equal(await page.getByRole('link',{name:dep.link,exact:true}).getAttribute('href'),'/research/'+PID+'/deposit')
+      await page.goto(APP+'/research/'+PID+'/deposit')
+      await page.getByRole('heading',{name:dep.heading,exact:true}).waitFor()
+      await page.getByText(dep.notCredential,{exact:true}).waitFor()
+      await page.getByRole('img',{name:dep.qr,exact:true}).waitFor()
+      await page.getByRole('button',{name:dep.print,exact:true}).waitFor()
+      assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'),'noindex, follow')
+      assert.ok((await page.locator('main').innerText()).includes(APP+'/research/'+PID))
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'deposit record fits viewport')
+      await page.emulateMedia({media:'print'})
+      assert.equal(await page.locator('header').first().isVisible(),false,'site header hidden in print')
+      assert.equal(await page.getByRole('button',{name:dep.print,exact:true}).isVisible(),false,'print button hidden in print')
+      await page.emulateMedia({media:'screen'})
+      assert.equal((await page.request.get(APP+'/research/abcdefghjkmz/deposit')).status(),404)
+      await page.goto(APP+'/research/'+PID)
+      await page.getByRole('heading',{name:t.reader}).waitFor()
       // Launch plan day 2: share links to each service's own page, and the
       // share image announced to link previews and served as a PNG.
       const share=PUBLIC_MESSAGES[locale].record.share
