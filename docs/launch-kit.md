@@ -104,4 +104,10 @@ Do not imply university endorsement. The platform is an independent initiative u
   - the first request after a quiet period takes 1.2 to 1.5 seconds (serverless cold start)
 - No change is proposed; the cold start is the cost of the free tier.
 
-Repeat the audit after the launch pull requests merge, since they add pages (deposit record, data page) and panels.
+**Combined rehearsal (16 December, 05:41 UTC).** PRs 71 to 76 were merged together locally, in order, on top of `research-platform`. The audit was then repeated with two extra pages, the deposit record and "Use this data", with share images enabled.
+- axe found no violations on any of the 10 pages, in either language, at either width.
+- Three standalone links were still under 24 pixels: the home page's "Browse the research" and the two deposit-record links. These were fixed in PRs 74 and 72.
+- Unit tests, both browser runs and eslint pass on the combined build.
+- Merging the PRs in order raises one real conflict. PR 71 adds a `shareUrl` prop to the record page and PR 75 adds a `related` prop. Keep both, with a single `RecordView` element and a single function signature. Every other conflict comes from two PRs adding entries at the same spot (status entries, CI steps, browser assertions, CSS rules), and the fix is to keep both sides.
+
+Repeat the audit after the pull requests merge in production.
