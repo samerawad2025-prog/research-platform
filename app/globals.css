@@ -347,3 +347,12 @@ a {
   --identity-gold: #b88b43;
   --identity-light: #bfd6df;
 }
+
+/* A printable page (the deposit record) prints alone: no site header,
+   navigation, skip link or footer around it. */
+@media print {
+  body:has([data-print-root]) header:not([data-print-root] *),
+  body:has([data-print-root]) footer:not([data-print-root] *),
+  body:has([data-print-root]) a[href="#main-content"] { display: none !important; }
+  body:has([data-print-root]), body:has([data-print-root]) main { padding: 0 !important; margin: 0 !important; min-height: 0 !important; background: #fff !important; }
+}

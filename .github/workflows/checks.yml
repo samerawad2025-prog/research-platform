@@ -112,6 +112,12 @@ jobs:
       - name: Catalogue export (CSV, RIS, BibTeX)
         run: node scripts/test-catalogue-export.js
 
+      - name: Deposit record QR code and wording
+        run: node scripts/test-deposit-record.js
+
+      - name: Share image text and share links
+        run: node scripts/test-share-card.js
+
       - name: Reviewed research directions and source eligibility
         run: node scripts/test-directions.js
 
