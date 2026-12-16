@@ -99,7 +99,7 @@ export const MESSAGES = {
       // The toggle always offers the OTHER language, in that language.
       switchTo: 'ar',
       switchLabel: 'العربية',
-      switchAriaLabel: 'عرض الموقع بالعربية',
+      switchAriaLabel: 'عرض الموقع باللغة العربية',
     },
     landing: {
       title: OFFICIAL_NAME.en,
@@ -298,7 +298,7 @@ export const MESSAGES = {
     },
     country: {
       name: (country) => country.name_en,
-      trigger: (name) => `Country: ${name}. Change`,
+      trigger: (name, dial) => `Country: ${name}, ${dial}. Change`,
       search: 'Search country or code',
       empty: 'No country matches that.',
     },
@@ -671,7 +671,7 @@ export const MESSAGES = {
     },
     country: {
       name: (country) => country.name_ar,
-      trigger: (name) => `الدولة: ${name}. تغيير`,
+      trigger: (name, dial) => `الدولة: ${name}، ${dial}. تغيير`,
       search: 'ابحث عن دولة أو رمز',
       empty: 'لا توجد دولة مطابقة.',
     },

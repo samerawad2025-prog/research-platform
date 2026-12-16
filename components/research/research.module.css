@@ -82,3 +82,7 @@
 .article section[id] { scroll-margin-block-start: 1.5rem; }
 .result { padding: var(--space-5); }
 .resultTitle { line-height: 1.5; }
+/* Standalone links meet the 24px minimum target (WCAG 2.2, 2.5.8); the
+   filter shortcuts get the full 44px used for other touch controls. */
+.filterActions .link { display: inline-flex; align-items: center; min-height: 44px; }
+.eyebrow .link { display: inline-block; padding-block: 4px; }

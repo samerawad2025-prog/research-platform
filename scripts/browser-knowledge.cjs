@@ -261,6 +261,11 @@ async function main(){
       await page.goto(APP+'/research/discover?q=zzzznomatch')
       await page.getByRole('heading',{name:dt.empty,exact:true}).waitFor()
       await page.goto(APP+'/research')
+      // Launch day 7 audit: the language button's accessible name contains its
+      // visible word (WCAG 2.5.3), and standalone links meet the 24px target (2.5.8).
+      const toggle=page.locator('header button[lang]')
+      assert.ok((await toggle.getAttribute('aria-label')).split(/\s+/).includes((await toggle.innerText()).trim()),'language button name contains its visible word')
+      for(const link of await page.locator('a[href="/research/discover"],a[href="/research/directions"]').all())assert.ok((await link.boundingBox()).height>=24,'catalogue shortcut target size')
       await page.getByRole('link',{name:DIRECTIONS_MESSAGES[locale].title,exact:true}).click()
       await page.getByRole('heading',{name:DIRECTIONS_MESSAGES[locale].empty,exact:true}).waitFor()
       assert.equal(await page.locator('main article').count(),0)
