@@ -82,3 +82,4 @@
 .article section[id] { scroll-margin-block-start: 1.5rem; }
 .result { padding: var(--space-5); }
 .resultTitle { line-height: 1.5; }
+.depositLink { display: inline-flex; align-items: center; min-height: 44px; }

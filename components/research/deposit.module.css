@@ -2,7 +2,7 @@
    one A4 page in print, in the founder-approved navy and gold identity. */
 .wrap { max-width: 52rem; margin: 0 auto; padding: var(--space-5) var(--space-4) var(--space-7); }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-block-end: var(--space-4); }
-.back { color: var(--accent); font-weight: 600; }
+.back { color: var(--accent); font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
 .print { font: inherit; font-size: var(--text-control); font-weight: 600; min-height: 48px; padding: var(--space-2) var(--space-5); border-radius: var(--radius-sm); cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); }
 .print:hover { background: var(--accent-strong); }
 .hint { flex-basis: 100%; margin: 0; color: var(--ink-muted); font-size: var(--text-sm); }
