@@ -14,6 +14,7 @@ export default async function sitemap() {
   if (r.error || !Array.isArray(r.data)) return []
   return [
     { url: `${origin}/research` },
+    { url: `${origin}/research/data` },
     ...r.data.map((e) => ({ url: `${origin}/research/${e.public_id}`, ...(e.lastmod ? { lastModified: new Date(e.lastmod) } : {}) })),
   ]
 }
