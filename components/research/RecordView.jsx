@@ -11,9 +11,10 @@ import { useLocale } from '../LocaleProvider'
 import { CONTACT_EMAIL, messagesFor } from '../../lib/i18n'
 import { titles, named, fileSize } from './format'
 import { CitePanel, ActivityPanel, PageViewBeacon } from './CiteAndActivity'
+import ShareStudy from './ShareStudy'
 import s from './research.module.css'
 
-export default function RecordView({ record: r, citation, hasUrl, activity, activityError, directions }) {
+export default function RecordView({ record: r, citation, hasUrl, shareUrl, activity, activityError, directions }) {
   const { locale } = useLocale()
   const t = messagesFor(locale).research
   const rt = t.record
@@ -79,6 +80,8 @@ export default function RecordView({ record: r, citation, hasUrl, activity, acti
             </dl>
           </section>
         )}
+
+        <ShareStudy record={r} url={shareUrl} />
 
         <ResearchPlan records={[r]} question="" />
         <KnowledgeReader publicId={r.public_id} />
