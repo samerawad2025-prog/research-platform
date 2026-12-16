@@ -109,6 +109,9 @@ jobs:
       - name: Google Scholar tags and JSON-LD for public records
         run: node scripts/test-scholar-meta.js
 
+      - name: Home page live counts
+        run: node scripts/test-home-stats.js
+
       - name: Catalogue export (CSV, RIS, BibTeX)
         run: node scripts/test-catalogue-export.js
 

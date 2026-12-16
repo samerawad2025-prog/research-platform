@@ -11,6 +11,7 @@ const {COMPARISON_MESSAGES}=require('../lib/i18nComparison')
 const {SUBMISSION_UX}=require('../lib/i18nSubmissionUX')
 const {KNOWLEDGE_MESSAGES}=require('../lib/i18nKnowledge')
 const {SYNTHESIS_MESSAGES}=require('../lib/i18nSynthesis')
+const {LANDING_MESSAGES}=require('../lib/i18nLanding')
 const {DATA_MESSAGES}=require('../lib/i18nData')
 const {PUBLIC_MESSAGES}=require('../lib/i18nPublic')
 const APP='http://127.0.0.1:3101',PID='abcdefghjkmn',PAPER='22222222-2222-4222-8222-222222222222'
@@ -268,6 +269,19 @@ async function main(){
       assert.equal(await page.locator('main article').count(),0)
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
       await page.screenshot({path:'artifacts/ui/directions-'+locale+'.png',fullPage:true})
+      // Launch plan day 5: reasons to submit and live counts of public records
+      // on the home page (2 synthetic studies, 1 named researcher, no full text).
+      const lm=LANDING_MESSAGES[locale]
+      await page.goto(APP)
+      await page.getByRole('heading',{name:lm.whyHeading,exact:true}).waitFor()
+      const statsBand=page.locator('section[aria-labelledby="home-stats"]')
+      await statsBand.getByRole('heading',{name:lm.statsHeading,exact:true}).waitFor()
+      assert.deepEqual(await statsBand.locator('dd').allInnerTexts(),['2','1','2026'])
+      assert.deepEqual(await statsBand.locator('dt').allInnerTexts(),[lm.stats.studies(2),lm.stats.researchers(1),lm.stats.years])
+      assert.equal(await page.locator('section[aria-labelledby="home-why"] li').count(),lm.reasons.length)
+      assert.equal(await page.locator('section[aria-labelledby="home-why"]').getByRole('link',{name:lm.submit,exact:true}).getAttribute('href'),'/submit')
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'home fits viewport')
+      await page.screenshot({path:'artifacts/ui/home-why-'+locale+'.png',fullPage:true})
       // Launch plan day 4: catalogue downloads with the current filters, and
       // "Use this data". Files come from the public catalogue function only.
       const dm=DATA_MESSAGES[locale]
