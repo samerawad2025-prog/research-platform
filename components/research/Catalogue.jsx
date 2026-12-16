@@ -13,10 +13,19 @@ import Link from 'next/link'
 import Confluence from '../Confluence'
 import { DISCOVERY_MESSAGES } from '../../lib/i18nDiscovery'
 import { DIRECTIONS_MESSAGES } from '../../lib/i18nDirections'
+import { DATA_MESSAGES } from '../../lib/i18nData'
 import { useLocale } from '../LocaleProvider'
 import { messagesFor } from '../../lib/i18n'
 import { titles, named } from './format'
 import s from './research.module.css'
+
+// The same filters as the page, without the page number: an export is
+// every matching record, not one page of them.
+function exportHref(filters, format) {
+  const p = new URLSearchParams({ format })
+  for (const [k, v] of Object.entries(filters)) if (k !== 'page' && v !== undefined && v !== null && v !== '') p.set(k, String(v))
+  return `/research/export?${p}`
+}
 
 function hrefWith(filters, change) {
   const next = { ...filters, ...change }
@@ -61,7 +70,7 @@ export default function Catalogue({ data, filters, error, children }) {
         <Confluence className={s.confluence} />
         <h1 className={s.h1}>{c.title}</h1>
         <p className={s.lead}>{c.intro}</p>
-        <div className={s.filterActions}><Link className={s.link} href="/research/discover">{DISCOVERY_MESSAGES[locale].title}</Link><Link className={s.link} href="/research/directions">{DIRECTIONS_MESSAGES[locale].title}</Link></div>
+        <div className={s.filterActions}><Link className={s.link} href="/research/discover">{DISCOVERY_MESSAGES[locale].title}</Link><Link className={s.link} href="/research/directions">{DIRECTIONS_MESSAGES[locale].title}</Link><Link className={s.link} href="/research/data">{DATA_MESSAGES[locale].nav}</Link></div>
       </header>
 
       {children}
@@ -101,6 +110,14 @@ export default function Catalogue({ data, filters, error, children }) {
               {/* Comparison sits with the results it acts on, and is opt-in. */}
               {total>1&&!comparing&&<button className={s.buttonSecondary} type="button" onClick={()=>setComparing(true)}>{comparison.start}</button>}
             </div>}
+            {!error && total > 0 && (
+              <p className={s.muted}>
+                {DATA_MESSAGES[locale].resultsDownload}{' '}
+                {['csv', 'ris', 'bibtex'].map((f, i) => (
+                  <span key={f}>{i > 0 && ' · '}<a className={s.link} href={exportHref(filters, f)} download aria-label={DATA_MESSAGES[locale].resultsDownloadAs(DATA_MESSAGES[locale][f])}>{DATA_MESSAGES[locale][f]}</a></span>
+                ))}
+              </p>
+            )}
             {!error && total === 0 && (
               <div className={s.empty}>
                 <h2 className={s.h2}>{c.emptyTitle}</h2>

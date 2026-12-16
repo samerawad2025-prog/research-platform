@@ -12,6 +12,8 @@ const {SUBMISSION_UX}=require('../lib/i18nSubmissionUX')
 const {KNOWLEDGE_MESSAGES}=require('../lib/i18nKnowledge')
 const {SYNTHESIS_MESSAGES}=require('../lib/i18nSynthesis')
 const {LANDING_MESSAGES}=require('../lib/i18nLanding')
+const {DATA_MESSAGES}=require('../lib/i18nData')
+const {PUBLIC_MESSAGES}=require('../lib/i18nPublic')
 const APP='http://127.0.0.1:3101',PID='abcdefghjkmn',PAPER='22222222-2222-4222-8222-222222222222'
 const rec={public_id:PID,title:'Synthetic water study',title_ar:'دراسة تجريبية للمياه',abstract:'The study surveyed 40 farms.',abstract_ar:'شملت الدراسة 40 مزرعة.',authors:[{name:'Synthetic Author'}],year:2026,setting:'record_abstract',fulltext:null,institution:{name_en:'University of Khartoum'},document_type:'article'}
 const json=(route,data,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)})
@@ -280,6 +282,27 @@ async function main(){
       assert.equal(await page.locator('section[aria-labelledby="home-why"]').getByRole('link',{name:lm.submit,exact:true}).getAttribute('href'),'/submit')
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'home fits viewport')
       await page.screenshot({path:'artifacts/ui/home-why-'+locale+'.png',fullPage:true})
+      // Launch plan day 4: catalogue downloads with the current filters, and
+      // "Use this data". Files come from the public catalogue function only.
+      const dm=DATA_MESSAGES[locale]
+      await page.goto(APP+'/research?q=water&page=2')
+      const csvLink=page.getByRole('link',{name:dm.resultsDownloadAs('CSV'),exact:true})
+      assert.equal(await csvLink.getAttribute('href'),'/research/export?format=csv&q=water')
+      await page.goto(APP+'/research')
+      await page.getByRole('link',{name:dm.nav,exact:true}).click()
+      await page.getByRole('heading',{name:dm.title,exact:true,level:1}).waitFor()
+      await page.getByText(dm.count(2),{exact:true}).waitFor()
+      assert.equal(await page.getByRole('link',{name:dm.downloadAs('BibTeX'),exact:true}).getAttribute('href'),'/research/export?format=bibtex')
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'data page fits viewport')
+      await page.screenshot({path:'artifacts/ui/use-data-'+locale+'.png',fullPage:true})
+      const exp=await page.request.get(APP+'/research/export?format=csv')
+      assert.equal(exp.status(),200)
+      assert.equal(exp.headers()['content-type'],'text/csv; charset=utf-8')
+      const csvText=await exp.text()
+      assert.equal(csvText.trimEnd().split('\r\n').length,3)
+      assert.ok(csvText.includes(APP+'/research/'+PID))
+      assert.ok(!csvText.includes(rec.abstract),'no abstracts in the export')
+      assert.equal((await page.request.get(APP+'/research/export?format=xlsx')).status(),400)
       await page.goto(APP+'/research')
       const ct=COMPARISON_MESSAGES[locale]
       // Comparison is opt-in: no selection checkboxes until the reader asks for it.
@@ -300,6 +323,42 @@ async function main(){
       assert.equal(await page.getByRole('table').count(),0)
       await page.goto(APP+'/research/'+PID)
       await page.getByRole('heading',{name:t.reader}).waitFor()
+      // Launch plan day 3: the printable deposit record, public fields only,
+      // with a QR code of the permanent address and the not-a-credential note.
+      const dep=PUBLIC_MESSAGES[locale].record.deposit
+      assert.equal(await page.getByRole('link',{name:dep.link,exact:true}).getAttribute('href'),'/research/'+PID+'/deposit')
+      await page.goto(APP+'/research/'+PID+'/deposit')
+      await page.getByRole('heading',{name:dep.heading,exact:true}).waitFor()
+      await page.getByText(dep.notCredential,{exact:true}).waitFor()
+      await page.getByRole('img',{name:dep.qr,exact:true}).waitFor()
+      await page.getByRole('button',{name:dep.print,exact:true}).waitFor()
+      assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'),'noindex, follow')
+      assert.ok((await page.locator('main').innerText()).includes(APP+'/research/'+PID))
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'deposit record fits viewport')
+      await page.emulateMedia({media:'print'})
+      assert.equal(await page.locator('header').first().isVisible(),false,'site header hidden in print')
+      assert.equal(await page.getByRole('button',{name:dep.print,exact:true}).isVisible(),false,'print button hidden in print')
+      await page.emulateMedia({media:'screen'})
+      assert.equal((await page.request.get(APP+'/research/abcdefghjkmz/deposit')).status(),404)
+      await page.goto(APP+'/research/'+PID)
+      await page.getByRole('heading',{name:t.reader}).waitFor()
+      // Launch plan day 2: share links to each service's own page, and the
+      // share image announced to link previews and served as a PNG.
+      const share=PUBLIC_MESSAGES[locale].record.share
+      await page.getByRole('heading',{name:share.title,exact:true}).waitFor()
+      const wa=new URL(await page.locator('a[data-share="whatsapp"]').getAttribute('href'))
+      assert.equal(wa.origin,'https://wa.me')
+      assert.ok(wa.searchParams.get('text').endsWith(' '+APP+'/research/'+PID))
+      assert.ok(wa.searchParams.get('text').includes(locale==='ar'?'«دراسة تجريبية للمياه»':'“Synthetic water study”'))
+      assert.equal(new URL(await page.locator('a[data-share="linkedin"]').getAttribute('href')).searchParams.get('url'),APP+'/research/'+PID)
+      const ogImage=await page.locator('meta[property="og:image"]').getAttribute('content')
+      assert.ok(ogImage.startsWith(APP+'/research/'+PID+'/share.png?v='),ogImage)
+      assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'),'summary_large_image')
+      const img=await page.request.get(ogImage)
+      assert.equal(img.status(),200)
+      assert.equal(img.headers()['content-type'],'image/png')
+      assert.deepEqual([...(await img.body()).subarray(0,4)],[0x89,0x50,0x4e,0x47])
+      assert.equal((await page.request.get(APP+'/research/abcdefghjkmz/share.png')).status(),404)
       // Plan directly from one public record, with no comparison or AI request.
       await page.getByText(plan.title,{exact:true}).click()
       await page.getByText(plan.singleScope,{exact:true}).waitFor()
