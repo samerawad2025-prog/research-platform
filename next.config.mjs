@@ -6,6 +6,8 @@ const nextConfig = {
     '/api/submissions/terms': ['./docs/legal/*.md'],
     // The volunteer confidentiality texts (hash-checked before they are served).
     '/api/admin/[...path]': ['./docs/legal/*.md'],
+    // The share image's fonts (IBM Plex Sans Arabic, SIL OFL).
+    '/research/[publicId]/share.png': ['./assets/fonts/*.woff'],
   },
 };
 

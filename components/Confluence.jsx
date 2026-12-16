@@ -28,6 +28,13 @@ const STRENGTH = [1, 0.72, 0.5, 0.32]
 // The White Nile is the paler water at the confluence.
 const WHITE_FACTOR = 0.7
 
+// The same lines with their opacities, for drawings outside this component
+// (the share image of a research record).
+export const CONFLUENCE_PATHS = [
+  ...WHITE_NILE.map((d, i) => ({ d, opacity: STRENGTH[i] * WHITE_FACTOR })),
+  ...BLUE_NILE.map((d, i) => ({ d, opacity: STRENGTH[i] })),
+]
+
 export default function Confluence({ className }) {
   return <svg className={className} viewBox="0 0 480 400" preserveAspectRatio="xMaxYMid slice" fill="none" aria-hidden="true" focusable="false">
     <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">

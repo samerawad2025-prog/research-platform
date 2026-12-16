@@ -109,6 +109,9 @@ jobs:
       - name: Google Scholar tags and JSON-LD for public records
         run: node scripts/test-scholar-meta.js
 
+      - name: Share image text and share links
+        run: node scripts/test-share-card.js
+
       - name: Reviewed research directions and source eligibility
         run: node scripts/test-directions.js
 
