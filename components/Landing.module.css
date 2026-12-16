@@ -162,5 +162,5 @@
 .reasonHeading { font-size: var(--text-base); font-weight: 600; margin: 0; }
 .note { color: var(--ink-muted); font-size: var(--text-sm); line-height: var(--leading-body); margin: 0 0 var(--space-2); }
 .whyActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); margin-block-start: var(--space-4); }
-.textLink { color: var(--accent); font-weight: 600; }
+.textLink { color: var(--accent); font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
 @media (max-width: 42rem) { .reasons { grid-template-columns: minmax(0, 1fr); } }
