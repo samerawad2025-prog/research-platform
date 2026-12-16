@@ -170,6 +170,10 @@
   list-style: none;
 }
 
+.footerLinks {
+  margin: 0;
+}
+
 .contactLink {
   display: inline-flex;
   align-items: center;

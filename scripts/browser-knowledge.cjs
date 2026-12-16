@@ -13,6 +13,7 @@ const {KNOWLEDGE_MESSAGES}=require('../lib/i18nKnowledge')
 const {SYNTHESIS_MESSAGES}=require('../lib/i18nSynthesis')
 const {LANDING_MESSAGES}=require('../lib/i18nLanding')
 const {DATA_MESSAGES}=require('../lib/i18nData')
+const {ABOUT_MESSAGES}=require('../lib/i18nAbout')
 const {PUBLIC_MESSAGES}=require('../lib/i18nPublic')
 const APP='http://127.0.0.1:3101',PID='abcdefghjkmn',PAPER='22222222-2222-4222-8222-222222222222'
 const rec={public_id:PID,title:'Synthetic water study',title_ar:'دراسة تجريبية للمياه',abstract:'The study surveyed 40 farms.',abstract_ar:'شملت الدراسة 40 مزرعة.',authors:[{name:'Synthetic Author'}],year:2026,setting:'record_abstract',fulltext:null,institution:{name_en:'University of Khartoum'},document_type:'article'}
@@ -295,6 +296,21 @@ async function main(){
       assert.equal(await page.getByRole('link',{name:dm.downloadAs('BibTeX'),exact:true}).getAttribute('href'),'/research/export?format=bibtex')
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'data page fits viewport')
       await page.screenshot({path:'artifacts/ui/use-data-'+locale+'.png',fullPage:true})
+      // "About the platform": reached from the footer on every page, static
+      // text in the reader's language, with the public links while enabled.
+      const ab=ABOUT_MESSAGES[locale]
+      await page.getByRole('contentinfo').getByRole('link',{name:ab.footerLink,exact:true}).click()
+      await page.getByRole('heading',{name:ab.title,exact:true,level:1}).waitFor()
+      assert.deepEqual(await page.locator('h2').allTextContents(),[ab.whyTitle,ab.howTitle,ab.whoTitle,ab.aiTitle,ab.meansTitle,ab.costTitle,ab.contactTitle])
+      assert.deepEqual(await page.locator('section[aria-labelledby="about-how"] li').allTextContents(),ab.how)
+      const aboutMain=page.getByRole('main')
+      assert.equal(await aboutMain.getByRole('link',{name:ab.submit,exact:true}).getAttribute('href'),'/submit')
+      assert.equal(await aboutMain.getByRole('link',{name:ab.browse,exact:true}).getAttribute('href'),'/research')
+      assert.equal(await aboutMain.getByRole('link',{name:ab.data,exact:true}).getAttribute('href'),'/research/data')
+      assert.match(await page.locator('section[aria-labelledby="about-contact"] a[href^="mailto:"]').getAttribute('href'),/^mailto:sarpcontact2026@gmail\.com$/)
+      assert.equal(await page.locator('html').getAttribute('lang'),locale)
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'about page fits viewport')
+      await page.screenshot({path:'artifacts/ui/about-'+locale+'.png',fullPage:true})
       const exp=await page.request.get(APP+'/research/export?format=csv')
       assert.equal(exp.status(),200)
       assert.equal(exp.headers()['content-type'],'text/csv; charset=utf-8')
