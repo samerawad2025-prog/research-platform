@@ -1,6 +1,6 @@
 # CURRENT_STATUS.md
 
-## "About the platform" page: 16 December 2026 (open PR)
+## "About the platform" page: 16 December 2026 (merged 18 December, PR 79)
 
 For presenting the platform to departments, supervisors and scholarship reviewers. `/about` (EN/AR, `lib/i18nAbout.js`) explains why the platform exists, how a study becomes public (submit, check and choose sharing, administrative review that is not peer review, then a public page with citation and share links, search, data downloads and Google Scholar preparation; authors keep copyright and can ask to withdraw), who can submit (any institution; public pages start with approved University of Khartoum records), how AI is used and its limits (Gemini suggestions checked by the submitter or manual entry; explanations only with the authors' permission and only from the approved title and abstract, quoting it; the platform's rule against invented numbers, findings or sources), what appearing here means (the same disclaimer as the data page), that it is free with no account or advertising, and how to get in touch. It reads no database. Linked from the footer on every page and listed in the sitemap when a site origin is set. Checks: `scripts/test-about-page.js` (EN/AR parity, no overclaiming) and the knowledge browser run (EN 1280px, AR 390px). No migration, permission, provider or cost change.
 
