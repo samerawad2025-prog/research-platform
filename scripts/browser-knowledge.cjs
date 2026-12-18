@@ -579,7 +579,10 @@ async function main(){
       await opt.waitFor();assert.equal(await opt.isChecked(),false)
       await opt.check()
       await page.getByRole('button',{name:confirmLabel,exact:true}).click()
-      await page.getByRole('alert').waitFor()
+      // Next.js keeps its own empty route announcer with role="alert"; once
+      // it is mounted an unscoped alert locator matches two elements. Wait
+      // for the alert that has text: the confirmation error.
+      await page.getByRole('alert').filter({hasText:/\S/}).waitFor()
       assert.equal(permissionWrites,0)
       confirmationFails=false
       await page.getByRole('button',{name:confirmLabel,exact:true}).click()
