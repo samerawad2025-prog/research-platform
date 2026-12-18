@@ -9,6 +9,8 @@ import { isPublicEnabled, siteOrigin } from '../../lib/public/server'
 import { pageLocale } from '../../lib/public/pageData'
 import { CONTACT_EMAIL, CONTACT_PHONE } from '../../lib/i18n'
 import { ABOUT_MESSAGES } from '../../lib/i18nAbout'
+import { INVITE_MESSAGES } from '../../lib/i18nInvite'
+import ShareCall from '../../components/ShareCall'
 import s from '../../components/research/research.module.css'
 import d from '../../components/research/data.module.css'
 import a from './about.module.css'
@@ -27,7 +29,9 @@ export async function generateMetadata() {
 }
 
 export default async function AboutPage() {
-  const t = ABOUT_MESSAGES[await pageLocale()]
+  const locale = await pageLocale()
+  const t = ABOUT_MESSAGES[locale]
+  const inv = INVITE_MESSAGES[locale]
   const pub = isPublicEnabled()
   const section = (id, title, body) => (
     <section aria-labelledby={id} className={a.section}>
@@ -55,6 +59,13 @@ export default async function AboutPage() {
           <>
             <p>{t.cost}</p>
             {pub ? <p><Link className={s.link} href="/research/data">{t.data}</Link></p> : null}
+          </>
+        ))}
+        {section('about-invite', inv.aboutTitle, (
+          <>
+            <p>{inv.aboutBody}</p>
+            <p><Link className={s.link} href="/submit/flyer">{inv.flyerLink}</Link></p>
+            <ShareCall origin={siteOrigin()} level={3} />
           </>
         ))}
         {section('about-contact', t.contactTitle, (

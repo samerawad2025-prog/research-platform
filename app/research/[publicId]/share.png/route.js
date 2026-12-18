@@ -5,57 +5,19 @@
 // so anything not public right now (unknown, withdrawn, embargoed, ...) is
 // the same neutral 404 here as on the page.
 
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
 import { isPublicEnabled, PUBLIC_ID } from '../../../../lib/public/server'
 import { loadRecord } from '../../../../lib/public/pageData'
-import { cardModel, rtlPieces } from '../../../../lib/public/shareCard'
+import { cardModel } from '../../../../lib/public/shareCard'
+import { NAVY, GOLD, LIGHT, SOFT, loadFonts, Line } from '../../../../lib/public/ogDraw'
 import { CONFLUENCE_PATHS } from '../../../../components/Confluence'
 
 export const dynamic = 'force-dynamic'
 
 const W = 1200
 const H = 630
-// The founder-approved identity surface (app/globals.css, 2026-10-21):
-// navy ground, gold rule, light streamlines, as on the home page hero.
-const NAVY = '#122c42'
-const GOLD = '#b88b43'
-const LIGHT = '#bfd6df'
-const SOFT = '#e4edf2'
-
-// IBM Plex Sans Arabic (SIL Open Font License, assets/fonts/OFL.txt). Its
-// Arabic and Latin subsets; the drawing library takes each glyph from the
-// first listed font that has it.
-let fonts = null
-function loadFonts() {
-  if (!fonts) {
-    const f = (name) => readFile(join(process.cwd(), 'assets/fonts', name))
-    fonts = Promise.all([
-      f('ibm-plex-sans-arabic-latin-400-normal.woff'), f('ibm-plex-sans-arabic-latin-700-normal.woff'),
-      f('ibm-plex-sans-arabic-arabic-400-normal.woff'), f('ibm-plex-sans-arabic-arabic-700-normal.woff'),
-    ]).then(([l4, l7, a4, a7]) => [
-      { name: 'PlexLatin', data: l4, weight: 400, style: 'normal' },
-      { name: 'PlexLatin', data: l7, weight: 700, style: 'normal' },
-      { name: 'PlexArabic', data: a4, weight: 400, style: 'normal' },
-      { name: 'PlexArabic', data: a7, weight: 700, style: 'normal' },
-    ]).catch((e) => { fonts = null; throw e })
-  }
-  return fonts
-}
 
 const notFound = () => new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } })
-
-// One line of text in either direction. Right-to-left text is laid out word
-// by word (see rtlPieces in lib/public/shareCard.js).
-function Line({ text, dir, style }) {
-  if (dir !== 'rtl') return <div style={{ display: 'flex', ...style }}>{text}</div>
-  return (
-    <div style={{ display: 'flex', flexDirection: 'row-reverse', flexWrap: 'wrap', columnGap: '0.28em', ...style }}>
-      {rtlPieces(text).map((w, i) => <span key={i}>{w}</span>)}
-    </div>
-  )
-}
 
 function Card({ m }) {
   const rtl = m.dir === 'rtl'
