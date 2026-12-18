@@ -31,6 +31,7 @@ Migration numbers are not application order (see
 | Institutions, units, eligibility | yes | list only | no | no |
 | Set institution, legacy permission, authority verification, embargo | yes | no | no | no |
 | Designate / upload reviewed document versions | yes | no | no | no |
+| Delete a submission, restore it, remove it for good | yes (migration 0023) | **no** | no | no |
 
 A volunteer prepares recommendations. A recommendation changes no status
 and notifies nobody.
@@ -376,3 +377,67 @@ message in the interface's language; database messages are never shown.
   upload) on the preview project; Arabic unit names from the official
   Arabic page, if wanted; the legal advice for full text (the restriction
   stays until then); hosted gateway/CORS for `/api/admin`.
+
+---
+
+## Deleting a submission (migration 0023)
+
+Founder request of 12 December 2026: an administrator can delete a
+submission, not only decline it. Decline and Archive keep the record;
+Delete is for records that should not exist here at all (a test, a
+duplicate, something that is not research, or the submitter's own request).
+
+**Soft delete with a 30-day window, then removal for good.** One mistaken
+click must not destroy a researcher's deposit, and the terms promise that
+the AI extraction record "is deleted with" the submission's records (V5,
+"Our record of what was read") and that retention is reviewed when a
+submission is rejected or no longer needed (section 8). So:
+
+1. **Delete** (review page, "Delete", then a reason from a fixed list and
+   "Delete research"). Immediate. The record leaves the queue, duplicate
+   checks and every staff path (`admin_require_access` refuses it), and
+   every public path, because `publication_eligibility` returns the reason
+   `deleted`: page, file, catalogue, sitemap, citation, counts, AI reader,
+   comparison and articles. The researcher's private link stops working (the
+   token hash is moved aside, and moved back on restore). Files and rows are
+   untouched. The confirmation step shows the title and counts of what would
+   be removed, never contacts, paths or note text.
+2. **Restore** at any time until removal for good starts: from "Undo" right
+   after deleting, or from **Recently deleted** on the review list.
+3. **Removal for good**, 30 days after deletion, when an administrator next
+   opens the queue or the deleted list (at most 3 per request, best effort),
+   or earlier from Recently deleted with a second confirmation. The server
+   first marks the paper as being removed (restore is refused from then on),
+   removes its private files (original, document versions, upload), and only
+   then deletes the rows: the paper, AI extraction runs, review status,
+   notes, issues, approvals, document versions, assignments, public
+   identifier, counts, reader permission, articles, the acceptance record,
+   and any researcher no other paper refers to. A storage failure removes
+   nothing else and can be retried. A table that is missed keeps its foreign
+   key to `papers`, so the delete fails rather than leaving an orphan.
+
+**What is kept.** The audit log stays append-only with no exception. Its
+`paper_id` is now a plain id (no foreign key) so it can outlive the paper.
+Removal adds one `paper_purged` event: reason code, who deleted, when,
+the file's SHA-256 and size, counts, and the non-personal acceptance facts
+(agreement version and hash, time, claimed role, setting). No title,
+abstract, name or contact detail; the reason is a code, never free text.
+Earlier audit events of the paper are kept as they were (they hold ids,
+codes and the short reviewer reasons typed in the review area).
+
+**The one exception to append-only.** `review_notes`, `review_approvals` and
+`knowledge_permissions` refuse deletion except inside `admin_purge_paper`,
+for a paper that is deleted and whose removal has started. Setting the
+marker by hand on any other paper is still refused (tested).
+
+**Not covered.** Copies outside the platform: what Google received for
+extraction or the reader, backups until they expire, and anything a reader
+downloaded (the terms already say so). Volunteers cannot delete, restore or
+see deleted records.
+
+Release: apply `0023_admin_delete_submission.sql` before deploying the code
+that calls it. The migration is compatible with the code already live
+(nothing is deleted until someone presses Delete). Code deployed first still
+works, but Delete answers "not ready" and each queue visit logs one
+`admin_rpc_failed` line until the migration is applied.
+

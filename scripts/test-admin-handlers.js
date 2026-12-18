@@ -333,6 +333,100 @@ async function main() {
     assert.ok(/'\/api\/admin\/\[\.\.\.path\]'/.test(fs.readFileSync(path.join(ROOT, 'next.config.mjs'), 'utf8')), 'the legal texts are traced into the function')
   })
 
+  // ------------------------------------------------------------ deletion (migration 0023)
+  await check('deletion: a fixed reason, and an explicit confirm:true for early removal, are checked before any database call', async () => {
+    const bad = [
+      ['POST', ['reviews', PAPER, 'delete'], {}], ['POST', ['reviews', PAPER, 'delete'], { reason: 'spam!' }],
+      ['POST', ['reviews', PAPER, 'delete'], { reason: 'other', note: 'free text' }],
+      ['POST', ['reviews', PAPER, 'purge'], {}], ['POST', ['reviews', PAPER, 'purge'], { confirm: 'true' }], ['POST', ['reviews', PAPER, 'purge'], { confirm: false }],
+      ['POST', ['reviews', PAPER, 'restore'], { reason: 'x' }], ['POST', ['reviews', 'not-a-uuid', 'delete'], { reason: 'other' }],
+    ]
+    for (const [m, seg, body] of bad) {
+      const h = harness()
+      const r = await h.call(m, seg, { body })
+      assert.strictEqual(r.status, 400, `${seg.join('/')} ${JSON.stringify(body)}`)
+      assert.strictEqual(h.calls.rpc.length, 0)
+    }
+    const h = harness()
+    assert.strictEqual((await h.call('POST', ['reviews', PAPER, 'delete'], { body: { reason: 'submitter_request' } })).status, 200)
+    assert.deepStrictEqual(h.calls.rpc, [['admin_delete_paper', { p_actor: USER, p_paper: PAPER, p_reason: 'submitter_request' }]])
+  })
+
+  await check('removal for good: files are removed before the rows; a storage failure stops it with nothing else removed; paths never reach the browser', async () => {
+    const paths = ['legacy/a.pdf', 'documents/b.pdf']
+    const rpc = (name) => (name === 'admin_purge_prepare' ? { data: { ok: true, paths } } : { data: { ok: true } })
+    const h = harness({ rpc })
+    const r = await h.call('POST', ['reviews', PAPER, 'purge'], { body: { confirm: true } })
+    assert.deepStrictEqual([r.status, r.body], [200, { ok: true, purged: true }])
+    assert.deepStrictEqual(h.calls.rpc.map((c) => c[0]), ['admin_purge_prepare', 'admin_purge_paper'])
+    assert.deepStrictEqual(h.calls.rpc[0][1], { p_actor: USER, p_paper: PAPER, p_immediate: true })
+    assert.deepStrictEqual(h.calls.storage, [['remove', paths]])
+    assert.strictEqual(h.calls.rpc[1][1].p_objects_removed, 2)
+
+    const f = harness({ rpc })
+    f.calls.storage = []
+    const failing = { remove: async () => ({ data: null, error: { message: 'down' } }) }
+    const r2 = await handleAdmin({ method: 'POST', segments: ['reviews', PAPER, 'purge'], body: { confirm: true }, token: TOKEN, env: ENV, root: ROOT,
+      supabase: { rpc: async (n, a) => { f.calls.rpc.push([n, a]); return { data: rpc(n).data, error: null } }, auth: { getUser: async () => ({ data: { user: { id: USER } }, error: null }) } },
+      storage: failing, log: { log() {}, warn() {}, error() {} } })
+    assert.deepStrictEqual([r2.status, r2.body.reason], [503, 'storage_unavailable'])
+    assert.deepStrictEqual(f.calls.rpc.map((c) => c[0]), ['admin_purge_prepare'], 'rows are not removed after a storage failure')
+    assert.ok(!JSON.stringify(r2.body).includes('legacy/a.pdf'))
+  })
+
+  await check('due removals run only for an administrator opening the queue or the deleted list, bounded, and never block the page', async () => {
+    const due = ['33333333-3333-4333-8333-333333333333']
+    const seen = []
+    const rpc = (name, args) => {
+      seen.push(name)
+      if (name === 'admin_queue') return { data: { role: args.p_actor === USER ? 'administrator' : 'volunteer', items: [], total: 0 } }
+      if (name === 'admin_purge_due') return { data: due }
+      if (name === 'admin_purge_prepare') return { data: { ok: false, error: 'extraction_running' } }
+      if (name === 'admin_context') return { data: { role: 'administrator' } }
+      return { data: [] }
+    }
+    const h = harness({ rpc })
+    const r = await h.call('GET', ['queue'], { query: {} })
+    assert.strictEqual(r.status, 200, 'a skipped removal does not fail the queue')
+    assert.deepStrictEqual(seen, ['admin_queue', 'admin_purge_due', 'admin_purge_prepare'])
+    assert.strictEqual(h.calls.rpc.find((c) => c[0] === 'admin_purge_due')[1].p_limit, 3)
+    assert.ok(h.lines.some((l) => /admin_purge_due_skipped/.test(l) && /extraction_running/.test(l)))
+
+    seen.length = 0
+    const vol = harness({ rpc, user: '44444444-4444-4444-8444-444444444444' })
+    assert.strictEqual((await vol.call('GET', ['queue'], { query: {} })).status, 200)
+    assert.deepStrictEqual(seen, ['admin_queue'], 'a volunteer never triggers removal')
+
+    const volList = harness({ rpc: (n) => (n === 'admin_context' ? { data: { role: 'volunteer' } } : { data: [] }) })
+    assert.strictEqual((await volList.call('GET', ['deleted'])).status, 403)
+    assert.deepStrictEqual(volList.calls.rpc.map((c) => c[0]), ['admin_context'])
+
+    // Before migration 0023 is applied the queue still works.
+    const old = harness({ rpc: (n) => (n === 'admin_queue' ? { data: { role: 'administrator', items: [], total: 0 } } : { error: { code: '42883', message: 'function does not exist' } }) })
+    assert.strictEqual((await old.call('GET', ['queue'], { query: {} })).status, 200)
+  })
+
+  await check('migration 0023: every API function authorizes an administrator first, is granted to service_role only, pins search_path; the purge exception is narrow', () => {
+    const m23 = fs.readFileSync(path.join(ROOT, 'supabase/migrations/0023_admin_delete_submission.sql'), 'utf8').replace(/--[^\n]*/g, '')
+    const api = /v_api text\[\] := array\[([^\]]*)\]/.exec(m23)[1].match(/'([a-z_]+)'/g).map((x) => x.replace(/'/g, ''))
+    assert.deepStrictEqual(api.sort(), ['admin_deleted_list', 'admin_delete_paper', 'admin_deletion_preview', 'admin_purge_due', 'admin_purge_paper', 'admin_purge_prepare', 'admin_restore_paper'].sort())
+    for (const fn of api) {
+      const body = new RegExp(`create or replace function ${fn}\\([\\s\\S]*?\\$fn\\$;`).exec(m23)[0]
+      assert.ok(/security definer/.test(body) && /set search_path = public/.test(body), `${fn} definer with pinned search_path`)
+      const first = /begin\s+([^;]+);/.exec(body)[1]
+      assert.ok(/perform admin_require_role\(p_actor, array\['administrator'\]\)/.test(first), `${fn} authorizes an administrator first`)
+    }
+    assert.ok(/revoke all on function %s from public, anon, authenticated, service_role/.test(m23))
+    assert.ok(/revoke execute on function stamp_submission_extraction_policy\(\) from anon, authenticated/.test(m23))
+    // The audit log keeps refuse_change(); only three evidence tables get the purge exception.
+    assert.ok(!/admin_audit_events[\s\S]{0,80}refuse_change_unless_purging/.test(m23))
+    assert.strictEqual((m23.match(/execute function refuse_change_unless_purging\(\)/g) || []).length, 3)
+    assert.ok(/tg_op = 'DELETE'/.test(m23) && /deleted_at is not null and purge_started_at is not null/.test(m23))
+    // The handler maps every business answer the migration can return.
+    const src = fs.readFileSync(path.join(ROOT, 'lib/admin/handlers.js'), 'utf8')
+    for (const code of [...new Set([...m23.matchAll(/'error', '([a-z_]+)'/g)].map((x) => x[1]))]) assert.ok(new RegExp(`\\b${code}: 409`).test(src), code)
+  })
+
   if (failed) {
     console.error(`\n${failed} check(s) failed.`)
     process.exit(1)
