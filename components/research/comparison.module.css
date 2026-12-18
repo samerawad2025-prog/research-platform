@@ -60,7 +60,7 @@
 .quote { margin: 0; font-size: var(--text-base); line-height: 1.75; white-space: pre-line; overflow-wrap: anywhere; }
 .quote:lang(ar) { font-size: 1.0625rem; line-height: 1.95; }
 .quote + .quote { margin-block-start: var(--space-3); padding-block-start: var(--space-3); border-block-start: 1px dashed var(--line); }
-.quoteLink { display: inline-block; margin-block-start: var(--space-2); font-size: var(--text-xs); }
+.quoteLink { display: inline-flex; align-items: center; min-height: 24px; margin-block-start: var(--space-2); font-size: var(--text-xs); }
 .aiArea { margin-block-start: var(--space-4); }
 .aiArea:empty { display: none; }
 .explain { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-4); font: inherit; font-weight: 650; color: var(--accent-strong); background: #eef5f6; border: 1px solid #bcd7da; border-radius: var(--radius-md); cursor: pointer; transition: background var(--motion-duration) var(--motion-ease), border-color var(--motion-duration) var(--motion-ease); }
@@ -122,7 +122,7 @@
 .cellTag { display: none; }
 .full summary { cursor: pointer; min-height: 44px; align-content: center; font-size: var(--text-sm); font-weight: 650; color: var(--accent); }
 .full p { margin-block: var(--space-2); font-size: var(--text-sm); line-height: 1.75; white-space: pre-line; }
-.full a { font-size: var(--text-xs); }
+.full a { display: inline-flex; align-items: center; min-height: 24px; font-size: var(--text-xs); }
 
 /* ---------- take it further ---------- */
 .briefCard { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); align-items: center; justify-content: space-between; padding: var(--space-4) var(--space-5); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); }
@@ -198,3 +198,4 @@ li.picked, article.picked { border-color: var(--identity-navy); box-shadow: 0 0 
   .trayActions { flex-wrap: nowrap; }
   .tray .trayActions > * { flex: 1 1 0; width: auto; min-width: 0; }
 }
+.toolbar a { display: inline-flex; align-items: center; min-height: 44px; }
