@@ -109,6 +109,29 @@ jobs:
       - name: Google Scholar tags and JSON-LD for public records
         run: node scripts/test-scholar-meta.js
 
+      - name: Related studies by shared words
+        run: node scripts/test-related-studies.js
+
+      - name: Home page live counts
+        run: node scripts/test-home-stats.js
+
+      - name: Catalogue export (CSV, RIS, BibTeX)
+        run: node scripts/test-catalogue-export.js
+
+      - name: Deposit record QR code and wording
+        run: node scripts/test-deposit-record.js
+
+      - name: Share image text and share links
+        run: node scripts/test-share-card.js
+
+      - name: About page wording (EN/AR parity, no overclaiming)
+        run: node scripts/test-about-page.js
+
+      - name: OAI-PMH data provider (schema-validated)
+        run: |
+          command -v xmllint >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libxml2-utils)
+          node scripts/test-oai.js
+
       - name: Reviewed research directions and source eligibility
         run: node scripts/test-directions.js
 

@@ -99,7 +99,7 @@ export const MESSAGES = {
       // The toggle always offers the OTHER language, in that language.
       switchTo: 'ar',
       switchLabel: 'العربية',
-      switchAriaLabel: 'عرض الموقع بالعربية',
+      switchAriaLabel: 'عرض الموقع باللغة العربية',
     },
     landing: {
       title: OFFICIAL_NAME.en,
@@ -298,7 +298,7 @@ export const MESSAGES = {
     },
     country: {
       name: (country) => country.name_en,
-      trigger: (name) => `Country: ${name}. Change`,
+      trigger: (name, dial) => `Country: ${name}, ${dial}. Change`,
       search: 'Search country or code',
       empty: 'No country matches that.',
     },
@@ -313,6 +313,7 @@ export const MESSAGES = {
         notPublic: 'Your research is not public at present. Publication requires review and approval.',
         unavailable: 'Publication status could not be checked. Please try again.',
         open: 'Open public research page',
+        deposit: 'Print your deposit record',
         refresh: 'Check status again',
         browse: 'Browse published research',
         privateLink: 'Private link and publication status',
@@ -671,7 +672,7 @@ export const MESSAGES = {
     },
     country: {
       name: (country) => country.name_ar,
-      trigger: (name) => `الدولة: ${name}. تغيير`,
+      trigger: (name, dial) => `الدولة: ${name}، ${dial}. تغيير`,
       search: 'ابحث عن دولة أو رمز',
       empty: 'لا توجد دولة مطابقة.',
     },
@@ -686,6 +687,7 @@ export const MESSAGES = {
         notPublic: 'بحثك غير منشور للعامة حالياً. يتطلب النشر المراجعة والاعتماد.',
         unavailable: 'تعذر التحقق من حالة النشر. يرجى المحاولة مجدداً.',
         open: 'فتح صفحة البحث العامة',
+        deposit: 'طباعة سجل الإيداع',
         refresh: 'التحقق من الحالة مجدداً',
         browse: 'تصفح البحوث المنشورة',
         privateLink: 'الرابط الخاص وحالة النشر',

@@ -33,5 +33,54 @@
         "sourceHash": "62a7c7163ad6b40022ee39a47bbb1c22ef133f976c7478fe2594300485c9cff1"
       }
     ]
+  },
+  {
+    "id": "sudan-insurers-conflict-performance-sample",
+    "reviewed": true,
+    "reviewedAt": "2026-12-13",
+    "en": {
+      "question": "Do the conflict-era changes in profitability, liquidity and loss ratios seen in three Sudanese insurers hold across a larger set of insurance companies?",
+      "opportunity": "The study compares 2021–2022 with 2023–2025 for three insurers. It reports a descriptive fall in mean return on assets, but none of the differences was statistically significant, and the authors link this to the small sample. A possible next step is to repeat the comparison with more insurers, or with quarterly figures where they exist, so that the test can detect smaller changes. This is an inferred follow-up question, not proof that no one has studied it.",
+      "method": "Ask a supervisor which insurers publish audited financial statements for 2021–2025, and whether the companies or the insurance regulator can share them. Compute the same three ratios (return on assets, cash ratio and loss ratio) with identical definitions, and report each company separately before pooling. With more companies, a paired test or a simple panel comparison becomes more informative; agree the analysis before collecting data. A before-and-after comparison cannot show that the conflict caused the changes.",
+      "constraints": "Audited statements for the conflict years may be late, incomplete or restated, and some companies may have relocated or stopped reporting. Companies that stopped reporting may differ from those that continued, which can make the remaining sample look more stable than the sector. Use only published or formally shared figures and record the source of each one. The abstract does not give the ratio formulas or company-level results, so read the full thesis before reproducing the method.",
+      "supervisor": "Which insurers have usable audited statements for every year? Should we keep the same three ratios or add one, such as solvency? How will we handle missing or late statements and companies that stopped reporting? Which earlier studies of Sudanese insurers should we read first?"
+    },
+    "ar": {
+      "question": "هل تبقى التغيرات التي شهدتها الربحية والسيولة ونسبة الخسارة في ثلاث شركات تأمين سودانية خلال فترة النزاع قائمةً عند دراسة عدد أكبر من شركات التأمين؟",
+      "opportunity": "تقارن الدراسة الفترة 2021–2022 بالفترة 2023–2025 في ثلاث شركات تأمين. وتشير إلى تراجع وصفي في متوسط العائد على الأصول، لكن أياً من الفروق لم يكن دالاً إحصائياً، ويربط المؤلفون ذلك بصغر العينة. ويمكن أن تكون الخطوة التالية إعادة المقارنة على عدد أكبر من الشركات، أو على بيانات ربع سنوية إن توافرت، حتى يتمكن الاختبار من رصد تغيرات أصغر. هذا سؤال متابعة مستنتج، وليس دليلاً على أن الموضوع لم يُدرس من قبل.",
+      "method": "يُناقش مع المشرف أيّ شركات التأمين تنشر قوائم مالية مدققة للفترة 2021–2025، وهل يمكن الحصول عليها من الشركات أو من جهة الرقابة على التأمين. تُحسب النسب الثلاث نفسها (العائد على الأصول ونسبة النقدية ونسبة الخسارة) بالتعريفات ذاتها، وتُعرض نتائج كل شركة على حدة قبل تجميعها. ومع زيادة عدد الشركات يصبح الاختبار المزدوج أو المقارنة البسيطة للبيانات الطولية أكثر إفادة؛ ويُتفق على طريقة التحليل قبل جمع البيانات. ولا تكفي مقارنة ما قبل النزاع وما بعده لإثبات أن النزاع هو سبب التغيرات.",
+      "constraints": "قد تتأخر القوائم المالية المدققة لسنوات النزاع أو تكون ناقصة أو مُعادة الإصدار، وربما انتقلت بعض الشركات أو توقفت عن الإفصاح. وقد تختلف الشركات المتوقفة عن الإفصاح عن تلك التي استمرت، مما قد يجعل العينة المتبقية تبدو أكثر استقراراً من القطاع ككل. تُستخدم الأرقام المنشورة أو المقدَّمة رسمياً فقط، ويُوثَّق مصدر كل رقم. لا يذكر الملخص صيغ حساب النسب ولا نتائج كل شركة؛ لذا تُقرأ الرسالة كاملة قبل إعادة تطبيق المنهج.",
+      "supervisor": "أيّ شركات التأمين لديها قوائم مدققة صالحة للاستخدام لكل السنوات؟ هل نحتفظ بالنسب الثلاث نفسها أم نضيف نسبة أخرى مثل الملاءة؟ كيف نتعامل مع القوائم الناقصة أو المتأخرة والشركات التي توقفت عن الإفصاح؟ ما الدراسات السابقة عن شركات التأمين السودانية التي ينبغي قراءتها أولاً؟"
+    },
+    "evidence": [
+      {
+        "kind": "method",
+        "quote": "The methodological framework utilizes audited financial data from Al Baraka Insurance Company (ABIC), Ta'wunyia Insurance Company (TIC), and Juba Insurance Company (JIC).",
+        "field": "abstract",
+        "publicId": "k2yv2v9p69bn",
+        "sourceHash": "e42b82c88d3ebe1514c01729dfadd3d6a376142055714cfece3d67de0369a6d4"
+      },
+      {
+        "kind": "finding",
+        "quote": "Empirical findings reveal a -22.24% descriptive deterioration in mean ROA across the sampled firms, which may be associated with general operational stresses and systemic disruptions.",
+        "field": "abstract",
+        "publicId": "k2yv2v9p69bn",
+        "sourceHash": "e42b82c88d3ebe1514c01729dfadd3d6a376142055714cfece3d67de0369a6d4"
+      },
+      {
+        "kind": "finding",
+        "quote": "The inferential analysis using the Wilcoxon Signed-Rank Test indicated that the observed differences across all three financial indicators were not statistically significant (p > 0.05)",
+        "field": "abstract",
+        "publicId": "k2yv2v9p69bn",
+        "sourceHash": "e42b82c88d3ebe1514c01729dfadd3d6a376142055714cfece3d67de0369a6d4"
+      },
+      {
+        "kind": "stated_limitation",
+        "quote": "an outcome that may be associated with the small sample size (N = 3) and the variance in performance among the sampled companies.",
+        "field": "abstract",
+        "publicId": "k2yv2v9p69bn",
+        "sourceHash": "e42b82c88d3ebe1514c01729dfadd3d6a376142055714cfece3d67de0369a6d4"
+      }
+    ]
   }
 ]

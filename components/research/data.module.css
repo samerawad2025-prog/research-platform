@@ -1,0 +1,15 @@
+/* Launch plan day 4: "Use this data". */
+.lead { font-size: var(--text-lg); line-height: var(--leading-body); margin: 0 0 var(--space-2); }
+.formats, .columns { display: grid; grid-template-columns: minmax(6rem, max-content) minmax(0, 1fr); gap: var(--space-2) var(--space-4); margin: var(--space-3) 0; }
+.format, .column { display: contents; }
+.formats dt { font-weight: 700; }
+.formats dd, .columns dd { margin: 0; }
+.columns dt code, .code code { font-size: var(--text-sm); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0 var(--space-1); }
+.code { overflow-wrap: anywhere; text-align: start; unicode-bidi: plaintext; }
+.ideas { padding-inline-start: 1.25rem; line-height: var(--leading-body); }
+.ideas li { margin-block-end: var(--space-1); }
+.cite { border-inline-start: 3px solid var(--identity-gold); background: var(--surface-raised); padding: var(--space-3) var(--space-4); font-size: var(--text-sm); line-height: var(--leading-body); overflow-wrap: anywhere; }
+@media (max-width: 30rem) {
+  .formats, .columns { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .formats dd, .columns dd { margin-block-end: var(--space-2); }
+}

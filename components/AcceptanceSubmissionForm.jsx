@@ -469,6 +469,23 @@ export default function AcceptanceSubmissionForm() {
       <h1 className={styles.pageHeading}>{ux.pageTitle}</h1>
       <p className={styles.pageIntro}>{ux.pageIntro}</p>
 
+      {!recovery && (
+        <section className={styles.beforeStart} aria-labelledby="before-start-heading">
+          <h2 id="before-start-heading" className={styles.beforeHeading}>{ux.before.heading}</h2>
+          <div className={styles.beforeColumns}>
+            <div>
+              <h3 className={styles.beforeSubheading}>{ux.before.readyHeading}</h3>
+              <ul className={styles.beforeList}>{ux.before.ready.map((x) => <li key={x}>{x}</li>)}</ul>
+            </div>
+            <div>
+              <h3 className={styles.beforeSubheading}>{ux.before.nextHeading}</h3>
+              <ol className={styles.beforeList}>{ux.before.next.map((x) => <li key={x}>{x}</li>)}</ol>
+            </div>
+          </div>
+          <p className={styles.beforeNote}>{ux.before.note}</p>
+        </section>
+      )}
+
       {recovery && (
         <div className={styles.callout} role="region" aria-labelledby="recovery-heading">
           <h2 id="recovery-heading" className={styles.calloutHeading}>{a.recoveryHeading}</h2>
