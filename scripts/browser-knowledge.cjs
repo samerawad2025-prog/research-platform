@@ -11,6 +11,7 @@ const {COMPARISON_MESSAGES}=require('../lib/i18nComparison')
 const {SUBMISSION_UX}=require('../lib/i18nSubmissionUX')
 const {KNOWLEDGE_MESSAGES}=require('../lib/i18nKnowledge')
 const {SYNTHESIS_MESSAGES}=require('../lib/i18nSynthesis')
+const {RELATED_MESSAGES}=require('../lib/i18nRelated')
 const {LANDING_MESSAGES}=require('../lib/i18nLanding')
 const {DATA_MESSAGES}=require('../lib/i18nData')
 const {PUBLIC_MESSAGES}=require('../lib/i18nPublic')
@@ -323,6 +324,14 @@ async function main(){
       assert.equal(await page.getByRole('table').count(),0)
       await page.goto(APP+'/research/'+PID)
       await page.getByRole('heading',{name:t.reader}).waitFor()
+      // Launch plan day 6: related studies by shared words (none here: the
+      // synthetic catalogue gives every word to every study) with an invitation
+      // to submit; no "left open" panel for an abstract that states no limits.
+      const rel=RELATED_MESSAGES[locale],related=page.locator('section[aria-labelledby="related-heading"]')
+      await related.getByRole('heading',{name:rel.heading,exact:true}).waitFor()
+      await related.getByText(rel.empty,{exact:true}).waitFor()
+      assert.equal(await related.getByRole('link',{name:rel.invite,exact:true}).getAttribute('href'),'/submit')
+      assert.equal(await page.locator('#leaves-open-heading').count(),0)
       // Launch plan day 3: the printable deposit record, public fields only,
       // with a QR code of the permanent address and the not-a-credential note.
       const dep=PUBLIC_MESSAGES[locale].record.deposit

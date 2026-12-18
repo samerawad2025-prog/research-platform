@@ -7,6 +7,7 @@
 import Link from 'next/link'
 import KnowledgeReader from './KnowledgeReader'
 import ResearchPlan from './ResearchPlan'
+import LeavesOpen from './LeavesOpen'
 import { useLocale } from '../LocaleProvider'
 import { CONTACT_EMAIL, messagesFor } from '../../lib/i18n'
 import { titles, named, fileSize } from './format'
@@ -14,7 +15,7 @@ import { CitePanel, ActivityPanel, PageViewBeacon } from './CiteAndActivity'
 import ShareStudy from './ShareStudy'
 import s from './research.module.css'
 
-export default function RecordView({ record: r, citation, hasUrl, shareUrl, activity, activityError, directions }) {
+export default function RecordView({ record: r, citation, hasUrl, shareUrl, activity, activityError, directions, related }) {
   const { locale } = useLocale()
   const t = messagesFor(locale).research
   const rt = t.record
@@ -83,9 +84,11 @@ export default function RecordView({ record: r, citation, hasUrl, shareUrl, acti
 
         <ShareStudy record={r} url={shareUrl} />
 
+        <LeavesOpen record={r} />
         <ResearchPlan records={[r]} question="" />
         <KnowledgeReader publicId={r.public_id} />
         {directions}
+        {related}
 
         <CitePanel publicId={r.public_id} text={citation} hasUrl={hasUrl} />
         <p className={s.muted}><a className={`${s.link} ${s.depositLink}`} href={`/research/${r.public_id}/deposit`}>{rt.deposit.link}</a></p>
