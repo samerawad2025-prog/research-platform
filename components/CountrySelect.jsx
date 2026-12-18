@@ -150,7 +150,7 @@ export default function CountrySelect({ value, onChange, disabled }) {
         disabled={disabled}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={t.trigger(t.name(selected))}
+        aria-label={t.trigger(t.name(selected), `+${selected.callingCode}`)}
       >
         <span className={styles.flag} aria-hidden="true">{flagEmoji(selected.code)}</span>
         {/* Dial codes are always read left to right; without dir="ltr" an

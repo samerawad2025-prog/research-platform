@@ -11,6 +11,7 @@ const {COMPARISON_MESSAGES}=require('../lib/i18nComparison')
 const {SUBMISSION_UX}=require('../lib/i18nSubmissionUX')
 const {KNOWLEDGE_MESSAGES}=require('../lib/i18nKnowledge')
 const {SYNTHESIS_MESSAGES}=require('../lib/i18nSynthesis')
+const {RELATED_MESSAGES}=require('../lib/i18nRelated')
 const {LANDING_MESSAGES}=require('../lib/i18nLanding')
 const {DATA_MESSAGES}=require('../lib/i18nData')
 const {ABOUT_MESSAGES}=require('../lib/i18nAbout')
@@ -265,6 +266,11 @@ async function main(){
       await page.goto(APP+'/research/discover?q=zzzznomatch')
       await page.getByRole('heading',{name:dt.empty,exact:true}).waitFor()
       await page.goto(APP+'/research')
+      // Launch day 7 audit: the language button's accessible name contains its
+      // visible word (WCAG 2.5.3), and standalone links meet the 24px target (2.5.8).
+      const toggle=page.locator('header button[lang]')
+      assert.ok((await toggle.getAttribute('aria-label')).split(/\s+/).includes((await toggle.innerText()).trim()),'language button name contains its visible word')
+      for(const link of await page.locator('a[href="/research/discover"],a[href="/research/directions"]').all())assert.ok((await link.boundingBox()).height>=24,'catalogue shortcut target size')
       await page.getByRole('link',{name:DIRECTIONS_MESSAGES[locale].title,exact:true}).click()
       await page.getByRole('heading',{name:DIRECTIONS_MESSAGES[locale].empty,exact:true}).waitFor()
       assert.equal(await page.locator('main article').count(),0)
@@ -339,6 +345,14 @@ async function main(){
       assert.equal(await page.getByRole('table').count(),0)
       await page.goto(APP+'/research/'+PID)
       await page.getByRole('heading',{name:t.reader}).waitFor()
+      // Launch plan day 6: related studies by shared words (none here: the
+      // synthetic catalogue gives every word to every study) with an invitation
+      // to submit; no "left open" panel for an abstract that states no limits.
+      const rel=RELATED_MESSAGES[locale],related=page.locator('section[aria-labelledby="related-heading"]')
+      await related.getByRole('heading',{name:rel.heading,exact:true}).waitFor()
+      await related.getByText(rel.empty,{exact:true}).waitFor()
+      assert.equal(await related.getByRole('link',{name:rel.invite,exact:true}).getAttribute('href'),'/submit')
+      assert.equal(await page.locator('#leaves-open-heading').count(),0)
       // Launch plan day 3: the printable deposit record, public fields only,
       // with a QR code of the permanent address and the not-a-credential note.
       const dep=PUBLIC_MESSAGES[locale].record.deposit
@@ -499,6 +513,15 @@ async function main(){
       const ux=SUBMISSION_UX[locale]
       await page.goto(APP+'/submit')
       await page.getByRole('combobox',{name:ux.role,exact:true}).waitFor()
+      // Onboarding: what to have ready and what happens next, above the form.
+      const before=page.getByRole('region',{name:ux.before.heading,exact:true})
+      await before.waitFor()
+      assert.equal(await before.getByRole('heading',{level:3}).count(),2)
+      assert.deepEqual(await before.locator('ul > li').allTextContents(),ux.before.ready)
+      assert.deepEqual(await before.locator('ol > li').allTextContents(),ux.before.next)
+      const cols=await before.locator('h3').evaluateAll((hs)=>hs.map((h)=>Math.round(h.getBoundingClientRect().top)))
+      assert.equal(cols[0]===cols[1],(page.viewportSize().width>=640),'two columns only when there is room')
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
       await page.getByRole('checkbox',{name:ux.optionalLabel,exact:true}).waitFor()
       assert.equal(await page.getByRole('checkbox').count(),2,'terms and optional AI choice sit together on the first page')
       assert.equal(await page.getByRole('checkbox',{name:ux.optionalLabel,exact:true}).isChecked(),false)

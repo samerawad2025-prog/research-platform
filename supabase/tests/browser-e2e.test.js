@@ -388,7 +388,7 @@ async function main() {
     await openForm(page)
     const email = uniq('language')
     await fill(page, { name: 'Language Case', email, file: pdf })
-    await page.getByRole('button', { name: 'عرض الموقع بالعربية' }).click()
+    await page.getByRole('button', { name: 'عرض الموقع باللغة العربية' }).click()
     await page.getByText('تُعرض الاتفاقية الآن باللغة التي اخترتها').waitFor()
     assert.strictEqual(await page.locator('form input[type=checkbox]').last().isChecked(), false)
     assert.strictEqual(await page.getByLabel('الاسم الكامل', { exact: true }).inputValue(), 'Language Case')
@@ -548,7 +548,7 @@ async function main() {
     assert.strictEqual(replacement.length, original.length)
     await page.setInputFiles('input[type=file]', { name: 'synthetic-thesis.pdf', mimeType: 'application/pdf', buffer: replacement }).catch(() => {})
     // 4. Language.
-    await page.getByRole('button', { name: 'عرض الموقع بالعربية' }).click()
+    await page.getByRole('button', { name: 'عرض الموقع باللغة العربية' }).click()
     // What is visible still matches what was accepted.
     assert.strictEqual(await page.getByLabel(AR.settings.record_abstract_fulltext).isChecked(), true, 'setting unchanged on screen')
     assert.strictEqual(await page.locator('form input[type=checkbox]').last().isChecked(), true, 'acceptance unchanged on screen')
