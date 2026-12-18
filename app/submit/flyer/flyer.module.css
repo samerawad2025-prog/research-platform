@@ -1,0 +1,70 @@
+/* The printable call for research: one sheet on screen and one A4 page in
+   print, Arabic and English side by side, in the founder-approved navy and
+   gold identity (same family as the deposit record). */
+.wrap { max-width: 60rem; margin: 0 auto; padding: var(--space-5) var(--space-4) var(--space-7); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-block-end: var(--space-5); }
+.toolbar > section { flex-basis: 100%; margin: var(--space-2) 0 0; }
+.back { color: var(--accent); font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; flex-basis: 100%; }
+.h1 { flex-basis: 100%; margin: 0; font-size: clamp(1.6rem, 4vw, 2.1rem); color: var(--identity-navy); }
+.intro { flex-basis: 100%; margin: 0; line-height: var(--leading-body); }
+.print { font: inherit; font-size: var(--text-control); font-weight: 600; min-height: 48px; padding: var(--space-2) var(--space-5); border-radius: var(--radius-sm); cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); }
+.print:hover { background: var(--accent-strong); }
+.hint { flex: 1 1 16rem; margin: 0; color: var(--ink-muted); font-size: var(--text-sm); }
+.wrap :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.sheet { background: var(--surface-raised); border: 1px solid var(--line); border-block-start: 8px solid var(--identity-navy); border-radius: var(--radius-md); padding: clamp(1.25rem, 4vw, 2.5rem); display: grid; gap: var(--space-5); color: var(--ink); }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); border-block-end: 3px solid var(--identity-gold); padding-block-end: var(--space-3); }
+.platform { margin: 0; color: var(--identity-navy); font-weight: 700; font-size: var(--text-lg, 1.15rem); }
+
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+.col { min-width: 0; text-align: start; }
+.kicker { margin: 0 0 var(--space-1); color: #80591c; font-weight: 700; } /* the identity gold, darkened to 4.5:1 for text */
+.headline { margin: 0 0 var(--space-3); font-size: clamp(1.4rem, 3.6vw, 1.9rem); line-height: 1.25; color: var(--identity-navy); }
+.lead { margin: 0 0 var(--space-4); line-height: var(--leading-body); }
+.label { margin: var(--space-3) 0 var(--space-1); font-size: var(--text-base); color: var(--identity-navy); }
+.steps, .why { margin: 0; padding-inline-start: 1.4em; line-height: var(--leading-body); }
+.steps li, .why li { margin-block-end: var(--space-1); }
+
+.scan { display: flex; align-items: center; justify-content: center; gap: var(--space-4); border: 2px solid var(--identity-navy); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); }
+.qr { inline-size: 9rem; block-size: 9rem; flex: none; }
+.scanText { min-width: 0; flex: 0 1 auto; }
+.scanLabel { margin: 0; font-weight: 700; font-size: 1.15rem; color: var(--identity-navy); text-align: start; }
+.contact { margin: var(--space-2) 0 0; color: var(--ink-muted); font-size: var(--text-sm); overflow-wrap: anywhere; text-align: start; }
+.url { margin: var(--space-1) 0 0; font-weight: 600; overflow-wrap: anywhere; unicode-bidi: plaintext; text-align: start; }
+
+.foot { border-block-start: 1px solid var(--line); padding-block-start: var(--space-3); color: var(--ink-muted); font-size: var(--text-sm); line-height: var(--leading-body); }
+.foot p { margin: 0 0 var(--space-1); text-align: start; }
+
+@media (min-width: 40rem) {
+  .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  /* The English column is always on the left (the columns are laid out right to left). */
+  .col + .col { border-right: 1px solid var(--line); padding-right: var(--space-5); }
+}
+
+@media (max-width: 30rem) {
+  .scan { flex-direction: column; }
+  .scanLabel, .url, .contact { text-align: center; }
+  .print { inline-size: 100%; }
+}
+
+@media print {
+  @page { size: A4; margin: 11mm 12mm; }
+  .wrap { max-width: none; padding: 0; }
+  .toolbar { display: none; }
+  .sheet { border: 0; border-block-start: 8px solid var(--identity-navy); border-radius: 0; padding: 4mm 0 0; gap: 4.5mm; font-size: 10.5pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .head { padding-block-end: 2.5mm; }
+  .platform { font-size: 12.5pt; }
+  .cols { grid-template-columns: 1fr 1fr; gap: 7mm; }
+  .col + .col { border-right: 1px solid #c9d3da; padding-right: 6mm; }
+  .headline { font-size: 19pt; margin-block-end: 2.5mm; }
+  .lead { margin-block-end: 2mm; }
+  .label { font-size: 11.5pt; margin-block: 2.5mm 1mm; }
+  .steps li, .why li { margin-block-end: 0.8mm; }
+  .scan { break-inside: avoid; padding: 3.5mm 6mm; gap: 6mm; }
+  .qr { inline-size: 40mm; block-size: 40mm; }
+  .scanLabel { font-size: 13.5pt; }
+  .url { font-size: 11pt; }
+  .contact { font-size: 9.5pt; }
+  .foot { font-size: 8.5pt; padding-block-start: 2mm; }
+  .foot p { margin-block-end: 0.5mm; }
+}
