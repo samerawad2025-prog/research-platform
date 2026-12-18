@@ -73,6 +73,14 @@ export default async function DataPage() {
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <p className={d.code} dir="ltr"><a className={s.link} href={apiExample}><code>{`${origin || ''}${apiExample}`}</code></a></p>
           <p className={s.muted}>{t.apiParams}</p>
+          {/* /oai answers only once a permanent site address is set, because
+              its record identifiers name that address. */}
+          {origin ? (
+            <>
+              <p>{t.oaiBody}</p>
+              <p className={d.code} dir="ltr"><a className={s.link} href="/oai?verb=Identify"><code>{`${origin}/oai`}</code></a></p>
+            </>
+          ) : null}
         </section>
 
         <section aria-labelledby="data-ideas">
