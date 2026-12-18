@@ -6,7 +6,7 @@ Launch backlog after day 7. `/oai` is an OAI-PMH 2.0 data provider (`lib/public/
 
 The endpoint answers 404 until `PUBLIC_SITE_ORIGIN` is set, because record identifiers name the site's permanent host and must not change after harvesting starts; the "Use this data" page mentions it only then. Registering the endpoint with BASE, CORE or OpenAIRE is a founder decision (outreach), best made after the permanent domain. Checks: `scripts/test-oai.js` (18 checks; every response is validated with `xmllint` against the published OAI-PMH, oai_dc and oai-identifier schemas, local copies in `scripts/fixtures/oai/`). No migration, permission, provider, dependency or cost change.
 
-## Launch kit and accessibility audit: 16 December 2026 (open PR)
+## Launch kit and accessibility audit: 16 December 2026 (merged 18 December, PR 76)
 
 `docs/launch-kit.md` holds a three-minute demo script, public announcement and department-note drafts in English and Arabic (nothing sent), and the results of an accessibility and speed audit. The audit used axe-core 4.14 (WCAG 2.0 to 2.2 A/AA plus best practice) on eight public pages in English and Arabic at 390 and 1280 pixels, against a local production build serving the three real records. Fixed: the language button's and the WhatsApp country picker's accessible names now contain their visible text (WCAG 2.5.3); standalone links that were 17 to 20 pixels tall now meet the 24-pixel target (2.5.8), 44 pixels for the catalogue shortcuts and "Choose different studies". No other violations and no horizontal overflow. Warm live pages answer in 0.26 to 0.36 seconds, and a cold start takes 1.2 to 1.5 seconds. The knowledge browser run now asserts the button name and the target sizes.
 
