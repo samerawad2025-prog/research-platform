@@ -2,6 +2,8 @@
 
 The M3 pilot is an editorial evidence-card page at /research/directions, linked from the catalogue. It is not an automatic idea generator. The first bilingual card, prepared on 13 November 2026, proposes mapping recovery-support handoffs for industrial SMEs in Khartoum. It uses one eligible public abstract, quotes the finding and method, and labels the follow-up question as an inference. It makes no originality claim or claim of supervisor approval. If the source changes or becomes unavailable, the card disappears until reviewed again.
 
+A second card, drafted on 13 December 2026 from the University of Khartoum B.Sc. thesis on Sudanese insurers (k2yv2v9p69bn), asks whether the conflict-era changes in return on assets, cash ratio and loss ratio hold across more insurers. Its evidence separates the reported finding (no difference was statistically significant) from the authors' own stated limitation (N = 3), and its constraints flag survivorship bias among companies that stopped reporting. It was drafted by Claude and becomes reviewed only when the founder approves the pull request that adds it.
+
 ## Editorial workflow
 
 1. Choose eligible published records and read their approved abstracts. Never use private submissions, extraction history or documents that are not publicly approved.
