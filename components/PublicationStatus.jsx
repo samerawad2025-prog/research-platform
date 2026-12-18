@@ -39,6 +39,8 @@ export default function PublicationStatus({ token }) {
       <h2 id="publication-status-heading">{t.heading}</h2>
       <p role="status">{result.state === 'loading' ? t.loading : result.state === 'published' ? t.published : result.state === 'not_public' ? t.notPublic : t.unavailable}</p>
       {result.state === 'published' && result.publicUrl && <p><a className={styles.primaryLink} href={result.publicUrl} referrerPolicy="no-referrer">{t.open}</a></p>}
+      {/* The deposit record of the public page: public fields only, no private link on it. */}
+      {result.state === 'published' && result.publicUrl && <p><a className={styles.primaryLink} href={`${result.publicUrl}/deposit`} referrerPolicy="no-referrer">{t.deposit}</a></p>}
       <details><summary>{t.privateLink}</summary><p>{messagesFor(locale).confirmation.privateLink}</p>
       <button type="button" className={styles.secondaryAction} disabled={result.state === 'loading'} onClick={() => { setResult({ state: 'loading' }); setAttempt((n) => n + 1) }}>{t.refresh}</button></details>
       {/* Full navigation keeps the private confirmation URL out of router requests. */}

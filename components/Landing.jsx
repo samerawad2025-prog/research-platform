@@ -4,11 +4,22 @@ import Link from 'next/link'
 import Confluence from './Confluence'
 import { useLocale } from './LocaleProvider'
 import { dirFor, messagesFor } from '../lib/i18n'
+import { LANDING_MESSAGES } from '../lib/i18nLanding'
 import styles from './Landing.module.css'
 
-export default function Landing({ publicEnabled = false }) {
+export default function Landing({ publicEnabled = false, stats = null }) {
   const { locale } = useLocale()
   const t = messagesFor(locale).landing
+  const w = LANDING_MESSAGES[locale]
+  const num = (n) => new Intl.NumberFormat(locale === 'ar' ? 'ar-SD-u-nu-latn' : 'en-GB').format(n)
+  // Live counts are shown only when the public site is on and they could
+  // be read; never a placeholder or an old number.
+  const facts = publicEnabled && stats && stats.studies > 0 ? [
+    [num(stats.studies), w.stats.studies(stats.studies)],
+    stats.researchers > 0 && [num(stats.researchers), w.stats.researchers(stats.researchers)],
+    stats.fullText > 0 && [num(stats.fullText), w.stats.fullText(stats.fullText)],
+    stats.yearFrom && [stats.yearFrom === stats.yearTo ? String(stats.yearFrom) : `${stats.yearFrom}–${stats.yearTo}`, w.stats.years],
+  ].filter(Boolean) : []
 
   // Sets its own lang/dir to opt out of the temporary English/LTR
   // boundary in SiteShell — this page is fully translated.
@@ -25,6 +36,37 @@ export default function Landing({ publicEnabled = false }) {
           {t.cta}
         </Link>
         </div>
+        </div>
+      </section>
+
+      {facts.length > 0 && (
+        <section className={styles.statsBand} aria-labelledby="home-stats">
+          <h2 id="home-stats" className={styles.statsHeading}>{w.statsHeading}</h2>
+          <dl className={styles.stats}>
+            {facts.map(([value, label]) => (
+              <div key={label} className={styles.stat}><dt>{label}</dt><dd>{value}</dd></div>
+            ))}
+          </dl>
+          <p className={styles.statsNote}>{w.statsNote}</p>
+        </section>
+      )}
+
+      <section className={styles.section} aria-labelledby="home-why">
+        <h2 id="home-why" className={styles.sectionHeading}>{w.whyHeading}</h2>
+        <p className={styles.sectionText}>{w.whyLead}</p>
+        <ul className={styles.reasons}>
+          {w.reasons.map((r) => (
+            <li key={r.heading} className={styles.reason}>
+              <h3 className={styles.reasonHeading}>{r.heading}</h3>
+              <p className={styles.stepText}>{r.text}</p>
+            </li>
+          ))}
+        </ul>
+        <p className={styles.note}>{w.aiNote}</p>
+        <p className={styles.note}>{w.whoCan}</p>
+        <div className={styles.whyActions}>
+          <Link href="/submit" className={styles.cta}>{w.submit}</Link>
+          {publicEnabled && <Link href="/research" className={styles.textLink}>{w.browse}</Link>}
         </div>
       </section>
 

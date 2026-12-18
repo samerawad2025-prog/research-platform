@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<!-- Maps the schema URLs that the OAI-PMH schemas import to the local
+     copies in this folder, so validation needs no network. -->
+<catalog xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog">
+  <system systemId="http://dublincore.org/schemas/xmls/simpledc20021212.xsd" uri="simpledc20021212.xsd"/>
+  <system systemId="http://www.w3.org/2001/03/xml.xsd" uri="xml.xsd"/>
+  <system systemId="http://www.w3.org/2001/xml.xsd" uri="xml.xsd"/>
+  <uri name="http://dublincore.org/schemas/xmls/simpledc20021212.xsd" uri="simpledc20021212.xsd"/>
+  <uri name="http://www.w3.org/2001/03/xml.xsd" uri="xml.xsd"/>
+</catalog>
