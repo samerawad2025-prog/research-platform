@@ -103,6 +103,35 @@ jobs:
       - name: Multi-study reader gates and source citations
         run: node scripts/test-knowledge-comparison.js
 
+      - name: Pass-2 text selection for DOCX (keyword scan)
+        run: node scripts/test-keyword-scan.js
+
+      - name: Google Scholar tags and JSON-LD for public records
+        run: node scripts/test-scholar-meta.js
+
+      - name: Related studies by shared words
+        run: node scripts/test-related-studies.js
+
+      - name: Home page live counts
+        run: node scripts/test-home-stats.js
+
+      - name: Catalogue export (CSV, RIS, BibTeX)
+        run: node scripts/test-catalogue-export.js
+
+      - name: Deposit record QR code and wording
+        run: node scripts/test-deposit-record.js
+
+      - name: Share image text and share links
+        run: node scripts/test-share-card.js
+
+      - name: About page wording (EN/AR parity, no overclaiming)
+        run: node scripts/test-about-page.js
+
+      - name: OAI-PMH data provider (schema-validated)
+        run: |
+          command -v xmllint >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libxml2-utils)
+          node scripts/test-oai.js
+
       - name: Reviewed research directions and source eligibility
         run: node scripts/test-directions.js
 
@@ -116,6 +145,9 @@ jobs:
         run: node scripts/test-reading-brief.js
       - name: Public study comparison
         run: node scripts/test-comparison.js
+
+      - name: Research-design rows (verbatim abstract sentences, EN/AR)
+        run: node scripts/test-research-design.js
 
       - name: Private publication status
         run: node scripts/test-publication-status.js

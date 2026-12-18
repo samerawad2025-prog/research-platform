@@ -82,3 +82,15 @@
 .article section[id] { scroll-margin-block-start: 1.5rem; }
 .result { padding: var(--space-5); }
 .resultTitle { line-height: 1.5; }
+/* Standalone links meet the 24px minimum target (WCAG 2.2, 2.5.8); the
+   filter shortcuts get the full 44px used for other touch controls. */
+.filterActions .link { display: inline-flex; align-items: center; min-height: 44px; }
+.eyebrow .link { display: inline-block; padding-block: 4px; }
+.depositLink { display: inline-flex; align-items: center; min-height: 44px; }
+/* Launch plan day 2: sharing, secondary to the research itself. */
+.share { margin: var(--space-5) 0; padding-top: var(--space-4); border-top: 1px solid var(--line); }
+.shareTitle { font-size: var(--text-base); margin: 0 0 var(--space-2); }
+.shareRow { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.shareLink { font: inherit; font-size: var(--text-sm); font-weight: 600; min-height: 44px; padding: var(--space-1) var(--space-3); border: 1px solid var(--line-control); border-radius: 999px; background: var(--surface-raised); color: var(--accent); text-decoration: none; display: inline-flex; align-items: center; cursor: pointer; box-sizing: border-box; }
+.shareLink:hover { border-color: var(--accent); background: var(--surface); }
+.share p { margin: var(--space-1) 0 0; }

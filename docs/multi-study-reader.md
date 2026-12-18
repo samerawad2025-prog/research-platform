@@ -1,5 +1,9 @@
 # Multi-study reader
 
+## Two studies and prepared questions: 12 December 2026
+
+The reader now takes exactly two studies (S1, S2); a third is refused before any read. Readers no longer type a question on the comparison page: they choose from prepared questions that both abstracts address, computed without AI by `lib/public/comparisonQuestions.js` from the verbatim research-design rows. The AI explanation is optional, one call per click, and reuses an answer already on the page. The sections below are kept as the record of the earlier pilot.
+
 ## Multi-study reader pilot: 16 November 2026
 
 The comparison page adds an on-demand reader for two or three public studies. Every study must pass the existing knowledge_source publication and optional-permission checks. The server sends only approved titles and abstracts, labeled S1-S3, and the reader's question. Each answer is limited to four claims, with exact quotations tied to the correct study and source language. Comparison claims require at least two distinct studies; the answer must cite at least two studies overall or report insufficient evidence. Coverage is displayed explicitly.

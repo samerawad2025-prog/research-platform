@@ -8,14 +8,24 @@
 import {useState} from 'react'
 import {COMPARISON_MESSAGES} from '../../lib/i18nComparison'
 import comparisonStyles from './comparison.module.css'
+import CompareTray from './CompareTray'
 import Link from 'next/link'
 import Confluence from '../Confluence'
 import { DISCOVERY_MESSAGES } from '../../lib/i18nDiscovery'
 import { DIRECTIONS_MESSAGES } from '../../lib/i18nDirections'
+import { DATA_MESSAGES } from '../../lib/i18nData'
 import { useLocale } from '../LocaleProvider'
 import { messagesFor } from '../../lib/i18n'
 import { titles, named } from './format'
 import s from './research.module.css'
+
+// The same filters as the page, without the page number: an export is
+// every matching record, not one page of them.
+function exportHref(filters, format) {
+  const p = new URLSearchParams({ format })
+  for (const [k, v] of Object.entries(filters)) if (k !== 'page' && v !== undefined && v !== null && v !== '') p.set(k, String(v))
+  return `/research/export?${p}`
+}
 
 function hrefWith(filters, change) {
   const next = { ...filters, ...change }
@@ -29,7 +39,10 @@ export default function Catalogue({ data, filters, error, children }) {
   const { locale } = useLocale()
   const [selected,setSelected]=useState([]),[comparing,setComparing]=useState(false)
   const comparison=COMPARISON_MESSAGES[locale]
-  function toggle(id){setSelected(ids=>ids.includes(id)?ids.filter(x=>x!==id):ids.length<3?[...ids,id]:ids)}
+  // Exactly two studies. Titles are kept with the ids so the tray can name a
+  // study chosen on another page of results.
+  const picked=id=>selected.findIndex(x=>x.id===id)
+  function toggle(id,title){setSelected(list=>list.some(x=>x.id===id)?list.filter(x=>x.id!==id):list.length<2?[...list,{id,title}]:list)}
   const t = messagesFor(locale).research
   const c = t.catalogue
   const facets = data?.facets || { unit: [], year: [], degree: [], type: [] }
@@ -57,7 +70,7 @@ export default function Catalogue({ data, filters, error, children }) {
         <Confluence className={s.confluence} />
         <h1 className={s.h1}>{c.title}</h1>
         <p className={s.lead}>{c.intro}</p>
-        <div className={s.filterActions}><Link className={s.link} href="/research/discover">{DISCOVERY_MESSAGES[locale].title}</Link><Link className={s.link} href="/research/directions">{DIRECTIONS_MESSAGES[locale].title}</Link></div>
+        <div className={s.filterActions}><Link className={s.link} href="/research/discover">{DISCOVERY_MESSAGES[locale].title}</Link><Link className={s.link} href="/research/directions">{DIRECTIONS_MESSAGES[locale].title}</Link><Link className={s.link} href="/research/data">{DATA_MESSAGES[locale].nav}</Link></div>
       </header>
 
       {children}
@@ -96,12 +109,15 @@ export default function Catalogue({ data, filters, error, children }) {
               <p className={s.count}>{filters.q ? c.countFor(total, filters.q) : c.count(total)}</p>
               {/* Comparison sits with the results it acts on, and is opt-in. */}
               {total>1&&!comparing&&<button className={s.buttonSecondary} type="button" onClick={()=>setComparing(true)}>{comparison.start}</button>}
-              {total>1&&comparing&&<div className={comparisonStyles.inline}>
-                <span role="status">{comparison.count(selected.length,Math.min(3,total))}</span>
-                {selected.length>=2&&<Link className={s.button} href={'/research/compare?ids='+selected.join(',')}>{comparison.title}</Link>}
-                <button className={s.buttonSecondary} type="button" onClick={()=>{setSelected([]);setComparing(false)}}>{comparison.cancel}</button>
-              </div>}
             </div>}
+            {!error && total > 0 && (
+              <p className={s.muted}>
+                {DATA_MESSAGES[locale].resultsDownload}{' '}
+                {['csv', 'ris', 'bibtex'].map((f, i) => (
+                  <span key={f}>{i > 0 && ' · '}<a className={s.link} href={exportHref(filters, f)} download aria-label={DATA_MESSAGES[locale].resultsDownloadAs(DATA_MESSAGES[locale][f])}>{DATA_MESSAGES[locale][f]}</a></span>
+                ))}
+              </p>
+            )}
             {!error && total === 0 && (
               <div className={s.empty}>
                 <h2 className={s.h2}>{c.emptyTitle}</h2>
@@ -111,11 +127,12 @@ export default function Catalogue({ data, filters, error, children }) {
             <ul className={s.results}>
               {(data?.items || []).map((r) => {
                 const { main, other } = titles(r, locale)
+                const slot = picked(r.public_id)
                 return (
-                  <li key={r.public_id} className={s.result}>
-                    {total>1&&comparing&&<label className={comparisonStyles.choice}>
-                      <input type="checkbox" checked={selected.includes(r.public_id)} disabled={selected.length>=3&&!selected.includes(r.public_id)} onChange={()=>toggle(r.public_id)} aria-label={comparison.select+': '+(main?.text||r.public_id)}/>
-                      <span>{comparison.select}</span>
+                  <li key={r.public_id} className={s.result + (slot >= 0 ? ' ' + comparisonStyles.picked : '')}>
+                    {total>1&&comparing&&<label className={comparisonStyles.choice} data-study={slot >= 0 ? slot : undefined}>
+                      <input type="checkbox" checked={slot>=0} disabled={selected.length>=2&&slot<0} onChange={()=>toggle(r.public_id,main?.text||r.public_id)} aria-label={comparison.select+': '+(main?.text||r.public_id)}/>
+                      <span>{slot>=0?comparison.study(comparison.studyLabels[slot]):selected.length>=2?comparison.full:comparison.select}</span>
                     </label>}
                     <h2 className={s.resultTitle} lang={main?.lang} dir="auto"><Link href={`/research/${r.public_id}`}>{main?.text}</Link></h2>
                     {other && <p className={s.altTitle} lang={other.lang} dir="auto">{other.text}</p>}
@@ -139,6 +156,7 @@ export default function Catalogue({ data, filters, error, children }) {
                 {page < pages ? <Link className={s.buttonSecondary} href={hrefWith(filters, { page: page + 1 })} rel="next">{c.next}</Link> : <span />}
               </nav>
             )}
+            {total>1&&comparing&&<CompareTray selected={selected} onRemove={id=>setSelected(list=>list.filter(x=>x.id!==id))} onCancel={()=>{setSelected([]);setComparing(false)}}/>}
           </section>
         </div>
       </form>

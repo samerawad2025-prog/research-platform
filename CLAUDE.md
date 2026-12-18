@@ -10,9 +10,11 @@ This file is auto-loaded by Claude Code at the start of every session in this pr
 
 The founder approved private administrator setup on 2026-10-15 (Khartoum). One confirmed administrator is bootstrapped and `ADMIN_REVIEW=enabled` in production. Public publication and volunteer onboarding are separate decisions. Work through cloud connectors and hosted CI; do not require a local checkout, database or server. Check `CURRENT_STATUS.md` and the latest dated runbook entry before treating older release instructions as pending.
 
+**Founder approval (13 December 2026):** do not merge, deploy Production, apply a migration, change Production data, rotate keys, add a provider or contact users or authors without the founder's explicit approval for that step. A green PR that still adds a migration, a destructive action, a consent change, a model change or editorial content waits for the founder.
+
 ## What this is
 
-A low-budget platform for Sudanese research: a researcher submits a thesis or paper (PDF/DOCX), an AI extracts structured metadata, the researcher reviews and corrects it, then confirms it. The interface is bilingual (EN/AR). Submissions are accepted from any institution; public publication (built, not yet enabled) starts with approved University of Khartoum records only. One non-technical founder, near-zero budget — don't propose paid services or heavier dependencies without flagging the cost tradeoff explicitly. Full founding vision and product principles: `docs/vision.md`.
+A low-budget platform for Sudanese research: a researcher submits a thesis or paper (PDF/DOCX), an AI extracts structured metadata, the researcher reviews and corrects it, then confirms it. The interface is bilingual (EN/AR). Submissions are accepted from any institution; public publication is live and starts with approved University of Khartoum records only. One non-technical founder, near-zero budget — don't propose paid services or heavier dependencies without flagging the cost tradeoff explicitly. Full founding vision and product principles: `docs/vision.md`.
 
 ---
 
@@ -33,8 +35,9 @@ Full methodology: `docs/troubleshooting.md`. If using Claude Code's command syst
 | Need to know about... | Go to |
 |---|---|
 | **Current verified status** — what's confirmed working in production, open bugs, technical debt | `CURRENT_STATUS.md` (read this first; its dated top section is current) |
-| **Releasing Phase 3** — migration order, env vars, cutover, rollback, hosted checks | `docs/release-runbook.md` (authoritative) |
-| **What's next** — Phase 3 milestones, founder decisions, unverified facts | `PHASE_3_PLAN.md` |
+| **Latest handover** — production commit, open PR decisions, founder rules (13 Dec 2026) | `CLAUDE_CODE_HANDOVER_2026-12-13.md` |
+| **Releasing** — migration order, env vars, cutover, rollback, hosted checks | `docs/release-runbook.md` (authoritative; read its newest dated entry) |
+| **What's next** — Phase 4 milestones (M2 pilot, M3 directions), founder decisions | `PHASE_4_PLAN.md` |
 | Submission agreement (EN/AR) and what must be true before it is activated | `docs/legal/README.md` |
 | Product vision, target users, non-negotiable standards | `docs/vision.md` |
 | System architecture, stack choices and why, security model | `docs/architecture.md` |
@@ -45,8 +48,8 @@ Full methodology: `docs/troubleshooting.md`. If using Claude Code's command syst
 | Investigating something new | `docs/troubleshooting.md`, `.claude/memory/quick-reference.md` |
 | Every bug ever fixed, with evidence | `BUG_HISTORY.md` |
 | File-by-file audit of the whole repo | `PROJECT_MAP.md` (**historical**, 2026-09-12 — predates the Phase 1 closure and all of Phase 2; verify against the code) |
-| Fuller architecture narrative | `CLAUDE_CODE_HANDOVER.md` (**historical**, 2026-09-12 — its §13 roadmap is superseded by `PHASE_3_PLAN.md`) |
-| Earlier plans | `PHASE_2_PLAN.md`, `CLEANUP_PLAN.md` (**historical** — kept as record, not instructions) |
+| Fuller architecture narrative | `CLAUDE_CODE_HANDOVER.md` (**historical**, 2026-09-12 — its §13 roadmap is superseded by `PHASE_3_PLAN.md`, then `PHASE_4_PLAN.md`; for the current state read `CLAUDE_CODE_HANDOVER_2026-12-13.md`) |
+| Earlier plans | `PHASE_3_PLAN.md` (Phase 3, complete and live), `PHASE_2_PLAN.md`, `CLEANUP_PLAN.md` (**historical** — kept as record, not instructions) |
 | Migration history and ordering | `supabase/migrations/README.md` |
 
 `frontend/` and `backend/` are currently empty on purpose — see their own `README.md` files before assuming code should live there.
