@@ -1,7 +1,7 @@
 // Launch plan day 5: live counts on the home page, from public records only.
 // Run: node scripts/test-home-stats.js
 const assert = require('node:assert/strict')
-const { computeStats, loadHomeStats } = require('../lib/public/homeStats')
+const { computeStats, latestStudies, loadHomeStats } = require('../lib/public/homeStats')
 const { LANDING_MESSAGES } = require('../lib/i18nLanding')
 
 let passed = 0
@@ -30,6 +30,45 @@ function db({ total, failPage = null, slowMs = 0 }) {
 }
 
 ;(async () => {
+  await check('recently added: newest approval first, stable, public fields only, no undated guess', async () => {
+    const items = [
+      rec(1, { title: 'Older', approved_at: '2026-11-16T22:59:05Z', abstract: 'x', supervisor_name: 'S' }),
+      rec(2, { title_ar: 'أحدث', approved_at: '2026-12-12T12:05:01Z' }),
+      rec(3, { title: 'Undated' }),
+      rec(4, { title: 'Same time B', approved_at: '2026-11-20T00:00:00Z' }),
+      rec(5, { title: 'Same time A', approved_at: '2026-11-20T00:00:00Z' }),
+      rec(6, { approved_at: '2027-01-01T00:00:00Z' }), // no title: never shown
+    ]
+    const l = latestStudies(items)
+    assert.deepEqual(l.map((x) => x.public_id), ['id2', 'id4', 'id5'])
+    assert.deepEqual(latestStudies(items, 10).map((x) => x.public_id), ['id2', 'id4', 'id5', 'id1', 'id3'])
+    assert.deepEqual(Object.keys(l[0]).sort(), ['authors', 'document_type', 'fulltext', 'institution', 'public_id', 'title', 'title_ar', 'unit', 'year'])
+    assert.deepEqual(l[0].authors, ['Mohamed Arbab', 'Author 2'])
+    assert.equal(l[0].fulltext, true)
+    assert.equal(latestStudies(items, 10)[3].abstract, undefined)
+    // The stub's records have no title, so none is listed, but the counts stand.
+    const r = await loadHomeStats(db({ total: 4 }))
+    assert.deepEqual(r.data.latest, [])
+    assert.equal(r.data.studies, 4)
+  })
+
+  await check('the years label agrees with one year or a span, in both languages', async () => {
+    assert.equal(LANDING_MESSAGES.en.stats.years(true), 'year covered')
+    assert.equal(LANDING_MESSAGES.en.stats.years(false), 'years covered')
+    assert.notEqual(LANDING_MESSAGES.ar.stats.years(true), LANDING_MESSAGES.ar.stats.years(false))
+  })
+
+  await check('the public lead and the full path never call the review peer review or promise more', async () => {
+    for (const l of ['en', 'ar']) {
+      const w = LANDING_MESSAGES[l]
+      assert.equal(w.afterConfirm.length, 2)
+      assert.ok(w.leadPublic && w.latestHeading && w.latestAll(3))
+    }
+    assert.match(LANDING_MESSAGES.en.afterConfirm[0].text, /administrative check, not peer review/)
+    assert.match(LANDING_MESSAGES.ar.afterConfirm[0].text, /مراجعة إدارية وليست تحكيماً علمياً/)
+    assert.doesNotMatch(LANDING_MESSAGES.en.leadPublic, /future publication|peer[- ]review|guarantee/i)
+  })
+
   await check('counts studies, distinct named researchers, full text and the year span', async () => {
     const s = computeStats([rec(0), rec(1), rec(2, { authors: [{ name: 'mohamed arbab' }], year: null })])
     // "Mohamed  Arbab" and "mohamed arbab" are one person; Author 0 and Author 1 are two more.

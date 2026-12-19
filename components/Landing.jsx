@@ -5,6 +5,8 @@ import Confluence from './Confluence'
 import { useLocale } from './LocaleProvider'
 import { dirFor, messagesFor } from '../lib/i18n'
 import { LANDING_MESSAGES } from '../lib/i18nLanding'
+import { authorsLine } from '../lib/public/shareCard'
+import { titles, named } from './research/format'
 import styles from './Landing.module.css'
 
 export default function Landing({ publicEnabled = false, stats = null }) {
@@ -18,8 +20,10 @@ export default function Landing({ publicEnabled = false, stats = null }) {
     [num(stats.studies), w.stats.studies(stats.studies)],
     stats.researchers > 0 && [num(stats.researchers), w.stats.researchers(stats.researchers)],
     stats.fullText > 0 && [num(stats.fullText), w.stats.fullText(stats.fullText)],
-    stats.yearFrom && [stats.yearFrom === stats.yearTo ? String(stats.yearFrom) : `${stats.yearFrom}–${stats.yearTo}`, w.stats.years],
+    stats.yearFrom && [stats.yearFrom === stats.yearTo ? String(stats.yearFrom) : `${stats.yearFrom}–${stats.yearTo}`, w.stats.years(stats.yearFrom === stats.yearTo)],
   ].filter(Boolean) : []
+  const latest = facts.length > 0 && Array.isArray(stats.latest) ? stats.latest : []
+  const pub = messagesFor(locale).research.catalogue
 
   // Sets its own lang/dir to opt out of the temporary English/LTR
   // boundary in SiteShell — this page is fully translated.
@@ -29,7 +33,7 @@ export default function Landing({ publicEnabled = false, stats = null }) {
         <Confluence className={styles.confluence} />
         <div className={styles.heroContent}>
         <h1 className={styles.title}>{t.title}</h1>
-        <p className={styles.lead}>{t.lead}</p>
+        <p className={styles.lead}>{publicEnabled ? w.leadPublic : t.lead}</p>
         <div className={styles.heroActions}>
         {publicEnabled && <Link href="/research" className={styles.cta}>{messagesFor(locale).research.nav}</Link>}
         <Link href="/submit" className={styles.secondary}>
@@ -48,6 +52,29 @@ export default function Landing({ publicEnabled = false, stats = null }) {
             ))}
           </dl>
           <p className={styles.statsNote}>{w.statsNote}</p>
+        </section>
+      )}
+
+      {latest.length > 0 && (
+        <section className={styles.latestBand} aria-labelledby="home-latest">
+          <h2 id="home-latest" className={styles.sectionHeading}>{w.latestHeading}</h2>
+          <ul className={styles.latest}>
+            {latest.map((r) => {
+              const { main } = titles(r, locale)
+              const meta = [r.document_type && pub.types[r.document_type], r.year].filter(Boolean).join(' · ')
+              const where = named(r.unit, locale) || named(r.institution, locale)
+              return (
+                <li key={r.public_id} className={styles.latestItem}>
+                  {meta && <p className={styles.latestMeta}>{meta}</p>}
+                  <h3 className={styles.latestTitle} lang={main?.lang} dir="auto"><Link href={`/research/${r.public_id}`}>{main?.text}</Link></h3>
+                  {r.authors.length > 0 && <p className={styles.latestAuthors} dir={dirFor(locale)}>{authorsLine(r.authors, locale)}</p>}
+                  {where && <p className={styles.latestWhere} dir="auto"><bdi>{where}</bdi></p>}
+                  <p className={styles.latestBadge}>{r.fulltext ? pub.fullText : pub.recordOnly}</p>
+                </li>
+              )
+            })}
+          </ul>
+          <p className={styles.latestMore}><Link href="/research" className={styles.textLink}>{w.latestAll(stats.studies)}</Link></p>
         </section>
       )}
 
@@ -73,7 +100,7 @@ export default function Landing({ publicEnabled = false, stats = null }) {
       <section className={styles.section}>
         <h2 className={styles.sectionHeading}>{t.howHeading}</h2>
         <ol className={styles.steps}>
-          {t.steps.map((step) => (
+          {[...t.steps, ...(publicEnabled ? w.afterConfirm : [])].map((step) => (
             <li key={step.heading} className={styles.step}>
               <h3 className={styles.stepHeading}>{step.heading}</h3>
               <p className={styles.stepText}>{step.text}</p>
