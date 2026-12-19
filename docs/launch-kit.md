@@ -60,6 +60,8 @@ Short enough for a WhatsApp status or a LinkedIn post. Change "I" to "we" if pos
 
 Do not imply university endorsement. The platform is an independent initiative until an agreement says otherwise.
 
+For a department that says yes, point it to `/departments`: what the department gets, a five-step deposit drive with each author's permission, and what the platform is not.
+
 ## 4. Accessibility and speed audit (16 December 2026)
 
 **Method**

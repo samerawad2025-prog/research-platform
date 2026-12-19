@@ -1,5 +1,30 @@
 # CURRENT_STATUS.md
 
+## A page for departments and supervisors: 19 December 2026 (open PR)
+
+For the content bottleneck: one department can bring a whole cohort of theses. `/departments` (EN/AR, `lib/i18nDepartments.js`), linked from the footer on every page and listed in the sitemap when a site origin is set, explains:
+
+- **What a department and its graduates get.** A permanent page per approved study, search by subject words, year, degree and type, preparation for Google Scholar, citations, deposit records and catalogue downloads. This section is shown only while public pages are on.
+- **A five-step deposit drive.**
+  1. Choose the work and check the university's rules on sharing full theses.
+  2. Invite the graduates.
+  3. Each graduate submits their own file and chooses abstract only or the full paper.
+  4. A supervisor or staff member submits for a graduate only with that author's permission, naming every author exactly.
+  5. An administrative review, not peer review.
+- **That authors stay in charge.** There is review before anything is public, no one else chooses full-text sharing, authors can ask for withdrawal, and AI is optional through manual entry.
+- **That nothing is required.** The department's official EN/AR names are welcome for consistent records; there is no form and no fee.
+- **The same "what this is not" note** as the data page.
+- **Contact details.**
+
+It reads no database. It does not link to the printable flyer yet, because that arrives with the invitation PR; a one-line follow-up adds the link once both are merged.
+
+Checks:
+- `scripts/test-departments-page.js` covers EN/AR parity, the permission and choice wording, and no overclaiming.
+- The knowledge browser run covers the footer link, headings, steps, note and contact links in EN at 1280px and AR at 390px.
+- axe-core reports 0 violations in EN/AR at 390 and 1280px.
+
+No migration, permission, provider, dependency or cost change.
+
 ## "About the platform" page: 16 December 2026 (merged 18 December, PR 79)
 
 For presenting the platform to departments, supervisors and scholarship reviewers. `/about` (EN/AR, `lib/i18nAbout.js`) explains why the platform exists, how a study becomes public (submit, check and choose sharing, administrative review that is not peer review, then a public page with citation and share links, search, data downloads and Google Scholar preparation; authors keep copyright and can ask to withdraw), who can submit (any institution; public pages start with approved University of Khartoum records), how AI is used and its limits (Gemini suggestions checked by the submitter or manual entry; explanations only with the authors' permission and only from the approved title and abstract, quoting it; the platform's rule against invented numbers, findings or sources), what appearing here means (the same disclaimer as the data page), that it is free with no account or advertising, and how to get in touch. It reads no database. Linked from the footer on every page and listed in the sitemap when a site origin is set. Checks: `scripts/test-about-page.js` (EN/AR parity, no overclaiming) and the knowledge browser run (EN 1280px, AR 390px). No migration, permission, provider or cost change.

@@ -127,6 +127,9 @@ jobs:
       - name: About page wording (EN/AR parity, no overclaiming)
         run: node scripts/test-about-page.js
 
+      - name: Departments page wording (EN/AR parity, authors' permission, no overclaiming)
+        run: node scripts/test-departments-page.js
+
       - name: OAI-PMH data provider (schema-validated)
         run: |
           command -v xmllint >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libxml2-utils)
