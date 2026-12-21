@@ -15,6 +15,7 @@ const {RELATED_MESSAGES}=require('../lib/i18nRelated')
 const {LANDING_MESSAGES}=require('../lib/i18nLanding')
 const {DATA_MESSAGES}=require('../lib/i18nData')
 const {ABOUT_MESSAGES}=require('../lib/i18nAbout')
+const {FLYER,INVITE_MESSAGES}=require('../lib/i18nInvite')
 const {PUBLIC_MESSAGES}=require('../lib/i18nPublic')
 const APP='http://127.0.0.1:3101',PID='abcdefghjkmn',PAPER='22222222-2222-4222-8222-222222222222'
 const rec={public_id:PID,title:'Synthetic water study',title_ar:'دراسة تجريبية للمياه',abstract:'The study surveyed 40 farms.',abstract_ar:'شملت الدراسة 40 مزرعة.',authors:[{name:'Synthetic Author'}],year:2026,setting:'record_abstract',fulltext:null,institution:{name_en:'University of Khartoum'},document_type:'article'}
@@ -317,7 +318,7 @@ async function main(){
       const ab=ABOUT_MESSAGES[locale]
       await page.getByRole('contentinfo').getByRole('link',{name:ab.footerLink,exact:true}).click()
       await page.getByRole('heading',{name:ab.title,exact:true,level:1}).waitFor()
-      assert.deepEqual(await page.locator('h2').allTextContents(),[ab.whyTitle,ab.howTitle,ab.whoTitle,ab.aiTitle,ab.meansTitle,ab.costTitle,ab.contactTitle])
+      assert.deepEqual(await page.locator('h2').allTextContents(),[ab.whyTitle,ab.howTitle,ab.whoTitle,ab.aiTitle,ab.meansTitle,ab.costTitle,INVITE_MESSAGES[locale].aboutTitle,ab.contactTitle])
       assert.deepEqual(await page.locator('section[aria-labelledby="about-how"] li').allTextContents(),ab.how)
       const aboutMain=page.getByRole('main')
       assert.equal(await aboutMain.getByRole('link',{name:ab.submit,exact:true}).getAttribute('href'),'/submit')
@@ -327,6 +328,42 @@ async function main(){
       assert.equal(await page.locator('html').getAttribute('lang'),locale)
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'about page fits viewport')
       await page.screenshot({path:'artifacts/ui/about-'+locale+'.png',fullPage:true})
+      // Inviting researchers: "Share the call" with the submission address, and
+      // the printable bilingual call for research with its QR code.
+      const inv=INVITE_MESSAGES[locale],invite=page.locator('section[aria-labelledby="about-invite"]')
+      const callWa=new URL(await invite.locator('a[data-share="whatsapp"]').getAttribute('href'))
+      assert.equal(callWa.origin,'https://wa.me')
+      assert.equal(callWa.searchParams.get('text'),inv.shareText+' '+APP+'/submit')
+      await invite.getByRole('link',{name:inv.flyerLink,exact:true}).click()
+      await page.getByRole('heading',{name:inv.heading,exact:true,level:1}).waitFor()
+      for(const lang of ['ar','en']){
+        const col=page.locator('section[lang="'+lang+'"]')
+        await col.getByRole('heading',{name:FLYER[lang].headline,exact:true}).waitFor()
+        assert.deepEqual(await col.locator('ol li').allTextContents(),FLYER[lang].steps)
+        await page.getByText(FLYER[lang].note,{exact:true}).waitFor()
+      }
+      // Arabic on the right, English on the left, in either interface language (wide screens).
+      if(width>=640){
+        const [arBox,enBox]=await Promise.all(['ar','en'].map(l=>page.locator('section[lang="'+l+'"]').boundingBox()))
+        assert.ok(arBox.x>enBox.x,'Arabic column on the right')
+      }
+      await page.getByRole('img',{name:inv.qr,exact:true}).waitFor()
+      assert.ok((await page.locator('article').innerText()).includes(APP+'/submit'))
+      assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'),'noindex, follow')
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'flyer fits viewport')
+      await page.screenshot({path:'artifacts/ui/flyer-'+locale+'.png',fullPage:true})
+      await page.emulateMedia({media:'print'})
+      assert.equal(await page.locator('header').first().isVisible(),false,'site header hidden in print')
+      assert.equal(await page.getByRole('button',{name:inv.print,exact:true}).isVisible(),false,'print button hidden in print')
+      assert.equal(await page.locator('[data-share-call]').isVisible(),false,'share row hidden in print')
+      await page.emulateMedia({media:'screen'})
+      // The site's own link preview: announced on pages without a card of their own.
+      await page.goto(APP+'/submit')
+      assert.equal(await page.locator('meta[property="og:image"]').getAttribute('content'),APP+'/share.png?v=1')
+      assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'),'summary_large_image')
+      const siteCard=await page.request.get(APP+'/share.png')
+      assert.equal(siteCard.status(),200)
+      assert.equal(siteCard.headers()['content-type'],'image/png')
       const exp=await page.request.get(APP+'/research/export?format=csv')
       assert.equal(exp.status(),200)
       assert.equal(exp.headers()['content-type'],'text/csv; charset=utf-8')
