@@ -15,6 +15,7 @@ const {RELATED_MESSAGES}=require('../lib/i18nRelated')
 const {LANDING_MESSAGES}=require('../lib/i18nLanding')
 const {DATA_MESSAGES}=require('../lib/i18nData')
 const {ABOUT_MESSAGES}=require('../lib/i18nAbout')
+const {DEPARTMENTS_MESSAGES}=require('../lib/i18nDepartments')
 const {FLYER,INVITE_MESSAGES}=require('../lib/i18nInvite')
 const {PUBLIC_MESSAGES}=require('../lib/i18nPublic')
 const APP='http://127.0.0.1:3101',PID='abcdefghjkmn',PAPER='22222222-2222-4222-8222-222222222222'
@@ -364,6 +365,18 @@ async function main(){
       const siteCard=await page.request.get(APP+'/share.png')
       assert.equal(siteCard.status(),200)
       assert.equal(siteCard.headers()['content-type'],'image/png')
+      // "For departments and supervisors": from the footer, static text, the
+      // permission rules and the same not-endorsed note as the data page.
+      const dp=DEPARTMENTS_MESSAGES[locale]
+      await page.getByRole('contentinfo').getByRole('link',{name:dp.footerLink,exact:true}).click()
+      await page.getByRole('heading',{name:dp.title,exact:true,level:1}).waitFor()
+      assert.deepEqual(await page.locator('main h2').allTextContents(),[dp.getsTitle,dp.stepsTitle,dp.permissionTitle,dp.helpTitle,dp.meansTitle,dp.contactTitle])
+      assert.deepEqual(await page.locator('section[aria-labelledby="dept-steps"] li').allTextContents(),dp.steps)
+      await page.getByText(dp.means,{exact:true}).waitFor()
+      assert.equal(await page.getByRole('main').getByRole('link',{name:dp.submit,exact:true}).getAttribute('href'),'/submit')
+      assert.match(await page.locator('section[aria-labelledby="dept-contact"] a[href^="mailto:"]').getAttribute('href'),/^mailto:sarpcontact2026@gmail\.com$/)
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'departments page fits viewport')
+      await page.screenshot({path:'artifacts/ui/departments-'+locale+'.png',fullPage:true})
       const exp=await page.request.get(APP+'/research/export?format=csv')
       assert.equal(exp.status(),200)
       assert.equal(exp.headers()['content-type'],'text/csv; charset=utf-8')

@@ -172,6 +172,9 @@
 
 .footerLinks {
   margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
 }
 
 .contactLink {

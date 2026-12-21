@@ -1,6 +1,31 @@
 # CURRENT_STATUS.md
 
-## Home page shows the research: 19 December 2026 (open PR)
+## A page for departments and supervisors: 19 December 2026 (open PR)
+
+For the content bottleneck: one department can bring a whole cohort of theses. `/departments` (EN/AR, `lib/i18nDepartments.js`), linked from the footer on every page and listed in the sitemap when a site origin is set, explains:
+
+- **What a department and its graduates get.** A permanent page per approved study, search by subject words, year, degree and type, preparation for Google Scholar, citations, deposit records and catalogue downloads. This section is shown only while public pages are on.
+- **A five-step deposit drive.**
+  1. Choose the work and check the university's rules on sharing full theses.
+  2. Invite the graduates.
+  3. Each graduate submits their own file and chooses abstract only or the full paper.
+  4. A supervisor or staff member submits for a graduate only with that author's permission, naming every author exactly.
+  5. An administrative review, not peer review.
+- **That authors stay in charge.** There is review before anything is public, no one else chooses full-text sharing, authors can ask for withdrawal, and AI is optional through manual entry.
+- **That nothing is required.** The department's official EN/AR names are welcome for consistent records; there is no form and no fee.
+- **The same "what this is not" note** as the data page.
+- **Contact details.**
+
+It reads no database. It does not link to the printable flyer yet, because that arrives with the invitation PR; a one-line follow-up adds the link once both are merged.
+
+Checks:
+- `scripts/test-departments-page.js` covers EN/AR parity, the permission and choice wording, and no overclaiming.
+- The knowledge browser run covers the footer link, headings, steps, note and contact links in EN at 1280px and AR at 390px.
+- axe-core reports 0 violations in EN/AR at 390 and 1280px.
+
+No migration, permission, provider, dependency or cost change.
+
+## Home page shows the research: 19 December 2026 (merged 21 December, PR 82)
 
 Found in a first-visit review of the live home page after the 18 December merges. With public pages on, the hero now describes what the platform is today, a free bilingual public library of research from Sudan where people can find and cite studies or submit their own, instead of "submit ... for review and future publication". A "Recently added" band under the live counts lists the three newest public studies (by the time each was approved for public access, from the same `public_catalogue()` pages the counts already read, so no extra database call): type and year, title linked to its page, up to three authors and how many more, unit or institution, and whether the full text can be read; then "Browse all N public studies". "How it works" continues past "Confirm" with the team check (an administrative check, not peer review) and the public page. "Years covered" reads "year covered" when all studies share one year. With public pages off, the home page is unchanged. Text in `lib/i18nLanding.js` (EN/AR); `latestStudies()` in `lib/public/homeStats.js`. Checks: `scripts/test-home-stats.js` (ordering, fields, wording) and the knowledge browser run (EN 1280px, AR 390px); axe-core 0 violations on the home page in EN/AR at 390 and 1280px. No migration, permission, provider, dependency or cost change.
 

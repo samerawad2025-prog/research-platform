@@ -7,6 +7,7 @@
 import Link from 'next/link'
 import { useLocale } from './LocaleProvider'
 import { CONTACT_EMAIL, CONTACT_PHONE, messagesFor } from '../lib/i18n'
+import { DEPARTMENTS_MESSAGES } from '../lib/i18nDepartments'
 import { ABOUT_MESSAGES } from '../lib/i18nAbout'
 import styles from './SiteShell.module.css'
 
@@ -83,6 +84,7 @@ export default function SiteShell({ children, showResearch = false }) {
           </ul>
           <p className={styles.footerLinks}>
             <Link href="/about" className={styles.contactLink}>{ABOUT_MESSAGES[locale].footerLink}</Link>
+            <Link href="/departments" className={styles.contactLink}>{DEPARTMENTS_MESSAGES[locale].footerLink}</Link>
           </p>
         </div>
       </footer>
