@@ -87,7 +87,7 @@ export const MESSAGES = {
     research: PUBLIC_MESSAGES.en,
     meta: {
       title: OFFICIAL_NAME.en,
-      description: 'Submit Sudanese academic research for review and future publication.',
+      description: 'A free, bilingual public library of research from Sudan. Find and cite studies, or submit your thesis or paper.',
     },
     shell: {
       skipLink: 'Skip to main content',
@@ -447,7 +447,7 @@ export const MESSAGES = {
     research: PUBLIC_MESSAGES.ar,
     meta: {
       title: OFFICIAL_NAME.ar,
-      description: 'تقديم البحوث الأكاديمية السودانية للمراجعة والنشر مستقبلاً.',
+      description: 'مكتبة عامة مجانية ثنائية اللغة للبحوث القادمة من السودان. ابحث عن الدراسات واستشهد بها، أو قدّم رسالتك أو ورقتك البحثية.',
     },
     shell: {
       skipLink: 'انتقل إلى المحتوى الرئيسي',

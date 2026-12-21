@@ -164,3 +164,17 @@
 .whyActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); margin-block-start: var(--space-4); }
 .textLink { color: var(--accent); font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
 @media (max-width: 42rem) { .reasons { grid-template-columns: minmax(0, 1fr); } }
+
+/* "Recently added": the newest public studies, so a first visit shows the
+   research itself, not only how to submit. */
+.latestBand { margin-block-end: var(--space-6); }
+.latest { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-3); }
+.latestItem { display: flex; flex-direction: column; gap: var(--space-1); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); padding: var(--space-3) var(--space-4); min-width: 0; }
+.latestMeta { margin: 0; color: var(--ink-muted); font-size: var(--text-xs); font-weight: 600; }
+.latestTitle { margin: 0; font-size: var(--text-base); line-height: 1.4; }
+.latestTitle a { color: var(--identity-navy); text-decoration: none; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.latestTitle a:hover { text-decoration: underline; }
+.latestTitle a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.latestAuthors, .latestWhere { margin: 0; color: var(--ink-muted); font-size: var(--text-sm); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.latestBadge { margin: auto 0 0; padding-block-start: var(--space-2); font-size: var(--text-xs); font-weight: 600; color: var(--accent); }
+.latestMore { margin: var(--space-2) 0 0; }

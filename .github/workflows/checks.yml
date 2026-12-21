@@ -130,6 +130,9 @@ jobs:
       - name: Departments page wording (EN/AR parity, authors' permission, no overclaiming)
         run: node scripts/test-departments-page.js
 
+      - name: Call for research wording and share links (EN/AR parity, no overclaiming)
+        run: node scripts/test-invite.js
+
       - name: OAI-PMH data provider (schema-validated)
         run: |
           command -v xmllint >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libxml2-utils)
