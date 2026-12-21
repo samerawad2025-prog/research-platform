@@ -47,7 +47,12 @@ export default async function DepartmentsPage() {
         </div>
 
         {pub ? section('dept-gets', t.getsTitle, <ul className={a.points}>{t.gets.map((x) => <li key={x}>{x}</li>)}</ul>) : null}
-        {section('dept-steps', t.stepsTitle, <ol className={a.steps}>{t.steps.map((x) => <li key={x}>{x}</li>)}</ol>)}
+        {section('dept-steps', t.stepsTitle, (
+          <>
+            <ol className={a.steps}>{t.steps.map((x) => <li key={x}>{x}</li>)}</ol>
+            <p><Link className={s.link} href="/submit/flyer">{t.flyer}</Link></p>
+          </>
+        ))}
         {section('dept-permission', t.permissionTitle, <ul className={a.points}>{t.permission.map((x) => <li key={x}>{x}</li>)}</ul>)}
         {section('dept-help', t.helpTitle, <p>{t.help}</p>)}
         {section('dept-means', t.meansTitle, <p className={a.note}>{t.means}</p>)}

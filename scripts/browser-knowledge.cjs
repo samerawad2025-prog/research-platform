@@ -373,6 +373,7 @@ async function main(){
       assert.deepEqual(await page.locator('main h2').allTextContents(),[dp.getsTitle,dp.stepsTitle,dp.permissionTitle,dp.helpTitle,dp.meansTitle,dp.contactTitle])
       assert.deepEqual(await page.locator('section[aria-labelledby="dept-steps"] li').allTextContents(),dp.steps)
       await page.getByText(dp.means,{exact:true}).waitFor()
+      assert.equal(await page.getByRole('main').getByRole('link',{name:dp.flyer,exact:true}).getAttribute('href'),'/submit/flyer')
       assert.equal(await page.getByRole('main').getByRole('link',{name:dp.submit,exact:true}).getAttribute('href'),'/submit')
       assert.match(await page.locator('section[aria-labelledby="dept-contact"] a[href^="mailto:"]').getAttribute('href'),/^mailto:sarpcontact2026@gmail\.com$/)
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'departments page fits viewport')
