@@ -5,7 +5,8 @@
 // whole state and everything works by keyboard and without scripts. Only
 // the wording follows the reader's language choice.
 
-import {useState} from 'react'
+import {useState, ViewTransition} from 'react'
+import LinkPending from '../ui/LinkPending'
 import {COMPARISON_MESSAGES} from '../../lib/i18nComparison'
 import comparisonStyles from './comparison.module.css'
 import CompareTray from './CompareTray'
@@ -134,7 +135,10 @@ export default function Catalogue({ data, filters, error, children }) {
                       <input type="checkbox" checked={slot>=0} disabled={selected.length>=2&&slot<0} onChange={()=>toggle(r.public_id,main?.text||r.public_id)} aria-label={comparison.select+': '+(main?.text||r.public_id)}/>
                       <span>{slot>=0?comparison.study(comparison.studyLabels[slot]):selected.length>=2?comparison.full:comparison.select}</span>
                     </label>}
-                    <h2 className={s.resultTitle} lang={main?.lang} dir="auto"><Link href={`/research/${r.public_id}`}>{main?.text}</Link></h2>
+                    {/* The title travels to the study's own page. */}
+                    <ViewTransition name={`study-title-${r.public_id}`} share="morph" default="none">
+                      <h2 className={s.resultTitle} lang={main?.lang} dir="auto"><Link href={`/research/${r.public_id}`}>{main?.text}<LinkPending /></Link></h2>
+                    </ViewTransition>
                     {other && <p className={s.altTitle} lang={other.lang} dir="auto">{other.text}</p>}
                     {r.authors.length > 0 && <p className={s.byline} dir="auto">{r.authors.map((a) => a.name).join(locale === 'ar' ? '، ' : ', ')}</p>}
                     {r.snippet && <p className={s.snippet} lang={r.snippet_lang || undefined} dir="auto">{r.snippet}</p>}

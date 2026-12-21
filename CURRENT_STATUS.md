@@ -1,6 +1,24 @@
 # CURRENT_STATUS.md
 
-## A page for departments and supervisors: 19 December 2026 (open PR)
+## Interface redesign: 21 December 2026 (open PR)
+
+Requested by the founder: a smoother, faster-feeling interface across every page, in the style of recent Apple, Windows, WhatsApp and SaaS updates, with plainer and more direct wording.
+
+- **One design system.** `app/globals.css` now holds the colour, type, spacing, radius, shadow and motion values. Buttons share `components/ui/controls.module.css`. The navy, gold and al-Mogran artwork are unchanged in identity.
+- **Glass only on controls.** The header, compare tray and country popup are translucent. Text stays on solid surfaces. Solid fallbacks apply when a reader asks for reduced transparency or more contrast, or the browser cannot blur.
+- **Motion.** A study title moves from the list into its page, switching language cross-fades, links show a thin progress line, and cards and buttons respond to hover and press. All of it is off under reduced motion and in print.
+- **Arabic typeface.** Arabic text now uses IBM Plex Sans Arabic, served from this site (`assets/fonts`, about 88 KB, downloaded only when a page shows Arabic). This changes the earlier choice of system fonts only. English still uses system fonts.
+- **Wording.** Long dashes are removed from interface text and several introductions are rewritten. Consent, agreement and permission wording is unchanged.
+- **Accessibility fixes found on the way:** the attention dot and the Edit control on the confirmation page now have correct accessible names, the scorecard text box can be scrolled by keyboard, and an empty table header is gone.
+
+Checks:
+- Lint, `npm test`, the build and both browser suites pass.
+- 19 pages in EN and AR at 1280px and 390px show no horizontal overflow.
+- axe-core reports 0 violations on those pages.
+
+No migration, permission, provider, dependency or cost change.
+
+## A page for departments and supervisors: 19 December 2026 (merged 21 December, PR 83)
 
 For the content bottleneck: one department can bring a whole cohort of theses. `/departments` (EN/AR, `lib/i18nDepartments.js`), linked from the footer on every page and listed in the sitemap when a site origin is set, explains:
 

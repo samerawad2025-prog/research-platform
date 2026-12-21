@@ -8,7 +8,7 @@
 .code { overflow-wrap: anywhere; text-align: start; unicode-bidi: plaintext; }
 .ideas { padding-inline-start: 1.25rem; line-height: var(--leading-body); }
 .ideas li { margin-block-end: var(--space-1); }
-.cite { border-inline-start: 3px solid var(--identity-gold); background: var(--surface-raised); padding: var(--space-3) var(--space-4); font-size: var(--text-sm); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.cite { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); padding: var(--space-3) var(--space-4); font-size: var(--text-sm); line-height: var(--leading-body); overflow-wrap: anywhere; }
 @media (max-width: 30rem) {
   .formats, .columns { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .formats dd, .columns dd { margin-block-end: var(--space-2); }

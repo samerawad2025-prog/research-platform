@@ -30,7 +30,7 @@
      area. */
   padding: 0 var(--space-3);
   border: 1px solid var(--line-control);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--surface-raised);
   font-family: inherit;
   font-size: var(--text-sm);
@@ -89,20 +89,23 @@
      list's type size. Not a content measure. */
   width: 19rem;
   max-width: calc(100vw - var(--space-6));
-  background: var(--surface-raised);
-  border: 1px solid var(--line);
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
   /* Two layered shadows rather than one: a tight contact shadow plus a
      soft ambient one reads as a surface lifted off the page instead of
      a box with a grey smear behind it. Both are now token roles. */
-  box-shadow: var(--shadow-contact), var(--shadow-ambient);
+  box-shadow: var(--glass-edge), var(--shadow-contact), var(--shadow-ambient);
   overflow: hidden;
-  animation: popIn var(--motion-duration) var(--motion-ease);
+  animation: popIn var(--motion-duration) var(--motion-spring);
+  transform-origin: top;
 }
 
 @keyframes popIn {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to { opacity: 1; transform: none; }
 }
 
 /* Someone who has asked for less motion gets the panel with no
@@ -121,6 +124,7 @@
   padding: var(--space-2) var(--space-3);
   border: none;
   border-bottom: 1px solid var(--line);
+  background: transparent;
   font-family: inherit;
   /* Was 0.9rem. A focused text control under 16px makes iOS Safari zoom
      the viewport and not zoom back. */

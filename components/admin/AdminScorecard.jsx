@@ -145,7 +145,8 @@ export default function AdminScorecard() {
               <button className={s.secondary} type="button" onClick={copyText}>{sc.copy}</button>
               <span role="status" className={copy === 'failed' ? s.error : s.muted}>{copy === 'ok' ? sc.copied : copy === 'failed' ? sc.copyFailed : ''}</span>
             </div>
-            <div className={s.legal}><pre>{text}</pre></div>
+            {/* Scrolls on its own, so it can be reached by keyboard. */}
+            <div className={s.legal} tabIndex={0} role="group" aria-labelledby="sc-text"><pre>{text}</pre></div>
           </section>
         </>
       )}
