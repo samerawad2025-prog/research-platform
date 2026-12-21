@@ -25,7 +25,7 @@ Checks:
 
 No migration, permission, provider, dependency or cost change.
 
-## Home page shows the research: 19 December 2026 (open PR)
+## Home page shows the research: 19 December 2026 (merged 21 December, PR 82)
 
 Found in a first-visit review of the live home page after the 18 December merges. With public pages on, the hero now describes what the platform is today, a free bilingual public library of research from Sudan where people can find and cite studies or submit their own, instead of "submit ... for review and future publication". A "Recently added" band under the live counts lists the three newest public studies (by the time each was approved for public access, from the same `public_catalogue()` pages the counts already read, so no extra database call): type and year, title linked to its page, up to three authors and how many more, unit or institution, and whether the full text can be read; then "Browse all N public studies". "How it works" continues past "Confirm" with the team check (an administrative check, not peer review) and the public page. "Years covered" reads "year covered" when all studies share one year. With public pages off, the home page is unchanged. Text in `lib/i18nLanding.js` (EN/AR); `latestStudies()` in `lib/public/homeStats.js`. Checks: `scripts/test-home-stats.js` (ordering, fields, wording) and the knowledge browser run (EN 1280px, AR 390px); axe-core 0 violations on the home page in EN/AR at 390 and 1280px. No migration, permission, provider, dependency or cost change.
 
