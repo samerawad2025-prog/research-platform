@@ -136,6 +136,7 @@ async function run() {
       await page.getByText(TITLE_AR, { exact: true }).waitFor()
       await page.getByText(D.reasons.test_or_duplicate, { exact: true }).waitFor()
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no horizontal scroll on the list')
+      await wait(600) // the disclosure opens with a short transition
       await page.screenshot({ path: `artifacts/ui/recently-deleted-${lang}.png`, fullPage: true })
       await page.getByRole('button', { name: D.purgeNow, exact: true }).click()
       await page.getByText(D.purgeConfirm, { exact: true }).waitFor()

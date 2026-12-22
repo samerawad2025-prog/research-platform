@@ -82,7 +82,7 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
    unmistakable. Colour is never the only signal: every action is named. */
 .dangerLink { background: none; border: 0; color: var(--danger); font: inherit; font-size: var(--text-sm); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 44px; padding: 0 var(--space-2); }
 .actionsEnd { margin-inline-start: auto; }
-.dangerSolid { font: inherit; font-size: var(--text-control); font-weight: 600; min-height: 44px; padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); cursor: pointer; border: 1px solid var(--danger); background: var(--danger); color: var(--surface-raised); }
+.dangerSolid { composes: dangerSolid from '../ui/controls.module.css'; }
 .dangerZone { background: var(--surface-raised); border: 1px solid var(--danger); border-inline-start-width: 4px; border-radius: var(--radius-md); padding: var(--space-4); margin-block-end: var(--space-4); }
 .dangerZone h2:focus { outline: none; }
 .dangerZone h2:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
