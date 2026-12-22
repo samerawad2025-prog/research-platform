@@ -1,0 +1,144 @@
+// Hosted CI and local: built app, the three submission API calls answered
+// here, and a slow stand-in for Storage on 127.0.0.1:3199 so the browser
+// really sends the file and reports real progress. No credentials, no
+// database, no external request.
+const assert = require('node:assert/strict')
+const http = require('node:http')
+const { spawn } = require('node:child_process')
+const { mkdirSync } = require('node:fs')
+const { chromium } = require('playwright')
+const { AGREEMENTS } = require('../lib/submission/agreements')
+const { agreementText } = require('../lib/submission/agreementText')
+
+const APP = 'http://127.0.0.1:3100'
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const json = (route, data, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) })
+const LOCALE_COOKIE = 'sarp_lang'
+const SIZE = 12 * 1024 * 1024
+const PDF = Buffer.alloc(SIZE, 0x20)
+PDF.write('%PDF-1.7\n')
+
+// What happens to the next upload: 'slow' takes it at about 3 MB a second,
+// 'drop' cuts the connection part way through.
+let behaviour = 'slow'
+const uploads = []
+function storage() {
+  return http.createServer((req, res) => {
+    const cors = {
+      'access-control-allow-origin': '*',
+      'access-control-allow-methods': 'GET,POST,PUT,OPTIONS',
+      'access-control-allow-headers': req.headers['access-control-request-headers'] || '*',
+    }
+    if (req.method === 'OPTIONS') return res.writeHead(204, cors).end()
+    const record = { method: req.method, url: req.url, headers: req.headers, bytes: 0, head: '' }
+    uploads.push(record)
+    req.on('data', (chunk) => {
+      if (record.bytes === 0) record.head = chunk.subarray(0, 600).toString('latin1')
+      record.bytes += chunk.length
+      if (behaviour === 'drop' && record.bytes > SIZE / 4) return req.destroy()
+      req.pause()
+      setTimeout(() => req.resume(), Math.ceil(chunk.length / (3 * 1024 * 1024) * 1000))
+    })
+    req.on('end', () => res.writeHead(200, { ...cors, 'content-type': 'application/json' }).end('{"Key":"papers/x","Id":"x"}'))
+  })
+}
+
+function terms(language) {
+  const agreements = Object.values(AGREEMENTS)
+    .filter((a) => a.language === language && agreementText(a))
+    .slice(-1)
+    .map((a) => ({ id: a.id, language: a.language, versionLabel: a.versionLabel, versionDate: a.versionDate, sha256: a.sha256, text: agreementText(a), bundledKnowledge: true }))
+  assert.equal(agreements.length, 1, `an agreement in ${language}`)
+  return {
+    available: true, agreements,
+    processing: { decision: 'manual', choices: ['manual'], terms: null },
+    offer: { token: 'synthetic-offer', decision: 'manual', expiresAt: new Date(Date.now() + 3600_000).toISOString() },
+    maxFileBytes: 20 * 1024 * 1024, fileTypes: ['pdf', 'docx'],
+  }
+}
+
+async function fill(page) {
+  const fields = page.locator('form input:not([type=hidden])')
+  await page.locator('input[autocomplete="name"]').fill('Synthetic Researcher')
+  await page.locator('input[type="email"]').fill('researcher@example.invalid')
+  await page.locator('select[required]').first().selectOption('author')
+  await page.locator('input[type="file"]').setInputFiles({ name: 'thesis.pdf', mimeType: 'application/pdf', buffer: PDF })
+  await fields.and(page.locator('[type=checkbox]')).last().check()
+}
+
+async function run() {
+  const mock = storage()
+  await new Promise((r) => mock.listen(3199, '127.0.0.1', r))
+  const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', '3100'], { stdio: 'ignore', env: process.env })
+  let browser
+  try {
+    for (let i = 0; ; i++) {
+      try { if ((await fetch(APP + '/submit')).ok) break } catch {}
+      assert(i < 100, 'the app did not start')
+      await wait(200)
+    }
+    mkdirSync('artifacts/ui', { recursive: true })
+    browser = await chromium.launch()
+
+    for (const [lang, width] of [['en', 1280], ['ar', 390]]) {
+      const context = await browser.newContext({ viewport: { width, height: 900 } })
+      await context.addCookies([{ name: LOCALE_COOKIE, value: lang, url: APP }])
+      const page = await context.newPage()
+      const errors = []
+      page.on('pageerror', (e) => errors.push(e.message))
+      await page.route('**/api/submissions/terms', (route) => json(route, terms(lang)))
+      await page.route('**/api/submissions/intent', (route) => json(route, {
+        intentId: '11111111-1111-4111-8111-111111111111', intentToken: 'synthetic-intent',
+        expiresAt: new Date(Date.now() + 3600_000).toISOString(),
+        processing: { decision: 'manual', offered: 'manual', choice: 'manual', changedFromOffer: false },
+        upload: { bucket: 'papers', path: 'submissions/synthetic.pdf', token: 'synthetic-upload' },
+      }, 201))
+      await page.route('**/api/submissions/finalize', (route) => json(route, { confirmationToken: 'synthetic-confirmation' }))
+      await page.goto(APP + '/submit')
+      await page.locator('html[lang="' + lang + '"]').waitFor()
+
+      // A dropped connection: the plain message, and nothing lost.
+      behaviour = 'drop'
+      await fill(page)
+      const submit = page.locator('button[type="submit"]')
+      await submit.click()
+      await page.locator('form [role="alert"]').filter({ hasText: /\S/ }).waitFor()
+      assert.equal(await page.locator('progress').count(), 0, 'no bar after a failure')
+      assert.equal(await page.locator('input[type="email"]').inputValue(), 'researcher@example.invalid')
+
+      // The retry, on a slow connection.
+      behaviour = 'slow'
+      uploads.length = 0
+      await submit.click()
+      const bar = page.locator('progress')
+      await bar.waitFor()
+      await page.waitForFunction(() => { const v = document.querySelector('progress')?.value; return v > 10 && v < 90 })
+      assert.match(await bar.getAttribute('aria-valuetext'), /\d+%.*12\.0/)
+      assert(await page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }))), 'leaving is questioned while uploading')
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'no horizontal scroll')
+      await bar.scrollIntoViewIfNeeded()
+      await page.screenshot({ path: `artifacts/ui/upload-progress-${lang}.png` })
+      await page.waitForURL('**/confirm/synthetic-confirmation', { timeout: 30_000 })
+
+      // What actually reached storage.
+      assert.equal(uploads.length, 1)
+      const [sent] = uploads
+      assert.equal(sent.method, 'PUT')
+      assert.match(sent.url, /^\/storage\/v1\/object\/upload\/sign\/papers\/submissions\/synthetic\.pdf\?token=synthetic-upload$/)
+      assert.equal(sent.headers.apikey, 'placeholder-anon-key')
+      assert.equal(sent.headers.authorization, 'Bearer placeholder-anon-key')
+      assert.match(sent.headers['content-type'], /^multipart\/form-data; boundary=/)
+      assert.match(sent.head, /%PDF-1\.7/)
+      assert(sent.bytes >= SIZE)
+      assert.deepEqual(errors, [])
+      console.log(`ok     upload progress (${lang}, ${width}px)`)
+      await context.close()
+    }
+  } finally {
+    await browser?.close()
+    server.kill()
+    mock.closeAllConnections()
+    mock.close()
+  }
+}
+run().catch((e) => { console.error(e); process.exit(1) })

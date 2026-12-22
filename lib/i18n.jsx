@@ -251,6 +251,11 @@ export const MESSAGES = {
         finalize: 'Completing your submission…',
         opening: 'Uploaded. Opening the next step…',
       },
+      uploadProgress: {
+        label: 'File upload',
+        amount: (percent, done, total) => `${percent}% uploaded (${done} of ${total} MB)`,
+        keepOpen: 'Keep this page open. On a slow connection this can take a few minutes.',
+      },
       narrowedHeading: 'Processing has changed',
       narrowedBody:
         'Since this form was opened, automatic reading was switched off. Your document will not be read automatically; after upload, you will enter its details yourself.',
@@ -624,6 +629,11 @@ export const MESSAGES = {
         upload: 'جارٍ رفع ملفك…',
         finalize: 'جارٍ إكمال التقديم…',
         opening: 'تم الرفع. جارٍ فتح الخطوة التالية…',
+      },
+      uploadProgress: {
+        label: 'رفع الملف',
+        amount: (percent, done, total) => `تم رفع ${percent}% (${done} من ${total} ميغابايت)`,
+        keepOpen: 'أبقِ هذه الصفحة مفتوحة. قد يستغرق الأمر بضع دقائق عند بطء الاتصال.',
       },
       narrowedHeading: 'تغيّرت طريقة المعالجة',
       narrowedBody:
