@@ -139,7 +139,7 @@ export const MESSAGES = {
       required: 'Required',
       noFileSelected: 'No file selected',
       uploadHint:
-        'We’ll read the title, authors, and other details directly from your document — no need to retype them here.',
+        'We’ll read the title, authors and other details from your document, so you don’t need to retype them.',
       consent: 'Consent',
       consentText:
         'I agree to let this platform, including an external AI service, process my research to extract details like the title, authors, and abstract.',
@@ -364,7 +364,7 @@ export const MESSAGES = {
       partial:
         'We read the beginning of your document, but couldn’t automatically verify every field. Please look over everything below carefully.',
       teamHeading: 'Research team',
-      teamHint: 'Listed in the order your paper presents them. Not a ranking, just the order.',
+      teamHint: 'Names appear in the order your paper lists them. The order is not a ranking.',
       moveUp: 'Move up',
       moveDown: 'Move down',
       fullName: 'Full name',
@@ -388,8 +388,8 @@ export const MESSAGES = {
       edit: 'Edit',
       emptyHint: 'Not found in your paper. Tap to add it.',
       pairEmptyHint: 'Your paper doesn’t appear to have this in this language. You can leave it empty.',
-      conflicting: 'Your paper gives two different answers here. Which is right?',
-      ambiguous: 'We weren’t certain about this one. Please check it.',
+      conflicting: 'Your paper gives two different values here. Choose the correct one.',
+      ambiguous: 'We could not confirm this value. Please check it.',
       sourcePrefix: 'Found on ',
       linkedinAdd: 'Add a LinkedIn profile (optional)',
       linkedinWhy: 'Optional. It stays private unless its owner chooses to show it.',
@@ -435,7 +435,7 @@ export const MESSAGES = {
         save: (code) =>
           `We couldn’t save your confirmation. Please try again in a moment.${code ? ` (reference: ${code})` : ''}`,
         network:
-          'We couldn’t reach the server to save your confirmation. Please check your connection and try again — nothing has been lost.',
+          'We couldn’t reach the server to save your confirmation. Check your connection and try again. Nothing has been lost.',
         manualChoice:
           'We couldn’t switch to entering the details yourself just now. Please try again in a moment.',
       },
@@ -742,7 +742,7 @@ export const MESSAGES = {
       partial:
         'قرأنا بداية مستندك، لكننا لم نتمكن من التحقق تلقائياً من كل حقل. يرجى مراجعة جميع التفاصيل أدناه بعناية.',
       teamHeading: 'فريق البحث',
-      teamHint: 'الأسماء مرتبة حسب ترتيب ظهورها في البحث. هذا ليس ترتيباً تفضيلياً، بل ترتيب الظهور فقط.',
+      teamHint: 'تظهر الأسماء بالترتيب الوارد في بحثك. هذا ليس ترتيباً تفضيلياً.',
       moveUp: 'تحريك لأعلى',
       moveDown: 'تحريك لأسفل',
       fullName: 'الاسم الكامل',
@@ -765,8 +765,8 @@ export const MESSAGES = {
       edit: 'تعديل',
       emptyHint: 'لم نعثر عليه في بحثك. اضغط لإضافته.',
       pairEmptyHint: 'لا يبدو أن بحثك يتضمن هذا المحتوى بهذه اللغة. يمكنك ترك الحقل فارغاً.',
-      conflicting: 'يعرض بحثك إجابتين مختلفتين هنا. أيهما الصحيحة؟',
-      ambiguous: 'لم نكن متأكدين من هذه المعلومة. يرجى التحقق منها.',
+      conflicting: 'يذكر بحثك قيمتين مختلفتين هنا. اختر الصحيحة.',
+      ambiguous: 'تعذّر علينا التأكد من هذه القيمة. يرجى التحقق منها.',
       sourcePrefix: 'المصدر: ',
       linkedinAdd: (
         <>
@@ -812,7 +812,7 @@ export const MESSAGES = {
         save: (code) =>
           `تعذر علينا حفظ تأكيدك. يرجى المحاولة مرة أخرى بعد قليل.${code ? ` (المرجع: ⁦${code}⁩)` : ''}`,
         network:
-          'تعذر علينا الوصول إلى الخادم لحفظ تأكيدك. يرجى التحقق من اتصالك والمحاولة مرة أخرى — لم يتم فقدان أي من تعديلاتك.',
+          'تعذر علينا الوصول إلى الخادم لحفظ تأكيدك. يرجى التحقق من اتصالك والمحاولة مرة أخرى. لم يُفقد أي من تعديلاتك.',
         manualChoice: 'تعذر علينا الآن الانتقال إلى إدخال التفاصيل بنفسك. يرجى المحاولة مرة أخرى بعد قليل.',
       },
       rpcError: (message) => AR_CONFIRM_ERRORS[message] || 'تعذر علينا حفظ تأكيدك. يرجى المحاولة مرة أخرى بعد قليل.',

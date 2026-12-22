@@ -15,6 +15,7 @@
 
 .label {
   display: block;
+  font-weight: 600;
 }
 
 .controls {
@@ -28,9 +29,10 @@
   min-width: 0;
   /* Matches .field input in SubmissionForm.module.css — see the note
      there on why this is --space-3 rather than the nearer --space-2. */
-  padding: var(--space-3);
+  min-height: 3rem;
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--line-control);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   font-size: var(--text-control);
   font-family: inherit;
   /* A phone number is always read left-to-right, even on an Arabic

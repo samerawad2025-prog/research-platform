@@ -88,8 +88,8 @@ check('an Arabic line is split into pieces in drawing order, keeping Latin runs 
 
 check('share text names the study, its first authors, institution and year in the reader’s language', () => {
   assert.equal(shareText(en, 'en'), `“${shorten(en.title, 160)}” by Mohamed Arbab et al. (University of Khartoum, 2026), on the Sudanese Academic Research Platform:`)
-  assert.equal(shareText({ ...en, authors: en.authors.slice(0, 2) }, 'ar'), `«${shorten(en.title, 160)}» — Mohamed Arbab وAbubakr Abdelwahab (جامعة الخرطوم، 2026)، على المنصة السودانية للبحث الأكاديمي:`)
-  assert.equal(shareText(ar, 'ar'), '«أثر النزاع المسلح على الأداء المالي لشركات التأمين» — محمد أرباب وأبوبكر عبد الوهاب (جامعة الخرطوم)، على المنصة السودانية للبحث الأكاديمي:')
+  assert.equal(shareText({ ...en, authors: en.authors.slice(0, 2) }, 'ar'), `«${shorten(en.title, 160)}»، تأليف Mohamed Arbab وAbubakr Abdelwahab (جامعة الخرطوم، 2026)، على المنصة السودانية للبحث الأكاديمي:`)
+  assert.equal(shareText(ar, 'ar'), '«أثر النزاع المسلح على الأداء المالي لشركات التأمين»، تأليف محمد أرباب وأبوبكر عبد الوهاب (جامعة الخرطوم)، على المنصة السودانية للبحث الأكاديمي:')
   assert.ok(!shareText(en, 'en').includes('PRIVATE-LOOKING'))
 })
 
