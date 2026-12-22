@@ -335,13 +335,13 @@ function InstitutionBox({ d, t, r, institutions, act, busy, paperId, msg, isAdmi
         <form className={s.form} onSubmit={(e) => { e.preventDefault(); act('inst', () => api('POST', `reviews/${paperId}/institution`, f.inst === 'none' ? { none: true } : { institutionId: f.inst || null, unitId: f.unit || null })) }}>
           <label className={s.field}><span>{r.chooseInstitution}</span>
             <select value={f.inst} onChange={(e) => setF({ inst: e.target.value, unit: '' })}>
-              <option value="">—</option><option value="none">{r.noInstitution}</option>
+              <option value="">{r.notSelected}</option><option value="none">{r.noInstitution}</option>
               {institutions.map((x) => <option key={x.id} value={x.id}>{instName(x)}</option>)}
             </select></label>
           {chosen && chosen.units.length > 0 && (
             <label className={s.field}><span>{r.chooseUnit}</span>
               <select value={f.unit} onChange={(e) => setF({ ...f, unit: e.target.value })}>
-                <option value="">—</option>{chosen.units.map((u) => <option key={u.id} value={u.id}>{u.name_en || u.name_ar}</option>)}
+                <option value="">{r.notSelected}</option>{chosen.units.map((u) => <option key={u.id} value={u.id}>{u.name_en || u.name_ar}</option>)}
               </select></label>
           )}
           <div><button className={s.secondary} disabled={!f.inst || busy === 'inst'}>{r.saveInstitution}</button></div>
@@ -414,7 +414,7 @@ function Assignments({ d, t, r, staff, act, busy, paperId, msg }) {
           <button className={s.link} onClick={() => act('assign', () => api('POST', `reviews/${paperId}/assignments/${a.volunteer_id}/end`, {}))}>{r.endAssignment}</button></li>))}</ul>
       <form className={s.form} onSubmit={async (e) => { e.preventDefault(); const x = await act('assign', () => api('POST', `reviews/${paperId}/assignments`, { volunteerId: v })); if (x.ok) setV('') }}>
         <label className={s.field}><span>{r.chooseVolunteer}</span>
-          <select value={v} onChange={(e) => setV(e.target.value)}><option value="">—</option>{options.map((u) => <option key={u.user_id} value={u.user_id}>{u.email}</option>)}</select></label>
+          <select value={v} onChange={(e) => setV(e.target.value)}><option value="">{r.notSelected}</option>{options.map((u) => <option key={u.user_id} value={u.user_id}>{u.email}</option>)}</select></label>
         <div><button className={s.secondary} disabled={!uuidRe.test(v) || busy === 'assign'}>{r.assign}</button></div>
         <Msg m={msg.assign} />
       </form>

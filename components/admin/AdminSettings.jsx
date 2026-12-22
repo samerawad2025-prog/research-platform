@@ -44,7 +44,7 @@ function Staff({ t }) {
       {list && list.length > 0 && (
         <div className={s.tableWrap}>
           <table className={s.table}>
-            <thead><tr><th>{st.email}</th><th>{st.role}</th><th>{st.active}</th><th /></tr></thead>
+            <thead><tr><th>{st.email}</th><th>{st.role}</th><th>{st.active}</th><td /></tr></thead>
             <tbody>
               {list.map((u) => (
                 <tr key={u.user_id}>

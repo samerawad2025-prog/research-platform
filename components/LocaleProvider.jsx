@@ -9,6 +9,7 @@
 // every value, checkbox and selected file when they change language.
 
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { LOCALE_COOKIE, dirFor, messagesFor, normalizeLocale } from '../lib/i18n'
 
 const LocaleContext = createContext(null)
@@ -20,16 +21,25 @@ export default function LocaleProvider({ initialLocale, children }) {
 
   const setLocale = useCallback((next) => {
     const value = normalizeLocale(next)
-    setLocaleState(value)
+    const apply = () => {
+      setLocaleState(value)
 
-    const secure = window.location.protocol === 'https:' ? '; secure' : ''
-    document.cookie = `${LOCALE_COOKIE}=${value}; path=/; max-age=${ONE_YEAR_SECONDS}; samesite=lax${secure}`
+      const secure = window.location.protocol === 'https:' ? '; secure' : ''
+      document.cookie = `${LOCALE_COOKIE}=${value}; path=/; max-age=${ONE_YEAR_SECONDS}; samesite=lax${secure}`
 
-    // <html> is rendered by the server layout, so it is updated here
-    // directly rather than by re-rendering the document.
-    document.documentElement.lang = value
-    document.documentElement.dir = dirFor(value)
-    document.title = messagesFor(value).meta.title
+      // <html> is rendered by the server layout, so it is updated here
+      // directly rather than by re-rendering the document.
+      document.documentElement.lang = value
+      document.documentElement.dir = dirFor(value)
+      document.title = messagesFor(value).meta.title
+    }
+
+    // The page mirrors when the language changes, so the two states are
+    // crossfaded where the browser can. Nothing is remounted either way.
+    const animate = typeof document.startViewTransition === 'function' &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (animate) document.startViewTransition(() => flushSync(apply))
+    else apply()
   }, [])
 
   const value = useMemo(() => ({ locale, setLocale }), [locale, setLocale])

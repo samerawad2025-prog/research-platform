@@ -1,6 +1,5 @@
 /* Site shell only: skip link, header, main, footer. Nothing here may
-   reach into the pages rendered inside <main> — SubmissionForm and
-   ConfirmationScreen keep sole ownership of their own layout. */
+   reach into the pages rendered inside <main>. */
 
 .body {
   display: flex;
@@ -30,32 +29,78 @@
   transform: none;
 }
 
+/* ---------- header: glass over the page ---------- */
+
 .header {
-  background: var(--surface-raised);
-  /* A single brand rule across the top of every page: the one place the
-     teal appears as identity rather than as a control. A rule, not a
-     shape — it claims no logo. */
-  border-top: 3px solid var(--brand);
-  border-bottom: 1px solid var(--line);
+  view-transition-name: site-header;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  border-block-end: 1px solid transparent;
+  box-shadow: var(--glass-edge);
+  transition:
+    background-color var(--motion-duration) var(--motion-ease),
+    border-color var(--motion-duration) var(--motion-ease),
+    box-shadow var(--motion-duration) var(--motion-ease);
+}
+
+.header[data-scrolled] {
+  background: var(--glass-bg-strong);
+  border-block-end-color: var(--glass-border);
+  box-shadow: var(--glass-edge), 0 8px 24px -16px rgba(16, 36, 56, 0.35);
+}
+
+/* How far down a long page the reader is. Drawn only where the browser can
+   tie an animation to scrolling; elsewhere it stays invisible. */
+.header::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -1px;
+  block-size: 2px;
+  background: var(--identity-gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+
+.header:dir(rtl)::after {
+  transform-origin: right;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .header::after {
+      animation: readProgress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@keyframes readProgress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 .headerInner,
 .footerInner {
-  /* The widest page column (public research, landing), so the wordmark,
-     page content and footer share one inline-start edge. Narrower reading
-     and form columns sit centred inside it. */
+  /* The widest page column, so the wordmark, page content and footer share
+     one inline-start edge. */
   max-width: var(--measure-page);
   margin: 0 auto;
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-5);
 }
 
 .headerInner {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "brand nav lang";
   align-items: center;
-  justify-content: space-between;
   column-gap: var(--space-4);
-  row-gap: var(--space-1);
+  min-height: 4rem;
   padding-block: var(--space-2);
 }
 
@@ -63,30 +108,19 @@
 .navLink {
   display: inline-flex;
   align-items: center;
-  /* The project's 44px touch-target standard (SC 2.5.5, AAA). */
   min-height: 2.75rem;
   text-decoration: none;
 }
 
-/* The official name, typeset as the wordmark. Identity comes from weight,
-   not size or tracking: at 16px bold the English name (~360px) still
-   shares one row with the nav and language toggle. That was measured in
-   the former 660px column, where 18px (~405px) pushed them onto a second
-   row; the 64rem column leaves room either way.
-
-   Arabic is set one step larger. At the same pixel size Arabic script
-   reads optically smaller than Latin, so --text-lg is what gives the two
-   names comparable authority; the Arabic name is short enough to fit.
-   Arabic never takes letter-spacing.
-
-   On a narrow screen the full name wraps rather than being abbreviated,
-   and text-wrap: balance splits it into two even lines instead of
-   stranding the last word. */
+/* The official name, typeset as the wordmark. */
 .wordmark {
-  color: var(--ink);
+  grid-area: brand;
+  justify-self: start;
+  color: var(--identity-navy);
   font-size: var(--text-base);
   font-weight: 700;
-  line-height: var(--leading-heading);
+  letter-spacing: -0.015em;
+  line-height: 1.25;
   text-wrap: balance;
 }
 
@@ -95,115 +129,180 @@
   letter-spacing: normal;
 }
 
+/* Navigation: a segmented pill, the open section raised. */
+.nav {
+  grid-area: nav;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  background: rgba(18, 44, 66, 0.045);
+}
+
 .navLink {
-  color: var(--accent);
+  position: relative;
+  justify-content: center;
+  min-height: 2.625rem;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  color: var(--ink-muted);
   font-size: var(--text-sm);
   font-weight: 600;
+  white-space: nowrap;
+  transition:
+    color var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-duration) var(--motion-ease),
+    box-shadow var(--motion-duration) var(--motion-ease),
+    transform var(--motion-duration) var(--motion-spring);
 }
 
-.wordmark:hover,
 .navLink:hover {
-  text-decoration: underline;
+  color: var(--identity-navy);
+  background: rgba(255, 255, 255, 0.7);
 }
 
-.headerActions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+.navLink:active {
+  transform: scale(0.97);
 }
 
-/* A small secondary utility control, deliberately not the shared primary
-   Button: it changes the interface language, it does not submit. */
-.langToggle {
-  min-height: 2.75rem;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--line-control);
-  border-radius: var(--radius-sm);
+.navLink[aria-current] {
+  color: var(--identity-navy);
   background: var(--surface-raised);
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--text-sm);
-  cursor: pointer;
-  transition: border-color var(--motion-duration) var(--motion-ease);
+  box-shadow: 0 1px 2px rgba(16, 36, 56, 0.12), 0 4px 12px -6px rgba(16, 36, 56, 0.3);
 }
 
-.langToggle:hover {
+/* Changes the interface language. */
+.header .langToggle {
+  grid-area: lang;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0 var(--space-4);
+  border: 1px solid rgba(18, 44, 66, 0.18);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--ink);
+  font-family: var(--font-system);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-fast) var(--motion-ease),
+    transform var(--motion-duration) var(--motion-spring);
+}
+
+.header .langToggle:hover {
   border-color: var(--accent);
+  background: var(--surface-raised);
+}
+
+.header .langToggle:active {
+  transform: scale(0.96);
 }
 
 .main {
   flex: 1 0 auto;
 }
 
-/* The skip link moves focus to <main> so the next Tab continues inside
-   the page. <main> is a container, not a control: a 2px ring around the
-   whole page would read as a selection, so the ring is dropped here and
-   only here. Every link and control inside keeps the global ring. */
+/* The skip link moves focus to <main> so the next Tab continues inside the
+   page. <main> is a container, not a control, so it takes no ring. */
 .main:focus {
   outline: none;
 }
 
+/* ---------- footer ---------- */
+
 .footer {
-  border-top: 1px solid var(--line);
-  padding-block: var(--space-5);
-  color: var(--ink-muted);
+  margin-block-start: var(--space-6);
+  border-top: 2px solid var(--identity-gold);
+  background: linear-gradient(180deg, var(--identity-navy), var(--identity-navy-deep));
+  padding-block: var(--space-6) var(--space-5);
+  color: var(--on-navy-muted);
   font-size: var(--text-sm);
   line-height: var(--leading-body);
 }
 
+.footer a:focus-visible {
+  outline-color: var(--on-navy);
+}
+
 .footerName {
   margin: 0 0 var(--space-1);
-  color: var(--ink);
-  font-weight: 600;
+  color: var(--on-navy);
+  font-size: var(--text-lg);
+  font-weight: 700;
 }
 
 .footerLead {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-3);
+  max-width: 48ch;
 }
 
 .contactList {
   display: flex;
   flex-wrap: wrap;
-  column-gap: var(--space-4);
+  column-gap: var(--space-5);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .footerLinks {
-  margin: 0;
+  margin: var(--space-3) 0 0;
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-5);
 }
 
 .contactLink {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  color: var(--accent);
+  color: var(--on-navy);
   overflow-wrap: anywhere;
+  text-decoration-color: rgba(255, 255, 255, 0.35);
 }
 
 .contactLink:hover {
-  color: var(--accent-strong);
+  color: var(--identity-gold-bright);
+  text-decoration-color: currentColor;
 }
 
-@media (max-width: 480px) {
+/* Phones: the name and language on one row, the navigation below it. Only
+   the navigation row stays on screen while scrolling. */
+@media (max-width: 40rem) {
+  .header {
+    inset-block-start: -3.75rem;
+  }
+
   .headerInner,
   .footerInner {
     padding-inline: var(--space-4);
   }
 
+  .headerInner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 3.75rem auto;
+    grid-template-areas: "brand lang" "nav nav";
+    padding-block: 0 var(--space-2);
+    column-gap: var(--space-3);
+  }
+
+  .wordmark,
   .wordmark:lang(ar) {
     font-size: var(--text-base);
   }
 
-  .contactList {
+  .navLink {
+    flex: 1 1 0;
+    padding: 0 var(--space-2);
+  }
+
+  .contactList,
+  .footerLinks {
     flex-direction: column;
   }
-}
-
-/* Two navigation links (browse, submit) once public research is on. */
-.headerActions nav {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: var(--space-3);
 }

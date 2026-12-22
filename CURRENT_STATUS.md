@@ -1,5 +1,56 @@
 # CURRENT_STATUS.md
 
+## Interface redesign: 21 December 2026 (merged 22 December, PR 84)
+
+Requested by the founder: a smoother, faster-feeling interface across every page, in the style of recent Apple, Windows, WhatsApp and SaaS updates, with plainer and more direct wording.
+
+- **One design system.** `app/globals.css` now holds the colour, type, spacing, radius, shadow and motion values. Buttons share `components/ui/controls.module.css`. The navy, gold and al-Mogran artwork are unchanged in identity.
+- **Glass only on controls.** The header, compare tray and country popup are translucent. Text stays on solid surfaces. Solid fallbacks apply when a reader asks for reduced transparency or more contrast, or the browser cannot blur.
+- **Motion.** A study title moves from the list into its page, switching language cross-fades, links show a thin progress line, and cards and buttons respond to hover and press. All of it is off under reduced motion and in print.
+- **Arabic typeface.** Arabic text now uses IBM Plex Sans Arabic, served from this site (`assets/fonts`, about 88 KB, downloaded only when a page shows Arabic). This changes the earlier choice of system fonts only. English still uses system fonts.
+- **Wording.** Long dashes are removed from interface text and several introductions are rewritten. Consent, agreement and permission wording is unchanged.
+- **Accessibility fixes found on the way:** the attention dot and the Edit control on the confirmation page now have correct accessible names, the scorecard text box can be scrolled by keyboard, and an empty table header is gone.
+
+Checks:
+- Lint, `npm test`, the build and both browser suites pass.
+- 19 pages in EN and AR at 1280px and 390px show no horizontal overflow.
+- axe-core reports 0 violations on those pages.
+
+No migration, permission, provider, dependency or cost change.
+
+## A page for departments and supervisors: 19 December 2026 (merged 21 December, PR 83)
+
+For the content bottleneck: one department can bring a whole cohort of theses. `/departments` (EN/AR, `lib/i18nDepartments.js`), linked from the footer on every page and listed in the sitemap when a site origin is set, explains:
+
+- **What a department and its graduates get.** A permanent page per approved study, search by subject words, year, degree and type, preparation for Google Scholar, citations, deposit records and catalogue downloads. This section is shown only while public pages are on.
+- **A five-step deposit drive.**
+  1. Choose the work and check the university's rules on sharing full theses.
+  2. Invite the graduates.
+  3. Each graduate submits their own file and chooses abstract only or the full paper.
+  4. A supervisor or staff member submits for a graduate only with that author's permission, naming every author exactly.
+  5. An administrative review, not peer review.
+- **That authors stay in charge.** There is review before anything is public, no one else chooses full-text sharing, authors can ask for withdrawal, and AI is optional through manual entry.
+- **That nothing is required.** The department's official EN/AR names are welcome for consistent records; there is no form and no fee.
+- **The same "what this is not" note** as the data page.
+- **Contact details.**
+
+It reads no database. It does not link to the printable flyer yet, because that arrives with the invitation PR; a one-line follow-up adds the link once both are merged.
+
+Checks:
+- `scripts/test-departments-page.js` covers EN/AR parity, the permission and choice wording, and no overclaiming.
+- The knowledge browser run covers the footer link, headings, steps, note and contact links in EN at 1280px and AR at 390px.
+- axe-core reports 0 violations in EN/AR at 390 and 1280px.
+
+No migration, permission, provider, dependency or cost change.
+
+## Home page shows the research: 19 December 2026 (merged 21 December, PR 82)
+
+Found in a first-visit review of the live home page after the 18 December merges. With public pages on, the hero now describes what the platform is today, a free bilingual public library of research from Sudan where people can find and cite studies or submit their own, instead of "submit ... for review and future publication". A "Recently added" band under the live counts lists the three newest public studies (by the time each was approved for public access, from the same `public_catalogue()` pages the counts already read, so no extra database call): type and year, title linked to its page, up to three authors and how many more, unit or institution, and whether the full text can be read; then "Browse all N public studies". "How it works" continues past "Confirm" with the team check (an administrative check, not peer review) and the public page. "Years covered" reads "year covered" when all studies share one year. With public pages off, the home page is unchanged. Text in `lib/i18nLanding.js` (EN/AR); `latestStudies()` in `lib/public/homeStats.js`. Checks: `scripts/test-home-stats.js` (ordering, fields, wording) and the knowledge browser run (EN 1280px, AR 390px); axe-core 0 violations on the home page in EN/AR at 390 and 1280px. No migration, permission, provider, dependency or cost change.
+
+## Inviting researchers: link preview, printable call for research and "Share the call": 19 December 2026 (merged 21 December, PR 81)
+
+Launch work on the content bottleneck: make it easy for anyone to pass the invitation on. A shared link to the home page, the submission page or any page without its own card now shows a preview image: `/share.png`, one bilingual 1200x630 card (Arabic right, English left, navy and gold with the al-Mogran streamlines), drawn once at build time from fixed wording and announced as `og:image`/`twitter:image` from the root layout only when `PUBLIC_SITE_ORIGIN` is set. Research record pages keep their own card. The site description used by link previews no longer says "future publication": it now describes the public library. `/submit/flyer` is a printable call for research on one A4 page: Arabic and English side by side, three steps, four reasons (wording limited to live features: "prepared for Google Scholar", citation and deposit record, copyright and withdrawal, free with no account), a QR code of the public submission address only, the contact email and WhatsApp, and the not-peer-review, not-endorsed note; `noindex`. The page around it offers Print and a "Share the call" row (WhatsApp, Telegram, Facebook, LinkedIn, device share sheet, Copy link) with a prefilled message in the reader's language; the same row and a link to the flyer appear in a new "Help us reach researchers" section on `/about`. Wording in `lib/i18nInvite.js`; the next/og fonts and line helper moved to `lib/public/ogDraw.jsx` (shared with the record card). Checks: `scripts/test-invite.js` and the knowledge browser run (flyer columns, QR, print view, share link, preview meta and image); axe-core 0 violations on /, /about and /submit/flyer in EN/AR at 390 and 1280px; the printed flyer is one A4 page and its QR code decodes to the submission address. No migration, permission, provider, dependency or cost change.
+
 ## "About the platform" page: 16 December 2026 (merged 18 December, PR 79)
 
 For presenting the platform to departments, supervisors and scholarship reviewers. `/about` (EN/AR, `lib/i18nAbout.js`) explains why the platform exists, how a study becomes public (submit, check and choose sharing, administrative review that is not peer review, then a public page with citation and share links, search, data downloads and Google Scholar preparation; authors keep copyright and can ask to withdraw), who can submit (any institution; public pages start with approved University of Khartoum records), how AI is used and its limits (Gemini suggestions checked by the submitter or manual entry; explanations only with the authors' permission and only from the approved title and abstract, quoting it; the platform's rule against invented numbers, findings or sources), what appearing here means (the same disclaimer as the data page), that it is free with no account or advertising, and how to get in touch. It reads no database. Linked from the footer on every page and listed in the sitemap when a site origin is set. Checks: `scripts/test-about-page.js` (EN/AR parity, no overclaiming) and the knowledge browser run (EN 1280px, AR 390px). No migration, permission, provider or cost change.

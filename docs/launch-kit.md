@@ -60,6 +60,10 @@ Short enough for a WhatsApp status or a LinkedIn post. Change "I" to "we" if pos
 
 Do not imply university endorsement. The platform is an independent initiative until an agreement says otherwise.
 
+For a department that says yes, point it to `/departments`: what the department gets, a five-step deposit drive with each author's permission, and what the platform is not.
+
+For a notice board or a group, print or send the bilingual one-page call for research at `/submit/flyer` (QR code to the submission page; "Save as PDF" in the print window gives a file to attach). The same page and the About page have "Share the call" links with a prefilled message.
+
 ## 4. Accessibility and speed audit (16 December 2026)
 
 **Method**

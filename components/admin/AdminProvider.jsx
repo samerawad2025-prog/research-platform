@@ -5,6 +5,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { useLocale } from '../LocaleProvider'
 import { messagesFor } from '../../lib/i18n'
 import { api, authClient } from '../../lib/admin/adminClient'
@@ -137,6 +138,7 @@ export default function AdminProvider({ children }) {
 
   const value = useMemo(() => ({ me, t, locale, signOut, reload: load }), [me, t, locale, signOut, load])
 
+  const pathname = usePathname()
   let body
   if (phase === 'loading') body = <p className={s.muted} role="status">{t.loading}</p>
   else if (phase === 'signedout') body = <SignIn t={t} onDone={load} />
@@ -150,9 +152,9 @@ export default function AdminProvider({ children }) {
       <div className={s.wrap} data-admin-area>
         {phase === 'ready' && me && (
           <nav className={s.nav} aria-label={t.areaName}>
-            <Link href="/admin">{t.nav.queue}</Link>
-            {me.role === 'administrator' && <Link href="/admin/scorecard">{t.nav.scorecard}</Link>}
-            {me.role === 'administrator' && <Link href="/admin/settings">{t.nav.settings}</Link>}
+            <Link href="/admin" aria-current={pathname === '/admin' ? 'page' : pathname?.startsWith('/admin/review') ? 'true' : undefined}>{t.nav.queue}</Link>
+            {me.role === 'administrator' && <Link href="/admin/scorecard" aria-current={pathname === '/admin/scorecard' ? 'page' : undefined}>{t.nav.scorecard}</Link>}
+            {me.role === 'administrator' && <Link href="/admin/settings" aria-current={pathname === '/admin/settings' ? 'page' : undefined}>{t.nav.settings}</Link>}
             <span className={s.spacer} />
             <span className={s.muted}>{t.nav.signedInAs(t.roles[me.role])}</span>
             <button className={s.link} onClick={signOut}>{t.nav.signOut}</button>

@@ -4,6 +4,7 @@
 // (public_record() in migration 0016); the wording follows the reader's
 // language, the research text is shown exactly as confirmed.
 
+import { ViewTransition } from 'react'
 import Link from 'next/link'
 import KnowledgeReader from './KnowledgeReader'
 import ResearchPlan from './ResearchPlan'
@@ -39,7 +40,9 @@ export default function RecordView({ record: r, citation, hasUrl, shareUrl, acti
     <div className={s.wrap}>
       <article className={s.article}>
         <p className={s.eyebrow}><Link className={s.link} href="/research">{rt.back}</Link></p>
-        <h1 className={s.h1} lang={main?.lang} dir="auto">{main?.text}</h1>
+        <ViewTransition name={`study-title-${r.public_id}`} share="morph" default="none">
+          <h1 className={s.h1} lang={main?.lang} dir="auto">{main?.text}</h1>
+        </ViewTransition>
         {other && <p className={s.altTitle} lang={other.lang} dir="auto"><span className={s.srOnly}>{rt.titleOther}: </span>{other.text}</p>}
 
         {r.authors.length > 0 && (

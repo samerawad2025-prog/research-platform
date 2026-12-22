@@ -158,7 +158,7 @@ function InlineField({ label, value, entry, multiline, dir, onChange, disabled, 
     <div className={`${styles.field} ${attention ? styles.fieldAttention : ''}`}>
       <h3 className={styles.fieldLabel} id={labelId}>
         {label}
-        {attention && <span className={styles.attentionDot} aria-label={t.needsAttention} />}
+        {attention && <span className={styles.attentionDot} role="img" aria-label={t.needsAttention} />}
       </h3>
 
       {editing ? (
@@ -197,7 +197,8 @@ function InlineField({ label, value, entry, multiline, dir, onChange, disabled, 
             // paper's permanent title (BUG_HISTORY.md #20).
             <span className={styles.emptyValue}>{emptyHint || t.emptyHint}</span>
           )}
-          <span className={styles.editHint} aria-hidden="true">{t.edit}</span>
+          {/* Part of the name too, so what is read matches what is seen. */}
+          {' '}<span className={styles.editHint}>{t.edit}</span>
         </button>
       )}
 
@@ -733,7 +734,9 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
     const kt = KNOWLEDGE_MESSAGES[locale]
     return (
       <div className={styles.completionPage} lang={locale} dir={dir}>
-        <div className={styles.completionMark}>&#10003;</div>
+        <div className={styles.completionMark} aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path pathLength="100" d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </div>
         <h1>{t.done.heading}</h1>
         <p className={styles.completionLead}>{t.done.lead}</p>
         {knowledgeResult==='saved' && <p className={knowledgeStyles.success} role="status">{SUBMISSION_UX[locale].saved}</p>}
@@ -898,6 +901,7 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
             {manualCopy ? t.manual.subtitle : extracting ? t.loadingSubtitle : t.readySubtitle}
           </p>
         ) : null}
+        {extracting && !manualCopy && <ReadingFlow />}
         {showFallbackNote && <p className={styles.attentionBanner}>{t.manual.fallbackNote}</p>}
         {showChosenNote && <p className={styles.subtitle}>{t.manual.chosenNote}</p>}
         {!extracting && attentionCount > 0 && (
@@ -978,7 +982,7 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
 
       {!paper?.bundled_knowledge && !paper?.metadata_confirmed_at && !extracting && choiceReady && (carriedKnowledge?<p className={knowledgeStyles.hint}>{knowledgeChoice?SUBMISSION_UX[locale].selected:SUBMISSION_UX[locale].notSelected} <button type="button" className={knowledgeStyles.secondary} disabled={status==='saving'} onClick={()=>{setCarriedKnowledge(false);setKnowledgeChoice(null);forgetKnowledgeChoice(token)}}>{SUBMISSION_UX[locale].change}</button></p>:<SubmissionKnowledgeChoice key={locale} locale={locale} choice={knowledgeChoice} onChange={setKnowledgeChoice} disabled={status==='saving'} />)}
 
-      <Button type="submit" disabled={!choiceReady || extracting || status === 'saving'}>
+      <Button type="submit" disabled={!choiceReady || extracting || status === 'saving'} data-busy={status === 'saving' || undefined}>
         {!paper ? t.openingHeading : extracting ? t.confirmExtracting : status === 'saving' ? t.confirmSaving : t.confirm}
       </Button>
 
@@ -1013,6 +1017,20 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
 
       {errorMsg && <p role="alert" className={styles.errorMessage}>{errorText}</p>}
     </form>
+  )
+}
+
+// Decorative: the heading above already says the document is being read.
+function ReadingFlow() {
+  const upper = 'M2 8 C 70 8, 92 24, 140 24 L 238 24'
+  const lower = 'M2 40 C 70 40, 92 24, 140 24 L 238 24'
+  return (
+    <svg className={styles.flow} viewBox="0 0 240 48" aria-hidden="true" focusable="false">
+      <path d={upper} />
+      <path d={lower} />
+      <path d={upper} pathLength="100" className={styles.glint} />
+      <path d={lower} pathLength="100" className={`${styles.glint} ${styles.glintGold}`} />
+    </svg>
   )
 }
 
