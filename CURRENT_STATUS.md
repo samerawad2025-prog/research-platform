@@ -1,6 +1,6 @@
 # CURRENT_STATUS.md
 
-## Interface redesign: 21 December 2026 (open PR)
+## Interface redesign: 21 December 2026 (merged 22 December, PR 84)
 
 Requested by the founder: a smoother, faster-feeling interface across every page, in the style of recent Apple, Windows, WhatsApp and SaaS updates, with plainer and more direct wording.
 
