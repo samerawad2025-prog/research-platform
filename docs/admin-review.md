@@ -428,7 +428,9 @@ codes and the short reviewer reasons typed in the review area).
 **The one exception to append-only.** `review_notes`, `review_approvals` and
 `knowledge_permissions` refuse deletion except inside `admin_purge_paper`,
 for a paper that is deleted and whose removal has started. Setting the
-marker by hand on any other paper is still refused (tested).
+marker by hand on any other paper is still refused (tested). The paper's AI
+extraction runs (`ai_generations`, otherwise never deleted) go in the same
+purge: the founder approved this on 22 December 2026.
 
 **Not covered.** Copies outside the platform: what Google received for
 extraction or the reader, backups until they expire, and anything a reader

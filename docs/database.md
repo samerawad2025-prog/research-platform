@@ -39,7 +39,7 @@ The central table.
 Many-to-many join, `(paper_id, researcher_id)` composite key, plus `author_order int`. Order is positional (as the paper lists them) — there is no "primary author" concept anywhere in this system.
 
 ## `ai_generations`
-The permanent, append-only extraction history. **Never overwritten, never deleted.** `result_data` (jsonb) holds the full structured result, or `{_diagnostics, _failure_code}` on a failed attempt. A single run typically writes 2–3 rows: pass 1, pass 2 (if triggered), and a merged row (only when there's an actual merge — a `partial` outcome has no merged row, since pass 1's own row already is the current best result).
+The permanent, append-only extraction history. **Never overwritten, never deleted**, with one exception (founder decision, 22 December 2026): `admin_purge_paper` erases a deleted submission's runs together with the rest of its record after the 30-day restore window. `result_data` (jsonb) holds the full structured result, or `{_diagnostics, _failure_code}` on a failed attempt. A single run typically writes 2–3 rows: pass 1, pass 2 (if triggered), and a merged row (only when there's an actual merge — a `partial` outcome has no merged row, since pass 1's own row already is the current best result).
 
 ## `articles`, `article_versions`
 Both exist, both empty. Reserved for a future step (turning confirmed metadata into a public article) — not implemented. See `prompts/article-generation.md`.
