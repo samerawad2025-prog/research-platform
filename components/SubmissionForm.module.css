@@ -194,6 +194,12 @@
 /* A disabled submit button with no explanation is a dead end - the
    person can see they cannot continue but not why. This lists what is
    still outstanding. */
+.uploadProgress { margin-block-start: var(--space-3); }
+.uploadBar { display: block; width: 100%; height: 0.5rem; border: 0; border-radius: var(--radius-sm); overflow: hidden; background: var(--accent-soft); accent-color: var(--accent); appearance: none; -webkit-appearance: none; }
+.uploadBar::-webkit-progress-bar { background: var(--accent-soft); }
+.uploadBar::-webkit-progress-value { background: var(--accent); transition: inline-size var(--motion-duration) var(--motion-ease); }
+.uploadBar::-moz-progress-bar { background: var(--accent); }
+
 .pendingNote {
   font-size: var(--text-2xs);
   color: var(--ink-muted);
