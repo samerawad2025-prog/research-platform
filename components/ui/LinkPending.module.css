@@ -1,0 +1,35 @@
+/* Sits along the bottom edge of the nearest positioned ancestor. */
+.line {
+  position: absolute;
+  inset-inline: 12%;
+  inset-block-end: 2px;
+  block-size: 2px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, transparent, var(--identity-gold), transparent) 0 0 / 50% 100% no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  animation: show 0.1s linear 0.12s forwards, travel 0.9s linear infinite;
+}
+
+@keyframes show {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes travel {
+  from {
+    background-position: -100% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line {
+    animation: none;
+    opacity: 1;
+    background: var(--identity-gold);
+  }
+}

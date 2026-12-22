@@ -35,11 +35,18 @@ export const CONFLUENCE_PATHS = [
   ...BLUE_NILE.map((d, i) => ({ d, opacity: STRENGTH[i] })),
 ]
 
-export default function Confluence({ className }) {
+// The inner streams carry a short glint downstream when `flow` is set. The
+// page that asks for it styles the movement; without that they stay hidden.
+const FLOW = [WHITE_NILE[0], BLUE_NILE[0], WHITE_NILE[2], BLUE_NILE[1]]
+
+export default function Confluence({ className, flow = false }) {
   return <svg className={className} viewBox="0 0 480 400" preserveAspectRatio="xMaxYMid slice" fill="none" aria-hidden="true" focusable="false">
     <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
       {WHITE_NILE.map((d, i) => <path key={`w${i}`} d={d} opacity={STRENGTH[i] * WHITE_FACTOR} vectorEffect="non-scaling-stroke" />)}
       {BLUE_NILE.map((d, i) => <path key={`b${i}`} d={d} opacity={STRENGTH[i]} vectorEffect="non-scaling-stroke" />)}
     </g>
+    {flow && <g data-flow="" strokeLinecap="round" strokeWidth="2.5">
+      {FLOW.map((d, i) => <path key={`f${i}`} d={d} pathLength="100" opacity="0" />)}
+    </g>}
   </svg>
 }

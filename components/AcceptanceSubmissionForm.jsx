@@ -491,7 +491,7 @@ export default function AcceptanceSubmissionForm() {
           <h2 id="recovery-heading" className={styles.calloutHeading}>{a.recoveryHeading}</h2>
           <p>{a.recoveryBody}</p>
           <div className={styles.buttonRow}>
-            <Button onClick={completeRecovery} disabled={working}>{working ? a.working.finalize : a.recoveryAction}</Button>
+            <Button onClick={completeRecovery} disabled={working} data-busy={working || undefined}>{working ? a.working.finalize : a.recoveryAction}</Button>
             <button type="button" className={styles.secondaryButton} onClick={endRecovery} disabled={working}>
               {a.recoveryDiscard}
             </button>
@@ -699,7 +699,7 @@ export default function AcceptanceSubmissionForm() {
       )}
 
       <div className={styles.submitButtonWrap}>
-        <Button type="submit" disabled={!canSubmit} aria-describedby={!canSubmit && outstanding.length ? 'still-needed' : undefined}>
+        <Button type="submit" disabled={!canSubmit} data-busy={working || undefined} aria-describedby={!canSubmit && outstanding.length ? 'still-needed' : undefined}>
           {workingText || a.submit}
         </Button>
       </div>

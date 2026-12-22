@@ -7,12 +7,11 @@
 .back { color: var(--accent); font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; flex-basis: 100%; }
 .h1 { flex-basis: 100%; margin: 0; font-size: clamp(1.6rem, 4vw, 2.1rem); color: var(--identity-navy); }
 .intro { flex-basis: 100%; margin: 0; line-height: var(--leading-body); }
-.print { font: inherit; font-size: var(--text-control); font-weight: 600; min-height: 48px; padding: var(--space-2) var(--space-5); border-radius: var(--radius-sm); cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); }
-.print:hover { background: var(--accent-strong); }
+.print { composes: primary from '../../../components/ui/controls.module.css'; }
 .hint { flex: 1 1 16rem; margin: 0; color: var(--ink-muted); font-size: var(--text-sm); }
 .wrap :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-.sheet { background: var(--surface-raised); border: 1px solid var(--line); border-block-start: 8px solid var(--identity-navy); border-radius: var(--radius-md); padding: clamp(1.25rem, 4vw, 2.5rem); display: grid; gap: var(--space-5); color: var(--ink); }
+.sheet { background: var(--surface-raised); box-shadow: var(--shadow-2); border: 1px solid var(--line); border-block-start: 8px solid var(--identity-navy); border-radius: var(--radius-md); padding: clamp(1.25rem, 4vw, 2.5rem); display: grid; gap: var(--space-5); color: var(--ink); }
 .head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); border-block-end: 3px solid var(--identity-gold); padding-block-end: var(--space-3); }
 .platform { margin: 0; color: var(--identity-navy); font-weight: 700; font-size: var(--text-lg, 1.15rem); }
 
@@ -51,7 +50,7 @@
   @page { size: A4; margin: 11mm 12mm; }
   .wrap { max-width: none; padding: 0; }
   .toolbar { display: none; }
-  .sheet { border: 0; border-block-start: 8px solid var(--identity-navy); border-radius: 0; padding: 4mm 0 0; gap: 4.5mm; font-size: 10.5pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .sheet { box-shadow: none; border: 0; border-block-start: 8px solid var(--identity-navy); border-radius: 0; padding: 4mm 0 0; gap: 4.5mm; font-size: 10.5pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .head { padding-block-end: 2.5mm; }
   .platform { font-size: 12.5pt; }
   .cols { grid-template-columns: 1fr 1fr; gap: 7mm; }

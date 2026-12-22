@@ -5,6 +5,9 @@
 // toggle is used, without reloading the page underneath it.
 
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import LinkPending from './ui/LinkPending'
 import { useLocale } from './LocaleProvider'
 import { CONTACT_EMAIL, CONTACT_PHONE, messagesFor } from '../lib/i18n'
 import { DEPARTMENTS_MESSAGES } from '../lib/i18nDepartments'
@@ -14,6 +17,18 @@ import styles from './SiteShell.module.css'
 export default function SiteShell({ children, showResearch = false }) {
   const { locale, setLocale } = useLocale()
   const t = messagesFor(locale).shell
+  const pathname = usePathname() || ''
+  // Which section of the site is open, for the highlighted navigation pill.
+  const section = pathname.startsWith('/research') ? 'research' : pathname.startsWith('/submit') ? 'submit' : null
+  const current = (name) => (section === name ? (pathname === `/${name}` ? 'page' : 'true') : undefined)
+  // The header gains its edge and shadow only once content runs under it.
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 4)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
 
   return (
     <>
@@ -21,35 +36,35 @@ export default function SiteShell({ children, showResearch = false }) {
         {t.skipLink}
       </a>
 
-      <header className={styles.header}>
+      <header className={styles.header} data-scrolled={scrolled || undefined}>
         <div className={styles.headerInner}>
           <Link href="/" className={styles.wordmark}>
             {t.wordmark}
           </Link>
-          <div className={styles.headerActions}>
-            <nav>
-              {showResearch && (
-                <Link href="/research" className={styles.navLink}>
-                  {messagesFor(locale).research.nav}
-                </Link>
-              )}
-              <Link href="/submit" className={styles.navLink}>
-                {t.navSubmit}
+          <nav className={styles.nav}>
+            {showResearch && (
+              <Link href="/research" className={styles.navLink} aria-current={current('research')}>
+                {messagesFor(locale).research.nav}
+                <LinkPending />
               </Link>
-            </nav>
-            {/* Offers the other language, written in that language, so the
-                whole control — visible word and accessible name — carries
-                the target language's lang attribute. */}
-            <button
-              type="button"
-              className={styles.langToggle}
-              lang={t.switchTo}
-              aria-label={t.switchAriaLabel}
-              onClick={() => setLocale(t.switchTo)}
-            >
-              {t.switchLabel}
-            </button>
-          </div>
+            )}
+            <Link href="/submit" className={styles.navLink} aria-current={current('submit')}>
+              {t.navSubmit}
+              <LinkPending />
+            </Link>
+          </nav>
+          {/* Offers the other language, written in that language, so the
+              whole control — visible word and accessible name — carries
+              the target language's lang attribute. */}
+          <button
+            type="button"
+            className={styles.langToggle}
+            lang={t.switchTo}
+            aria-label={t.switchAriaLabel}
+            onClick={() => setLocale(t.switchTo)}
+          >
+            {t.switchLabel}
+          </button>
         </div>
       </header>
 
