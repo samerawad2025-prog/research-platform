@@ -19,7 +19,9 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { supabase } from '../lib/supabaseClient'
+import { uploadClient } from '../lib/supabaseClient'
+import { progressFetch } from '../lib/submission/uploadTransport'
+import UploadProgress from './UploadProgress'
 import { SUBMISSION_UX } from '../lib/i18nSubmissionUX'
 import PhoneField from './PhoneField'
 import SubmissionKnowledgeChoice from './SubmissionKnowledgeChoice'
@@ -112,6 +114,8 @@ export default function AcceptanceSubmissionForm() {
   // idle | intent | upload | finalize | narrowed | opening. 'opening' is
   // progress (stored; the next page is loading), never a completion screen.
   const [phase, setPhase] = useState('idle')
+  // Share of the file sent so far, 0 to 1, and its size, while uploading.
+  const [sent, setSent] = useState({ share: 0, bytes: 0 })
   const [notice, setNotice] = useState(null) // key in a.notices
   const [error, setError] = useState(null) // key in a.errors
   const [recovery, setRecovery] = useState(null) // pending intent from an earlier attempt
@@ -291,10 +295,12 @@ export default function AcceptanceSubmissionForm() {
           setError('uploadFailed')
           return
         }
+        setSent({ share: 0, bytes: intent.file.size })
         setPhase('upload')
         let outcome
         try {
-          const { error: upErr } = await supabase.storage.from('papers').uploadToSignedUrl(intent.upload.path, intent.upload.token, intent.file, {
+          const storage = uploadClient(progressFetch((share) => setSent((s) => ({ ...s, share })))).storage
+          const { error: upErr } = await storage.from('papers').uploadToSignedUrl(intent.upload.path, intent.upload.token, intent.file, {
             contentType: intent.fileType,
           })
           outcome = classifyUpload(upErr)
@@ -427,6 +433,18 @@ export default function AcceptanceSubmissionForm() {
       setPhase('idle')
     }
   }
+
+  // Leaving while the file is on its way would lose the upload, so the
+  // browser asks first.
+  useEffect(() => {
+    if (phase !== 'upload' && phase !== 'finalize') return undefined
+    const warn = (e) => {
+      e.preventDefault()
+      e.returnValue = ''
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [phase])
 
   // ---------------------------------------------------------------- render
   if (terms.status === 'loading') {
@@ -704,6 +722,7 @@ export default function AcceptanceSubmissionForm() {
         </Button>
       </div>
       {workingText && <p role="status" className={styles.pendingNote}>{workingText}</p>}
+      {phase === 'upload' && <UploadProgress share={sent.share} bytes={sent.bytes} a={a} />}
       {!working && outstanding.length > 0 && (
         <p id="still-needed" className={styles.pendingNote}>{t.stillNeeded(outstanding)}</p>
       )}

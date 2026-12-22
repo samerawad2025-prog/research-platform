@@ -83,6 +83,9 @@ jobs:
       - name: Submission form flow, agreement text and LinkedIn (Phase 3 M2B/M3)
         run: node scripts/test-submission-client.js
 
+      - name: Upload progress transport
+        run: node scripts/test-upload-transport.js
+
       - name: Admin review handlers (Phase 3 M4)
         run: node scripts/test-admin-handlers.js
 
@@ -184,6 +187,13 @@ jobs:
           SUBMISSION_ACCEPTANCE_FLOW: enabled
           SUBMISSION_TOKEN_SECRET: synthetic-test-only-secret
           EXTRACTION_MODE: manual
+
+      - name: Submission upload progress, browser checks (synthetic storage on this runner)
+        run: NODE_PATH="$RUNNER_TEMP/sarp-browser/node_modules" node scripts/browser-upload.cjs
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:3199
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key
+          SUBMISSION_ACCEPTANCE_FLOW: enabled
 
       - name: Save synthetic interface screenshots
         if: always()
