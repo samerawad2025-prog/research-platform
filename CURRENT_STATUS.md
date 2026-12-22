@@ -1,6 +1,6 @@
 # CURRENT_STATUS.md
 
-## Upload progress on the submission form: 22 December 2026 (open PR)
+## Upload progress on the submission form: 22 December 2026 (merged 22 December, PR 86)
 
 While a file uploads, the form now shows how much has been sent (percentage and megabytes), says to keep the page open, and asks before the page is closed. An upload that moves nothing for two minutes is given up with the usual "didn't upload" message, and pressing submit again reuses the same accepted submission. supabase-js still builds the storage request; only the transport changed (XMLHttpRequest, `lib/submission/uploadTransport.js`). Tested with unit checks and a browser check that sends a 12 MB file to a slow stand-in for Storage in English and Arabic. Not yet exercised against hosted Supabase Storage: after merging, one real submission should be watched. No migration, no new dependency.
 
