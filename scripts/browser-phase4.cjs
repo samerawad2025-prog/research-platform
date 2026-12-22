@@ -105,7 +105,8 @@ async function run() {
           assert.deepEqual(req.postDataJSON(), { token: TOKEN })
           assert.ok(!req.headers().referer, 'private URL is not sent as referrer')
           return publication === 'error' ? json(route, { reason: 'unavailable' }, 503) :
-            json(route, { state: publication, publicUrl: publication === 'published' ? PUBLIC : null })
+            json(route, { state: publication, publicUrl: publication === 'published' ? PUBLIC : null,
+              ...(publication === 'published' && { record: { public_id: PUBLIC.split('/').pop(), title: 'Synthetic study', title_ar: null, year: 2026, institution: null, authors: [{ name: 'Synthetic Author' }] } }) })
         }
         if (u.pathname === PUBLIC) {
           assert.ok(!req.headers().referer, 'public navigation contains no private referrer')
@@ -227,6 +228,16 @@ async function run() {
       assert.equal(await link.getAttribute('href'),PUBLIC)
       assert.equal(await link.getAttribute('referrerpolicy'),'no-referrer')
       assert.ok(publicationCalls>=3)
+      assert.equal(await page.getByText(kt.publicPreview,{exact:true}).count(),0,'no draft preview once published')
+      assert.ok(await page.getByText(kt.onlyYouPublished,{exact:true}).isVisible())
+      // The author can share the public address and print the deposit record
+      // from here; no outgoing link carries the private token.
+      const shares = await page.locator('a[data-share]').evaluateAll(links => links.map(l => decodeURIComponent(l.href)))
+      assert.equal(shares.length, 5)
+      assert.ok(shares.every(h => h.includes(APP + PUBLIC) && !h.includes(TOKEN)))
+      assert.equal(await page.locator('a[href="' + PUBLIC + '/deposit"]').getAttribute('referrerpolicy'), 'no-referrer')
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+      await page.screenshot({path:'artifacts/ui/author-published-'+lang+'.png',fullPage:true})
       await link.click()
       await page.getByRole('heading',{name:'Synthetic public record'}).waitFor()
       await page.goto(APP)

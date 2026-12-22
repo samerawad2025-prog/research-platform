@@ -311,18 +311,6 @@ export const MESSAGES = {
       linkInvalidHeading: 'This link isn’t recognised',
       linkInvalid:
         'We couldn’t find a submission for this link. If you believe this is a mistake, please contact us directly.',
-      publication: {
-        heading: 'Publication status',
-        loading: 'Checking publication status…',
-        published: 'Your research is public. Use the public page below to share it.',
-        notPublic: 'Your research is not public at present. Publication requires review and approval.',
-        unavailable: 'Publication status could not be checked. Please try again.',
-        open: 'Open public research page',
-        deposit: 'Print your deposit record',
-        refresh: 'Check status again',
-        browse: 'Browse published research',
-        privateLink: 'Private link and publication status',
-      },
       done: {
         heading: 'Thank you for confirming',
         lead: 'Your research details are recorded exactly as you approved them.',
@@ -690,18 +678,6 @@ export const MESSAGES = {
       linkInvalidHeading: 'تعذّر التعرّف على هذا الرابط',
       linkInvalid:
         'لم نتمكن من العثور على طلب تقديم مرتبط بهذا الرابط. إذا كنت تعتقد أن هناك خطأ، يرجى التواصل معنا مباشرةً.',
-      publication: {
-        heading: 'حالة النشر',
-        loading: 'جارٍ التحقق من حالة النشر…',
-        published: 'بحثك منشور للعامة. استخدم الصفحة العامة أدناه لمشاركته.',
-        notPublic: 'بحثك غير منشور للعامة حالياً. يتطلب النشر المراجعة والاعتماد.',
-        unavailable: 'تعذر التحقق من حالة النشر. يرجى المحاولة مجدداً.',
-        open: 'فتح صفحة البحث العامة',
-        deposit: 'طباعة سجل الإيداع',
-        refresh: 'التحقق من الحالة مجدداً',
-        browse: 'تصفح البحوث المنشورة',
-        privateLink: 'الرابط الخاص وحالة النشر',
-      },
       done: {
         heading: 'شكراً لتأكيد التفاصيل',
         lead: 'تم تسجيل تفاصيل بحثك كما وافقت عليها تماماً.',

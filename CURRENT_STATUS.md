@@ -1,6 +1,10 @@
 # CURRENT_STATUS.md
 
-## Upload progress on the submission form: 22 December 2026 (open PR)
+## Authors can share from their private page once published: 22 December 2026 (open PR)
+
+When a record is public, the private preview page (`/confirm/[token]/preview`) now shows the share buttons and the deposit record link, and drops the "how it could appear" draft and the "not part of the public catalogue" line. This also fixes a gap: the deposit record link added on 15 December went into a panel (`PublicationStatus`) that no page used any more, so authors never saw it there; that component is removed. Shared links carry only the public address. Tested with handler checks and browser checks in English and Arabic. No migration.
+
+## Upload progress on the submission form: 22 December 2026 (merged 22 December, PR 86)
 
 While a file uploads, the form now shows how much has been sent (percentage and megabytes), says to keep the page open, and asks before the page is closed. An upload that moves nothing for two minutes is given up with the usual "didn't upload" message, and pressing submit again reuses the same accepted submission. supabase-js still builds the storage request; only the transport changed (XMLHttpRequest, `lib/submission/uploadTransport.js`). Tested with unit checks and a browser check that sends a 12 MB file to a slow stand-in for Storage in English and Arabic. Not yet exercised against hosted Supabase Storage: after merging, one real submission should be watched. No migration, no new dependency.
 
