@@ -80,13 +80,33 @@ async function run() {
     mkdirSync('artifacts/ui', { recursive: true })
     browser = await chromium.launch()
 
+    // Before any script has run or the terms have arrived, the page already
+    // says what it is for and what to have ready.
+    for (const [lang, title, ready] of [['en', 'Submit your research', 'Before you start'], ['ar', 'قدّم بحثك', 'قبل أن تبدأ']]) {
+      const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
+      await context.addCookies([{ name: LOCALE_COOKIE, value: lang, url: APP }])
+      const page = await context.newPage()
+      await page.goto(APP + '/submit')
+      assert.equal(await page.title(), title)
+      assert.equal(await page.locator('h1').innerText(), title)
+      assert.equal(await page.locator('h2').first().innerText(), ready)
+      assert.equal(await page.locator('form').count(), 0, 'no form before the terms')
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'no horizontal scroll')
+      await wait(600) // the page's entrance fade
+      await page.screenshot({ path: `artifacts/ui/submit-first-paint-${lang}.png` })
+      console.log(`ok     first paint without scripts (${lang})`)
+      await context.close()
+    }
+
     for (const [lang, width] of [['en', 1280], ['ar', 390]]) {
       const context = await browser.newContext({ viewport: { width, height: 900 } })
       await context.addCookies([{ name: LOCALE_COOKIE, value: lang, url: APP }])
       const page = await context.newPage()
       const errors = []
       page.on('pageerror', (e) => errors.push(e.message))
-      await page.route('**/api/submissions/terms', (route) => json(route, terms(lang)))
+      let sendTerms
+      const termsHeld = new Promise((r) => { sendTerms = r })
+      await page.route('**/api/submissions/terms', async (route) => { await termsHeld; await json(route, terms(lang)) })
       await page.route('**/api/submissions/intent', (route) => json(route, {
         intentId: '11111111-1111-4111-8111-111111111111', intentToken: 'synthetic-intent',
         expiresAt: new Date(Date.now() + 3600_000).toISOString(),
@@ -96,6 +116,11 @@ async function run() {
       await page.route('**/api/submissions/finalize', (route) => json(route, { confirmationToken: 'synthetic-confirmation' }))
       await page.goto(APP + '/submit')
       await page.locator('html[lang="' + lang + '"]').waitFor()
+      // The words on screen stay the same elements when the form arrives.
+      await page.locator('h1').evaluate((h) => { window.__heading = h })
+      sendTerms()
+      await page.locator('form').waitFor()
+      assert(await page.evaluate(() => window.__heading === document.querySelector('h1')), 'the heading is not redrawn')
 
       // A dropped connection: the plain message, and nothing lost.
       behaviour = 'drop'
