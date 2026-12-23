@@ -25,7 +25,7 @@ const SERVICES = [
 const noSubscription = () => () => {}
 const useBrowserValue = (read, serverValue) => useSyncExternalStore(noSubscription, read, () => serverValue)
 
-export default function ShareCall({ origin: permanentOrigin, headingId = 'share-call-h', level = 2 }) {
+export default function ShareCall({ origin: permanentOrigin, headingId = 'share-call-h', level = 2, title, lead }) {
   const H = level === 3 ? 'h3' : 'h2'
   const { locale } = useLocale()
   const t = INVITE_MESSAGES[locale]
@@ -55,7 +55,8 @@ export default function ShareCall({ origin: permanentOrigin, headingId = 'share-
 
   return (
     <section className={s.share} aria-labelledby={headingId} data-share-call>
-      <H id={headingId} className={s.shareTitle}>{t.shareTitle}</H>
+      <H id={headingId} className={s.shareTitle}>{title || t.shareTitle}</H>
+      {lead && <p className={s.shareLead}>{lead}</p>}
       <div className={s.shareRow}>
         {canNative && <button type="button" className={s.button} onClick={nativeShare}>{common.native}</button>}
         {SERVICES.map(([key, name]) => (

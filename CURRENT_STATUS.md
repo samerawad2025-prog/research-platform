@@ -1,6 +1,10 @@
 # CURRENT_STATUS.md
 
-## The submit page speaks before it loads: 23 December 2026 (open PR)
+## Confirmed authors can invite a colleague: 23 December 2026 (open PR)
+
+After confirming, the thank-you screen now offers "Invite a colleague": WhatsApp, Telegram, Facebook, LinkedIn, the device's share sheet and Copy link. It shares only the submission page's address, never the private link, which a browser check verifies. No tracking, no migration, no new dependency.
+
+## The submit page speaks before it loads: 23 December 2026 (merged 23 December, PR 89)
 
 `/submit` used to show only "Loading the submission terms…" until scripts ran and the terms arrived. The title, introduction and "Before you start" list are now in the first HTML, and they stay in place when the form appears. The page also has its own title and summary, so a shared link says "Submit your research" instead of the site's name. Tested with browser checks in English and Arabic, with scripts off and with the terms held back. No migration, no new dependency.
 
