@@ -420,6 +420,10 @@ export const MESSAGES = {
         orEnter: 'Or, if you prefer, you can enter your research details yourself now.',
         unavailable: 'We can’t read your document automatically right now. You can enter the details yourself instead.',
       },
+      draft: {
+        restored: 'We brought back the changes you had typed in this tab and not yet confirmed. Check them, then confirm.',
+        discard: 'Discard those changes',
+      },
       errors: {
         emptyResearcher: 'Please fill in every researcher’s name, or remove the empty row.',
         missingTitle: 'Please add the title of your research, in English or Arabic, before confirming.',
@@ -787,6 +791,10 @@ export const MESSAGES = {
         switching: 'لحظة من فضلك…',
         orEnter: 'أو يمكنك، إن أردت، إدخال تفاصيل بحثك بنفسك الآن.',
         unavailable: 'لا يمكننا قراءة مستندك تلقائياً في الوقت الحالي. يمكنك إدخال التفاصيل بنفسك بدلاً من ذلك.',
+      },
+      draft: {
+        restored: 'أعدنا التغييرات التي كتبتها في هذه الصفحة ولم تؤكدها بعد. راجعها ثم أكّد.',
+        discard: 'تجاهل هذه التغييرات',
       },
       errors: {
         emptyResearcher: 'يرجى إدخال اسم لكل باحث أو إزالة الصف الفارغ.',
