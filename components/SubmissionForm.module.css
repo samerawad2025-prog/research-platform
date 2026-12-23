@@ -175,9 +175,6 @@
     padding: var(--space-4) var(--space-4) var(--space-1);
   }
 
-  .beforeStart {
-    padding: var(--space-4);
-  }
 }
 
 /* Inline, per-field error text. Distinct from .errorMessage, which is
@@ -476,27 +473,43 @@
 }
 .quietButton:disabled { opacity: .6; cursor: default; }
 
-/* "Before you start": what to have ready and what happens next. One
-   column on phones, two side by side when there is room. */
+/* "Before you start": what to have ready and what happens next, as two
+   separate panels. One column on phones, two side by side when there is
+   room. */
 .beforeStart {
-  margin: 0 0 var(--space-4);
-  padding: var(--space-5);
-  border: 1px solid rgba(31, 111, 120, 0.22);
-  border-radius: var(--radius-lg);
-  background: var(--accent-soft);
+  margin: 0 0 var(--space-5);
   font-size: var(--text-sm);
-  line-height: var(--leading-body);
+  line-height: var(--leading-base);
+}
+
+.beforeTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-block-end: var(--space-3);
 }
 
 .beforeHeading {
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
   color: var(--identity-navy);
-  margin: 0 0 var(--space-3);
+  margin: 0;
+}
+
+.beforeQuick {
+  margin: 0;
+  padding: 0.2rem 0.8rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: var(--text-2xs);
+  font-weight: 700;
 }
 
 .beforeColumns {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 @media (min-width: 640px) {
@@ -505,20 +518,112 @@
   }
 }
 
+.beforeReady,
+.beforeNext {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-1);
+}
+
+/* The colour band at the top tells the two panels apart at a glance. */
 .beforeSubheading {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+  font-weight: 700;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.beforeNext .beforeSubheading {
+  background: var(--identity-navy);
+  color: var(--on-navy);
 }
 
 .beforeList {
+  list-style: none;
+  counter-reset: before;
   margin: 0;
-  padding-inline-start: var(--space-5);
+  padding: var(--space-4);
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-3);
+}
+
+.beforeList li {
+  position: relative;
+  padding-inline-start: 2.25rem;
+}
+
+.beforeList strong {
+  display: block;
+  font-weight: 700;
+}
+
+.beforeList span {
+  display: block;
+  color: var(--ink-muted);
+}
+
+/* A tick for each thing to gather. */
+.beforeReady li::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0.1rem;
+  inset-inline-start: 0;
+  inline-size: 1.4rem;
+  block-size: 1.4rem;
+  border-radius: var(--radius-round);
+  background: var(--accent-soft);
+}
+
+.beforeReady li::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 0.38rem;
+  inset-inline-start: 0.52rem;
+  inline-size: 0.3rem;
+  block-size: 0.6rem;
+  border: solid var(--accent-strong);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+
+/* Numbered stations for the steps, joined by a line. */
+.beforeNext li {
+  counter-increment: before;
+}
+
+.beforeNext li::before {
+  content: counter(before);
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: var(--radius-round);
+  background: var(--identity-navy);
+  color: var(--on-navy);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+}
+
+.beforeNext li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(0.75rem - 1px);
+  inset-block: 1.5rem calc(-1 * var(--space-3));
+  inline-size: 2px;
+  background: var(--identity-light);
 }
 
 .beforeNote {
   margin: var(--space-3) 0 0;
   color: var(--ink-muted);
+  font-size: var(--text-2xs);
 }

@@ -489,15 +489,18 @@ export default function AcceptanceSubmissionForm() {
 
       {!recovery && (
         <section className={styles.beforeStart} aria-labelledby="before-start-heading">
-          <h2 id="before-start-heading" className={styles.beforeHeading}>{ux.before.heading}</h2>
+          <div className={styles.beforeTop}>
+            <h2 id="before-start-heading" className={styles.beforeHeading}>{ux.before.heading}</h2>
+            <p className={styles.beforeQuick}>{ux.before.quick}</p>
+          </div>
           <div className={styles.beforeColumns}>
-            <div>
+            <div className={styles.beforeReady}>
               <h3 className={styles.beforeSubheading}>{ux.before.readyHeading}</h3>
-              <ul className={styles.beforeList}>{ux.before.ready.map((x) => <li key={x}>{x}</li>)}</ul>
+              <ul className={styles.beforeList}>{ux.before.ready.map(([label, text]) => <li key={label}><strong>{label}</strong><span>{text}</span></li>)}</ul>
             </div>
-            <div>
+            <div className={styles.beforeNext}>
               <h3 className={styles.beforeSubheading}>{ux.before.nextHeading}</h3>
-              <ol className={styles.beforeList}>{ux.before.next.map((x) => <li key={x}>{x}</li>)}</ol>
+              <ol className={styles.beforeList}>{ux.before.next.map(([label, text]) => <li key={label}><strong>{label}</strong><span>{text}</span></li>)}</ol>
             </div>
           </div>
           <p className={styles.beforeNote}>{ux.before.note}</p>
