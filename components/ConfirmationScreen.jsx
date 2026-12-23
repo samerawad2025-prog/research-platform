@@ -25,6 +25,8 @@ import SubmissionKnowledgeChoice from './SubmissionKnowledgeChoice'
 import { saveKnowledgeChoice, readKnowledgeChoice, forgetKnowledgeChoice } from '../lib/submission/knowledgeChoice'
 import { SUBMISSION_UX } from '../lib/i18nSubmissionUX'
 import { KNOWLEDGE_MESSAGES } from '../lib/i18nKnowledge'
+import DraftKeeper from './DraftKeeper'
+import { clearDraft } from '../lib/confirm/draft'
 import knowledgeStyles from './research/knowledge.module.css'
 import { useLocale } from './LocaleProvider'
 import { dirFor, messagesFor } from '../lib/i18n'
@@ -702,6 +704,7 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
       if(permissionResult==='saved'||permissionResult==='skipped')await forgetKnowledgeChoice(token)
       setKnowledgeChoice(null)
       dirtyRef.current = false
+      clearDraft(token)
       setEditingConfirmed(false)
       setStatus('done')
     } catch (err) {
@@ -891,6 +894,24 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
             <p className={styles.receiptHeading}>{t.receipt.heading}</p>
             <p>{t.receipt.body}</p>
           </div>
+        )}
+        {paper && !extracting && (
+          <DraftKeeper
+            token={token}
+            values={values}
+            researchers={researchers}
+            t={t.draft}
+            onRestore={(draft) => {
+              dirtyRef.current = true
+              setValues(draft.values)
+              setResearchers(draft.researchers)
+            }}
+            onDiscard={(start) => {
+              dirtyRef.current = false
+              setValues(start.values)
+              setResearchers(start.researchers)
+            }}
+          />
         )}
         {/* Until the first answer, the page does not know whether anything
             is being read (the researcher may have chosen manual entry), so

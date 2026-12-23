@@ -1,5 +1,9 @@
 # CURRENT_STATUS.md
 
+## Unsaved corrections survive a reload on the confirmation page: 22 December 2026 (open PR)
+
+Corrections typed on the private confirmation page and not yet confirmed are kept in that browser tab (`sessionStorage`), so a reload, or a phone closing the tab to save memory, brings them back with a notice and a way to discard them. Nothing is sent to the server, closing the tab erases them, and a draft is dropped if the stored record changed in between. The draft's key and contents do not repeat the private token. Tested with unit checks and browser checks in English and Arabic with synthetic data. No migration, no new dependency.
+
 ## Upload progress on the submission form: 22 December 2026 (open PR)
 
 While a file uploads, the form now shows how much has been sent (percentage and megabytes), says to keep the page open, and asks before the page is closed. An upload that moves nothing for two minutes is given up with the usual "didn't upload" message, and pressing submit again reuses the same accepted submission. supabase-js still builds the storage request; only the transport changed (XMLHttpRequest, `lib/submission/uploadTransport.js`). Tested with unit checks and a browser check that sends a 12 MB file to a slow stand-in for Storage in English and Arabic. Not yet exercised against hosted Supabase Storage: after merging, one real submission should be watched. No migration, no new dependency.
