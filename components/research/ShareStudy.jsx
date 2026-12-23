@@ -26,7 +26,7 @@ const SERVICES = [
 const noSubscription = () => () => {}
 const useBrowserValue = (read, serverValue) => useSyncExternalStore(noSubscription, read, () => serverValue)
 
-export default function ShareStudy({ record, url: permanentUrl }) {
+export default function ShareStudy({ record, url: permanentUrl, title }) {
   const { locale } = useLocale()
   const t = messagesFor(locale).research.record.share
   // Without a permanent address the page's own address is shared; it is
@@ -54,7 +54,7 @@ export default function ShareStudy({ record, url: permanentUrl }) {
 
   return (
     <section className={s.share} aria-labelledby="share-h">
-      <h2 id="share-h" className={s.shareTitle}>{t.title}</h2>
+      <h2 id="share-h" className={s.shareTitle}>{title || t.title}</h2>
       <div className={s.shareRow}>
         {canNative && <button type="button" className={s.button} onClick={nativeShare}>{t.native}</button>}
         {SERVICES.map(([key, name]) => (

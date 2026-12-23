@@ -77,6 +77,9 @@ jobs:
       - name: Confirmation screen states (Phase 3 M1)
         run: node scripts/test-confirmation-view.js
 
+      - name: Confirmation page draft kept in the tab
+        run: node scripts/test-confirm-draft.js
+
       - name: Submission acceptance (Phase 3 M2A)
         run: node scripts/test-submission-acceptance.js
 
@@ -203,6 +206,13 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:3199
           NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key
           SUBMISSION_ACCEPTANCE_FLOW: enabled
+
+      - name: Confirmation draft, browser checks (synthetic only)
+        run: NODE_PATH="$RUNNER_TEMP/sarp-browser/node_modules" node scripts/browser-confirm-draft.cjs
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:3199
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key
+          EXTRACTION_MODE: manual
 
       - name: Save synthetic interface screenshots
         if: always()
