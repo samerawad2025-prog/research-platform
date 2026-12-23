@@ -1,5 +1,9 @@
 # CURRENT_STATUS.md
 
+## The submit page speaks before it loads: 23 December 2026 (open PR)
+
+`/submit` used to show only "Loading the submission terms…" until scripts ran and the terms arrived. The title, introduction and "Before you start" list are now in the first HTML, and they stay in place when the form appears. The page also has its own title and summary, so a shared link says "Submit your research" instead of the site's name. Tested with browser checks in English and Arabic, with scripts off and with the terms held back. No migration, no new dependency.
+
 ## Authors can share from their private page once published: 22 December 2026 (merged 23 December, PR 88)
 
 When a record is public, the private preview page (`/confirm/[token]/preview`) now shows the share buttons and the deposit record link, and drops the "how it could appear" draft and the "not part of the public catalogue" line. This also fixes a gap: the deposit record link added on 15 December went into a panel (`PublicationStatus`) that no page used any more, so authors never saw it there; that component is removed. Shared links carry only the public address. Tested with handler checks and browser checks in English and Arabic. No migration.

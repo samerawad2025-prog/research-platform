@@ -447,43 +447,11 @@ export default function AcceptanceSubmissionForm() {
   }, [phase])
 
   // ---------------------------------------------------------------- render
-  if (terms.status === 'loading') {
-    return (
-      <div className={styles.form} lang={locale} dir={dir}>
-        <p role="status">{a.loading}</p>
-      </div>
-    )
-  }
-  if (terms.status !== 'ready') {
-    return (
-      <div className={styles.form} lang={locale} dir={dir}>
-        <h1 className={styles.unavailableHeading}>{a.unavailableHeading}</h1>
-        <p>{a.unavailableBody}</p>
-        <Button onClick={() => { setTerms({ status: 'loading', data: null }); loadTerms(null) }}>{a.retry}</Button>
-      </div>
-    )
-  }
-
-  const decision = terms.data.offer.decision === 'automatic' ? 'automatic' : 'manual'
-  // Which of Google's terms automatic reading runs under, so the
-  // explanation matches what is done (an unknown value reads as the more
-  // restrictive free-tier description).
-  const processingTerms = terms.data.processing?.terms || null
-  const workingText = phase === 'intent' ? a.working.intent : phase === 'upload' ? a.working.upload : phase === 'finalize' ? a.working.finalize : phase === 'opening' ? a.working.opening : null
-  const noticeText = notice ? a.notices[notice] : languageNotice ? a.notices.language : null
-
-  return (
-    <form onSubmit={handleSubmit} className={styles.form} lang={locale} dir={dir} noValidate>
-      <input
-        type="text"
-        value={form.website}
-        onChange={(e) => update('website', e.target.value)}
-        className={styles.honeypot}
-        tabIndex={-1}
-        autoComplete="off"
-        aria-hidden="true"
-      />
-
+  // The page's own words do not depend on the terms, so they are in the
+  // first HTML: on a slow connection a researcher reads what to have ready
+  // while the agreement is still on its way.
+  const intro = (
+    <>
       <h1 className={styles.pageHeading}>{ux.pageTitle}</h1>
       <p className={styles.pageIntro}>{ux.pageIntro}</p>
 
@@ -503,6 +471,50 @@ export default function AcceptanceSubmissionForm() {
           <p className={styles.beforeNote}>{ux.before.note}</p>
         </section>
       )}
+    </>
+  )
+
+  // One wrapper in both states, so the words already on screen stay put
+  // (and do not replay the page's entrance) when the form arrives.
+  const page = (body) => (
+    <div className={styles.form} lang={locale} dir={dir}>
+      {intro}
+      {body}
+    </div>
+  )
+
+  if (terms.status === 'loading') {
+    return page(<p role="status" className={styles.pendingNote}>{a.loading}</p>)
+  }
+  if (terms.status !== 'ready') {
+    return (
+      <div className={styles.form} lang={locale} dir={dir}>
+        <h1 className={styles.unavailableHeading}>{a.unavailableHeading}</h1>
+        <p>{a.unavailableBody}</p>
+        <Button onClick={() => { setTerms({ status: 'loading', data: null }); loadTerms(null) }}>{a.retry}</Button>
+      </div>
+    )
+  }
+
+  const decision = terms.data.offer.decision === 'automatic' ? 'automatic' : 'manual'
+  // Which of Google's terms automatic reading runs under, so the
+  // explanation matches what is done (an unknown value reads as the more
+  // restrictive free-tier description).
+  const processingTerms = terms.data.processing?.terms || null
+  const workingText = phase === 'intent' ? a.working.intent : phase === 'upload' ? a.working.upload : phase === 'finalize' ? a.working.finalize : phase === 'opening' ? a.working.opening : null
+  const noticeText = notice ? a.notices[notice] : languageNotice ? a.notices.language : null
+
+  return page(
+    <form onSubmit={handleSubmit} noValidate>
+      <input
+        type="text"
+        value={form.website}
+        onChange={(e) => update('website', e.target.value)}
+        className={styles.honeypot}
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+      />
 
       {recovery && (
         <div className={styles.callout} role="region" aria-labelledby="recovery-heading">
@@ -727,6 +739,6 @@ export default function AcceptanceSubmissionForm() {
         <p id="still-needed" className={styles.pendingNote}>{t.stillNeeded(outstanding)}</p>
       )}
       {error && <p role="alert" className={styles.errorMessage}>{a.errors[error]}</p>}
-    </form>
+    </form>,
   )
 }
