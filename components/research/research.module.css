@@ -133,3 +133,4 @@
 .shareLink:hover { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-1px); }
 .shareLink:active { transform: scale(0.96); }
 .share p { margin: var(--space-2) 0 0; }
+.share .shareLead { margin: 0 0 var(--space-3); }

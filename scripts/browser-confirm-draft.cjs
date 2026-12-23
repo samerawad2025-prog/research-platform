@@ -98,6 +98,19 @@ async function run() {
       await wait(300)
       assert.equal(await page.evaluate(() => Object.keys(sessionStorage).filter((k) => k.startsWith('sarp_confirm_draft_')).length), 0)
 
+      // Done: an invitation to pass the call on, never the private link.
+      const invite = page.locator('[data-share-call]')
+      await invite.waitFor()
+      const hrefs = await invite.locator('a').evaluateAll((links) => links.map((a) => decodeURIComponent(a.href)))
+      assert.equal(hrefs.length, 4)
+      for (const href of hrefs) {
+        assert(href.includes(APP + '/submit'), 'shares the submission page')
+        assert(!href.includes(TOKEN) && !href.includes('/confirm/'), 'never the private link')
+      }
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'no horizontal scroll')
+      await wait(700) // the page's entrance fade
+      await page.screenshot({ path: `artifacts/ui/confirmed-invite-${lang}.png`, fullPage: true })
+
       assert.deepEqual(errors, [])
       console.log(`ok     confirmation draft (${lang}, ${width}px)`)
       await context.close()

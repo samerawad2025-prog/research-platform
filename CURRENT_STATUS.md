@@ -1,5 +1,9 @@
 # CURRENT_STATUS.md
 
+## Confirmed authors can invite a colleague: 23 December 2026 (open PR)
+
+After confirming, the thank-you screen now offers "Invite a colleague": WhatsApp, Telegram, Facebook, LinkedIn, the device's share sheet and Copy link. It shares only the submission page's address, never the private link, which a browser check verifies. No tracking, no migration, no new dependency.
+
 ## Authors can share from their private page once published: 22 December 2026 (merged 23 December, PR 88)
 
 When a record is public, the private preview page (`/confirm/[token]/preview`) now shows the share buttons and the deposit record link, and drops the "how it could appear" draft and the "not part of the public catalogue" line. This also fixes a gap: the deposit record link added on 15 December went into a panel (`PublicationStatus`) that no page used any more, so authors never saw it there; that component is removed. Shared links carry only the public address. Tested with handler checks and browser checks in English and Arabic. No migration.
