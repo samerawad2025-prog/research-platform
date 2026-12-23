@@ -448,7 +448,7 @@ export default function AcceptanceSubmissionForm() {
 
   // ---------------------------------------------------------------- render
   // The page's own words do not depend on the terms, so they are in the
-  // first HTML: on a slow connection a researcher reads what to have ready
+  // first HTML: on a slow connection a researcher reads what happens next
   // while the agreement is still on its way.
   const intro = (
     <>
@@ -456,22 +456,10 @@ export default function AcceptanceSubmissionForm() {
       <p className={styles.pageIntro}>{ux.pageIntro}</p>
 
       {!recovery && (
-        <section className={styles.beforeStart} aria-labelledby="before-start-heading">
-          <div className={styles.beforeTop}>
-            <h2 id="before-start-heading" className={styles.beforeHeading}>{ux.before.heading}</h2>
-            <p className={styles.beforeQuick}>{ux.before.quick}</p>
-          </div>
-          <div className={styles.beforeColumns}>
-            <div className={styles.beforeReady}>
-              <h3 className={styles.beforeSubheading}>{ux.before.readyHeading}</h3>
-              <ul className={styles.beforeList}>{ux.before.ready.map(([label, text]) => <li key={label}><strong>{label}</strong>{' '}<span>{text}</span></li>)}</ul>
-            </div>
-            <div className={styles.beforeNext}>
-              <h3 className={styles.beforeSubheading}>{ux.before.nextHeading}</h3>
-              <ol className={styles.beforeList}>{ux.before.next.map(([label, text]) => <li key={label}><strong>{label}</strong>{' '}<span>{text}</span></li>)}</ol>
-            </div>
-          </div>
-          <p className={styles.beforeNote}>{ux.before.note}</p>
+        <section className={styles.nextSteps} aria-labelledby="next-steps-heading">
+          <h2 id="next-steps-heading" className={styles.nextHeading}>{ux.steps.heading}</h2>
+          <ol className={styles.stepList}>{ux.steps.list.map(([label, text]) => <li key={label}><strong>{label}</strong>{' '}<span>{text}</span></li>)}</ol>
+          <p className={styles.nextNote}>{ux.steps.note}</p>
         </section>
       )}
     </>

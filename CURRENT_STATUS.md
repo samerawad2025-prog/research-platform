@@ -1,6 +1,10 @@
 # CURRENT_STATUS.md
 
-## Confirmed authors can invite a colleague: 23 December 2026 (open PR)
+## Submit page: "Have ready" removed: 23 December 2026 (approved by the founder)
+
+Requested by the founder. The "Have ready" panel is gone; the fields say it themselves, and the upload label now states the 20 MB limit. The reminder to check university rules for a thesis moved to the full-paper option. "What happens next" is one short strip of four steps (a list on phones), and the page introduction is now the one-line "Free, no account, a few minutes". No change to the form's fields, the agreement or the flow; no migration, dependency or provider.
+
+## Confirmed authors can invite a colleague: 23 December 2026 (merged 23 December, PR 90)
 
 After confirming, the thank-you screen now offers "Invite a colleague": WhatsApp, Telegram, Facebook, LinkedIn, the device's share sheet and Copy link. It shares only the submission page's address, never the private link, which a browser check verifies. No tracking, no migration, no new dependency.
 
