@@ -4,6 +4,10 @@
 
 After confirming, the thank-you screen now offers "Invite a colleague": WhatsApp, Telegram, Facebook, LinkedIn, the device's share sheet and Copy link. It shares only the submission page's address, never the private link, which a browser check verifies. No tracking, no migration, no new dependency.
 
+## Pictures on the study cards, shorter "Before you start": 23 December 2026 (merged 23 December, PR 91)
+
+Requested by the founder after seeing a preview. Each "Recently added" card now has a picture: a freely licensed photograph chosen for that study (Khartoum from the Nile, NASA's night view of Africa), or an original drawing for its subject (twelve, picked from title words in English or Arabic). All share one colour grade and the same two-stream edge, and a line under the cards says the pictures are not from the studies, with credits. Pictures from the study files were not used: they hold crests, tables and diagrams, and the agreement does not cover reusing them. The submit page's "Before you start" box is now two short panels; its permission and rights sentences are unchanged. Details: [`docs/card-art.md`](docs/card-art.md). No migration, data change, new dependency or provider.
+
 ## Authors can share from their private page once published: 22 December 2026 (merged 23 December, PR 88)
 
 When a record is public, the private preview page (`/confirm/[token]/preview`) now shows the share buttons and the deposit record link, and drops the "how it could appear" draft and the "not part of the public catalogue" line. This also fixes a gap: the deposit record link added on 15 December went into a panel (`PublicationStatus`) that no page used any more, so authors never saw it there; that component is removed. Shared links carry only the public address. Tested with handler checks and browser checks in English and Arabic. No migration.

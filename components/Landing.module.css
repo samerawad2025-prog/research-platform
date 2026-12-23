@@ -231,6 +231,18 @@
   }
 }
 
+/* The study's picture, edge to edge across the top of its card. */
+.latestArt {
+  margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) var(--space-3);
+  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+}
+
+@media (hover: hover) {
+  .latestItem:hover .latestArt > div > * {
+    scale: 1.04;
+  }
+}
+
 .latestItem:active {
   transform: scale(0.99);
 }
@@ -299,6 +311,19 @@
 
 .latestMore {
   margin: var(--space-3) 0 0;
+}
+
+/* Where the card photographs came from. */
+.latestCredits {
+  margin: var(--space-2) 0 0;
+  color: var(--ink-subtle);
+  font-size: var(--text-2xs);
+  line-height: var(--leading-base);
+}
+
+.latestCredits a {
+  color: inherit;
+  text-underline-offset: 2px;
 }
 
 /* ---------- why submit ---------- */

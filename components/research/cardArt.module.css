@@ -1,0 +1,44 @@
+.art {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 12 / 5;
+  background: var(--identity-navy);
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
+}
+
+.picture > * {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transition: scale var(--motion-slow) var(--motion-ease);
+}
+
+/* The shared signature along the lower edge. The fill takes the card's own
+   surface, so the picture flows into the card. */
+.streams {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -1px;
+  inline-size: 100%;
+  block-size: 16%;
+  fill: none;
+}
+
+.bank {
+  fill: var(--surface-raised);
+}
+
+.gold {
+  stroke: var(--identity-gold-bright);
+  stroke-width: 2;
+}
+
+.mist {
+  stroke: var(--identity-light);
+  stroke-width: 1.25;
+}
