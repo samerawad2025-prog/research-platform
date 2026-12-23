@@ -578,8 +578,10 @@ async function main(){
       const before=page.getByRole('region',{name:ux.before.heading,exact:true})
       await before.waitFor()
       assert.equal(await before.getByRole('heading',{level:3}).count(),2)
-      assert.deepEqual(await before.locator('ul > li').allTextContents(),ux.before.ready)
-      assert.deepEqual(await before.locator('ol > li').allTextContents(),ux.before.next)
+      // Each line is a short label and its detail.
+      const lines=(list)=>list.map(([label,text])=>label+' '+text)
+      assert.deepEqual(await before.locator('ul > li').allTextContents(),lines(ux.before.ready))
+      assert.deepEqual(await before.locator('ol > li').allTextContents(),lines(ux.before.next))
       const cols=await before.locator('h3').evaluateAll((hs)=>hs.map((h)=>Math.round(h.getBoundingClientRect().top)))
       assert.equal(cols[0]===cols[1],(page.viewportSize().width>=640),'two columns only when there is room')
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
