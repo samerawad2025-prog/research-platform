@@ -4,6 +4,8 @@ import { ViewTransition } from 'react'
 import Link from 'next/link'
 import LinkPending from './ui/LinkPending'
 import Confluence from './Confluence'
+import CardArt from './research/CardArt'
+import { studyPhotoFor } from '../lib/public/studyPhotos'
 import { useLocale } from './LocaleProvider'
 import { dirFor, messagesFor } from '../lib/i18n'
 import { LANDING_MESSAGES } from '../lib/i18nLanding'
@@ -26,6 +28,7 @@ export default function Landing({ publicEnabled = false, stats = null }) {
   ].filter(Boolean) : []
   const latest = facts.length > 0 && Array.isArray(stats.latest) ? stats.latest : []
   const pub = messagesFor(locale).research.catalogue
+  const photos = latest.map(studyPhotoFor).filter(Boolean)
 
   // Sets its own lang/dir to opt out of the temporary English/LTR
   // boundary in SiteShell — this page is fully translated.
@@ -68,6 +71,7 @@ export default function Landing({ publicEnabled = false, stats = null }) {
               const where = named(r.unit, locale) || named(r.institution, locale)
               return (
                 <li key={r.public_id} className={styles.latestItem}>
+                  <CardArt study={r} className={styles.latestArt} />
                   {meta && <p className={styles.latestMeta}>{meta}</p>}
                   {/* The title travels to the study's own page. */}
                   <ViewTransition name={`study-title-${r.public_id}`} share="morph" default="none">
@@ -81,6 +85,17 @@ export default function Landing({ publicEnabled = false, stats = null }) {
             })}
           </ul>
           <p className={styles.latestMore}><Link href="/research" className={styles.textLink}>{w.latestAll(stats.studies)}</Link></p>
+          {photos.length > 0 && (
+            <p className={styles.latestCredits}>
+              {w.pictureNote}
+              {photos.map((p, i) => (
+                <span key={p.file}>
+                  {i > 0 ? ' · ' : ' '}
+                  <a href={p.source} rel="noopener noreferrer"><bdi>{p.credit[locale]}</bdi></a>
+                </span>
+              ))}
+            </p>
+          )}
         </section>
       )}
 
