@@ -496,11 +496,11 @@ export default function AcceptanceSubmissionForm() {
           <div className={styles.beforeColumns}>
             <div className={styles.beforeReady}>
               <h3 className={styles.beforeSubheading}>{ux.before.readyHeading}</h3>
-              <ul className={styles.beforeList}>{ux.before.ready.map(([label, text]) => <li key={label}><strong>{label}</strong><span>{text}</span></li>)}</ul>
+              <ul className={styles.beforeList}>{ux.before.ready.map(([label, text]) => <li key={label}><strong>{label}</strong>{' '}<span>{text}</span></li>)}</ul>
             </div>
             <div className={styles.beforeNext}>
               <h3 className={styles.beforeSubheading}>{ux.before.nextHeading}</h3>
-              <ol className={styles.beforeList}>{ux.before.next.map(([label, text]) => <li key={label}><strong>{label}</strong><span>{text}</span></li>)}</ol>
+              <ol className={styles.beforeList}>{ux.before.next.map(([label, text]) => <li key={label}><strong>{label}</strong>{' '}<span>{text}</span></li>)}</ol>
             </div>
           </div>
           <p className={styles.beforeNote}>{ux.before.note}</p>
