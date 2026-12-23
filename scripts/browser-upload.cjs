@@ -81,15 +81,15 @@ async function run() {
     browser = await chromium.launch()
 
     // Before any script has run or the terms have arrived, the page already
-    // says what it is for and what to have ready.
-    for (const [lang, title, ready] of [['en', 'Submit your research', 'Before you start'], ['ar', 'قدّم بحثك', 'قبل أن تبدأ']]) {
+    // says what it is for and what happens next.
+    for (const [lang, title, next] of [['en', 'Submit your research', 'What happens next'], ['ar', 'قدّم بحثك', 'ماذا يحدث بعد ذلك']]) {
       const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
       await context.addCookies([{ name: LOCALE_COOKIE, value: lang, url: APP }])
       const page = await context.newPage()
       await page.goto(APP + '/submit')
       assert.equal(await page.title(), title)
       assert.equal(await page.locator('h1').innerText(), title)
-      assert.equal(await page.locator('h2').first().innerText(), ready)
+      assert.equal(await page.locator('h2').first().innerText(), next)
       assert.equal(await page.locator('form').count(), 0, 'no form before the terms')
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'no horizontal scroll')
       await wait(600) // the page's entrance fade

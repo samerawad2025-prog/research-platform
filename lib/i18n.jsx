@@ -134,7 +134,7 @@ export const MESSAGES = {
       whatsappLabel: 'WhatsApp number (optional)',
       whatsappHint: 'We may use this only to contact you about your research submission if necessary.',
       yourResearch: 'Your research',
-      uploadLabel: 'Upload your research file (PDF or DOCX)',
+      uploadLabel: 'Upload your research file (PDF or DOCX, under 20 MB)',
       chooseFile: 'Choose research file',
       required: 'Required',
       noFileSelected: 'No file selected',
@@ -498,7 +498,7 @@ export const MESSAGES = {
       // A plain string on purpose: <bdi> inside a <label> pads the computed
       // accessible name ("( PDF"), and the bidi algorithm already orders
       // this line and mirrors its brackets correctly on its own.
-      uploadLabel: 'ارفع ملف بحثك (PDF أو DOCX)',
+      uploadLabel: 'ارفع ملف بحثك (PDF أو DOCX، أقل من \u206620 MB\u2069)',
       chooseFile: 'اختر ملف البحث',
       required: 'مطلوب',
       noFileSelected: 'لم يتم اختيار ملف',

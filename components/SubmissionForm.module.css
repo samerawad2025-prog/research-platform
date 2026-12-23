@@ -473,139 +473,62 @@
 }
 .quietButton:disabled { opacity: .6; cursor: default; }
 
-/* "Before you start": what to have ready and what happens next, as two
-   separate panels. One column on phones, two side by side when there is
-   room. */
-.beforeStart {
+/* "What happens next": the four steps after submitting. A short list on
+   phones, side by side when there is room. */
+.nextSteps {
   margin: 0 0 var(--space-5);
-  font-size: var(--text-sm);
-  line-height: var(--leading-base);
-}
-
-.beforeTop {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-  margin-block-end: var(--space-3);
-}
-
-.beforeHeading {
-  font-size: var(--text-xl);
-  color: var(--identity-navy);
-  margin: 0;
-}
-
-.beforeQuick {
-  margin: 0;
-  padding: 0.2rem 0.8rem;
-  border-radius: var(--radius-pill);
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-  font-size: var(--text-2xs);
-  font-weight: 700;
-}
-
-.beforeColumns {
-  display: grid;
-  gap: var(--space-3);
-}
-
-@media (min-width: 640px) {
-  .beforeColumns {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.beforeReady,
-.beforeNext {
-  min-width: 0;
-  overflow: hidden;
+  padding: var(--space-4) var(--space-4) var(--space-3);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--surface-raised);
   box-shadow: var(--shadow-1);
+  font-size: var(--text-sm);
+  line-height: var(--leading-base);
 }
 
-/* The colour band at the top tells the two panels apart at a glance. */
-.beforeSubheading {
+.nextHeading {
+  margin: 0 0 var(--space-3);
   font-size: var(--text-base);
   font-weight: 700;
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  background: var(--accent);
-  color: var(--accent-ink);
+  color: var(--identity-navy);
 }
 
-.beforeNext .beforeSubheading {
-  background: var(--identity-navy);
-  color: var(--on-navy);
-}
-
-.beforeList {
+.stepList {
+  --step-dot: 1.5rem;
   list-style: none;
-  counter-reset: before;
+  counter-reset: step;
   margin: 0;
-  padding: var(--space-4);
+  padding: 0;
   display: grid;
   gap: var(--space-3);
 }
 
-.beforeList li {
+.stepList li {
   position: relative;
-  padding-inline-start: 2.25rem;
+  counter-increment: step;
+  padding-inline-start: calc(var(--step-dot) + var(--space-3));
 }
 
-.beforeList strong {
+.stepList strong {
   display: block;
   font-weight: 700;
 }
 
-.beforeList span {
+.stepList span {
   display: block;
   color: var(--ink-muted);
 }
 
-/* A tick for each thing to gather. */
-.beforeReady li::before {
-  content: "";
-  position: absolute;
-  inset-block-start: 0.1rem;
-  inset-inline-start: 0;
-  inline-size: 1.4rem;
-  block-size: 1.4rem;
-  border-radius: var(--radius-round);
-  background: var(--accent-soft);
-}
-
-.beforeReady li::after {
-  content: "";
-  position: absolute;
-  inset-block-start: 0.38rem;
-  inset-inline-start: 0.52rem;
-  inline-size: 0.3rem;
-  block-size: 0.6rem;
-  border: solid var(--accent-strong);
-  border-width: 0 2px 2px 0;
-  rotate: 45deg;
-}
-
 /* Numbered stations for the steps, joined by a line. */
-.beforeNext li {
-  counter-increment: before;
-}
-
-.beforeNext li::before {
-  content: counter(before);
+.stepList li::before {
+  content: counter(step);
   position: absolute;
-  z-index: 1;
   inset-block-start: 0;
   inset-inline-start: 0;
   display: grid;
   place-items: center;
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
+  inline-size: var(--step-dot);
+  block-size: var(--step-dot);
   border-radius: var(--radius-round);
   background: var(--identity-navy);
   color: var(--on-navy);
@@ -613,17 +536,37 @@
   font-weight: 700;
 }
 
-.beforeNext li:not(:last-child)::after {
+.stepList li:not(:last-child)::after {
   content: "";
   position: absolute;
-  inset-inline-start: calc(0.75rem - 1px);
-  inset-block: 1.5rem calc(-1 * var(--space-3));
+  inset-inline-start: calc(var(--step-dot) / 2 - 1px);
+  inset-block: var(--step-dot) calc(-1 * var(--space-3));
   inline-size: 2px;
   background: var(--identity-light);
 }
 
-.beforeNote {
+@media (min-width: 640px) {
+  .stepList {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .stepList li {
+    padding-inline-start: 0;
+    padding-block-start: calc(var(--step-dot) + var(--space-2));
+  }
+
+  .stepList li:not(:last-child)::after {
+    inset-inline: calc(var(--step-dot) + var(--space-1)) calc(var(--space-1) - var(--space-3));
+    inset-block: calc(var(--step-dot) / 2 - 1px) auto;
+    inline-size: auto;
+    block-size: 2px;
+  }
+}
+
+.nextNote {
   margin: var(--space-3) 0 0;
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--line);
   color: var(--ink-muted);
   font-size: var(--text-2xs);
 }
