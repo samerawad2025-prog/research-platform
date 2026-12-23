@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabaseClient'
 import { useLocale } from './LocaleProvider'
 import { KNOWLEDGE_MESSAGES } from '../lib/i18nKnowledge'
 import KnowledgePermission from './KnowledgePermission'
+import ShareStudy from './research/ShareStudy'
 import s from './research/knowledge.module.css'
 
 export default function SubmissionPreview({ token }) {
@@ -36,14 +37,18 @@ export default function SubmissionPreview({ token }) {
   const title = locale === 'ar' ? paper.title_ar || paper.title : paper.title || paper.title_ar
   const abstract = locale === 'ar' ? paper.abstract_ar || paper.abstract : paper.abstract || paper.abstract_ar
   const published = status?.state === 'published' && status.publicUrl
-  return <section className={s.pending} aria-labelledby="own-research-title">
+  return <section className={published ? s.published : s.pending} aria-labelledby="own-research-title">
     <p className={s.pendingLabel}>{published ? t.publicNow : status?.state === 'not_public' ? t.pending : status?.state === 'unavailable' ? t.statusUnavailable : t.statusChecking}</p>
     <h2 id="own-research-title" dir="auto">{title}</h2>
     <p dir="auto">{(paper.researchers || []).map(r => r.full_name).filter(Boolean).join(locale === 'ar' ? '، ' : ', ')}</p>
     <p className={s.hint} dir="auto">{[paper.university, paper.faculty, paper.year].filter(Boolean).join(' · ')}</p>
-    <p className={s.hint}>{t.onlyYou}</p>
+    <p className={s.hint}>{published ? t.onlyYouPublished : t.onlyYou}</p>
     {published && <p><a className={s.button} href={status.publicUrl} referrerPolicy="no-referrer">{t.openPublished}</a></p>}
-    <details className={s.paperPreview}>
+    {/* Both use only the public address: nothing here carries the private link. */}
+    {published && <p><a href={`${status.publicUrl}/deposit`} referrerPolicy="no-referrer">{t.depositRecord}</a></p>}
+    {published && status.record && <ShareStudy record={status.record} title={t.shareYours} url={status.publicUrl.startsWith('https://') ? status.publicUrl : undefined} />}
+    {/* Once the public page exists, it replaces the guess at how it would look. */}
+    {!published && <details className={s.paperPreview}>
       <summary>{t.publicPreview}</summary>
       <p className={s.hint}>{t.previewNote}</p>
       <article>
@@ -53,7 +58,7 @@ export default function SubmissionPreview({ token }) {
           {[[t.institutionLabel,paper.university],[t.facultyLabel,paper.faculty],[t.yearLabel,paper.year],[t.degreeLabel,paper.degree_type],[t.supervisorLabel,paper.supervisor_name]].filter(([,v])=>v).map(([label,value])=><div key={label}><dt>{label}</dt><dd dir="auto">{value}</dd></div>)}
         </dl>
       </article>
-    </details>
+    </details>}
     <details className={s.manage}>
       <summary>{t.researchSettings}</summary>
       <KnowledgePermission token={token} />

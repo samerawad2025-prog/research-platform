@@ -5,7 +5,7 @@ const token = 'a'.repeat(64)
 const id = 'abcdefghjkmn'
 const env = { PUBLIC_RESEARCH: 'enabled', PUBLIC_SITE_ORIGIN: 'https://example.org' }
 
-function harness({ paper = { id: 'private-id', metadata_confirmed_at: '2026-01-01' }, link = { public_id: id }, record = { public_id: id }, fail = '' } = {}) {
+function harness({ paper = { id: 'private-id', metadata_confirmed_at: '2026-01-01' }, link = { public_id: id }, record = { public_id: id, title: 'Synthetic study', title_ar: null, year: 2025, institution: { name_en: 'University' }, authors: [{ name: 'A. Author', linkedin_url: 'https://linkedin.com/in/x' }], abstract: 'long text' }, fail = '' } = {}) {
   const calls = []
   return { calls, supabase: {
     from(table) {
@@ -35,7 +35,8 @@ async function run() {
   }
   const valid = harness()
   const r = await handlePublicationStatus({ body: { token }, env, ...valid })
-  assert.deepEqual(r, { status: 200, body: { state: 'published', publicUrl: 'https://example.org/research/' + id } })
+  assert.deepEqual(r, { status: 200, body: { state: 'published', publicUrl: 'https://example.org/research/' + id,
+    record: { public_id: id, title: 'Synthetic study', title_ar: null, year: 2025, institution: { name_en: 'University' }, authors: [{ name: 'A. Author' }] } } })
   assert.ok(valid.calls.some(c => c[0] === 'eq' && c[1] === 'confirmation_token_hash' && c[2] === crypto.createHash('sha256').update(token).digest('hex')))
   assert.ok(valid.calls.some(c => c[0] === 'rpc' && c[1] === 'public_record'))
   assert.ok(!JSON.stringify(r).includes(token))
