@@ -1,5 +1,21 @@
 # CURRENT_STATUS.md
 
+## Submit page: "Have ready" removed: 23 December 2026 (approved by the founder)
+
+Requested by the founder. The "Have ready" panel is gone; the fields say it themselves, and the upload label now states the 20 MB limit. The reminder to check university rules for a thesis moved to the full-paper option. "What happens next" is one short strip of four steps (a list on phones), and the page introduction is now the one-line "Free, no account, a few minutes". No change to the form's fields, the agreement or the flow; no migration, dependency or provider.
+
+## Confirmed authors can invite a colleague: 23 December 2026 (merged 23 December, PR 90)
+
+After confirming, the thank-you screen now offers "Invite a colleague": WhatsApp, Telegram, Facebook, LinkedIn, the device's share sheet and Copy link. It shares only the submission page's address, never the private link, which a browser check verifies. No tracking, no migration, no new dependency.
+
+## The submit page speaks before it loads: 23 December 2026 (merged 23 December, PR 89)
+
+`/submit` used to show only "Loading the submission terms…" until scripts ran and the terms arrived. The title, introduction and "Before you start" list are now in the first HTML, and they stay in place when the form appears. The page also has its own title and summary, so a shared link says "Submit your research" instead of the site's name. Tested with browser checks in English and Arabic, with scripts off and with the terms held back. No migration, no new dependency.
+
+## Pictures on the study cards, shorter "Before you start": 23 December 2026 (merged 23 December, PR 91)
+
+Requested by the founder after seeing a preview. Each "Recently added" card now has a picture: a freely licensed photograph chosen for that study (Khartoum from the Nile, NASA's night view of Africa), or an original drawing for its subject (twelve, picked from title words in English or Arabic). All share one colour grade and the same two-stream edge, and a line under the cards says the pictures are not from the studies, with credits. Pictures from the study files were not used: they hold crests, tables and diagrams, and the agreement does not cover reusing them. The submit page's "Before you start" box is now two short panels; its permission and rights sentences are unchanged. Details: [`docs/card-art.md`](docs/card-art.md). No migration, data change, new dependency or provider. Seen live on 23 December in English and Arabic; the hairline it showed at the right edge of some pictures is closed by a small follow-up.
+
 ## Authors can share from their private page once published: 22 December 2026 (merged 23 December, PR 88)
 
 When a record is public, the private preview page (`/confirm/[token]/preview`) now shows the share buttons and the deposit record link, and drops the "how it could appear" draft and the "not part of the public catalogue" line. This also fixes a gap: the deposit record link added on 15 December went into a panel (`PublicationStatus`) that no page used any more, so authors never saw it there; that component is removed. Shared links carry only the public address. Tested with handler checks and browser checks in English and Arabic. No migration.

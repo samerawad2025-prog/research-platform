@@ -27,6 +27,8 @@ import { SUBMISSION_UX } from '../lib/i18nSubmissionUX'
 import { KNOWLEDGE_MESSAGES } from '../lib/i18nKnowledge'
 import DraftKeeper from './DraftKeeper'
 import { clearDraft } from '../lib/confirm/draft'
+import ShareCall from './ShareCall'
+import { INVITE_MESSAGES } from '../lib/i18nInvite'
 import knowledgeStyles from './research/knowledge.module.css'
 import { useLocale } from './LocaleProvider'
 import { dirFor, messagesFor } from '../lib/i18n'
@@ -747,6 +749,12 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <p><a className={styles.primaryLink} href={`/confirm/${token}/preview`} referrerPolicy="no-referrer">{kt.viewResearch}</a></p>
         <button type="button" className={knowledgeStyles.secondary} onClick={() => { setEditingConfirmed(true); setStatus('idle') }}>{kt.editDetails}</button>
+        {/* The moment an author has just finished is the best one to ask
+            them to pass it on. Only the submission page's address is
+            shared, never this private one. */}
+        <div className={styles.completionInvite}>
+          <ShareCall title={INVITE_MESSAGES[locale].inviteTitle} lead={INVITE_MESSAGES[locale].inviteLead} />
+        </div>
       </div>
     )
   }

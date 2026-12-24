@@ -574,14 +574,13 @@ async function main(){
       const ux=SUBMISSION_UX[locale]
       await page.goto(APP+'/submit')
       await page.getByRole('combobox',{name:ux.role,exact:true}).waitFor()
-      // Onboarding: what to have ready and what happens next, above the form.
-      const before=page.getByRole('region',{name:ux.before.heading,exact:true})
-      await before.waitFor()
-      assert.equal(await before.getByRole('heading',{level:3}).count(),2)
-      assert.deepEqual(await before.locator('ul > li').allTextContents(),ux.before.ready)
-      assert.deepEqual(await before.locator('ol > li').allTextContents(),ux.before.next)
-      const cols=await before.locator('h3').evaluateAll((hs)=>hs.map((h)=>Math.round(h.getBoundingClientRect().top)))
-      assert.equal(cols[0]===cols[1],(page.viewportSize().width>=640),'two columns only when there is room')
+      // Onboarding: what happens after submitting, above the form.
+      const steps=page.getByRole('region',{name:ux.steps.heading,exact:true})
+      await steps.waitFor()
+      // Each step is a short label and its detail.
+      assert.deepEqual(await steps.locator('ol > li').allTextContents(),ux.steps.list.map(([label,text])=>label+' '+text))
+      const tops=await steps.locator('ol > li').evaluateAll((li)=>li.map((l)=>Math.round(l.getBoundingClientRect().top)))
+      assert.equal(new Set(tops).size===1,(page.viewportSize().width>=640),'side by side only when there is room')
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
       await page.getByRole('checkbox',{name:ux.optionalLabel,exact:true}).waitFor()
       assert.equal(await page.getByRole('checkbox').count(),2,'terms and optional AI choice sit together on the first page')

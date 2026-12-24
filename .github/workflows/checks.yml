@@ -121,6 +121,9 @@ jobs:
       - name: Home page live counts
         run: node scripts/test-home-stats.js
 
+      - name: Card pictures (subject drawings, chosen photographs)
+        run: node scripts/test-topic-art.js
+
       - name: Catalogue export (CSV, RIS, BibTeX)
         run: node scripts/test-catalogue-export.js
 

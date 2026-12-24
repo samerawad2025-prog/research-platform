@@ -447,12 +447,35 @@ export default function AcceptanceSubmissionForm() {
   }, [phase])
 
   // ---------------------------------------------------------------- render
+  // The page's own words do not depend on the terms, so they are in the
+  // first HTML: on a slow connection a researcher reads what happens next
+  // while the agreement is still on its way.
+  const intro = (
+    <>
+      <h1 className={styles.pageHeading}>{ux.pageTitle}</h1>
+      <p className={styles.pageIntro}>{ux.pageIntro}</p>
+
+      {!recovery && (
+        <section className={styles.nextSteps} aria-labelledby="next-steps-heading">
+          <h2 id="next-steps-heading" className={styles.nextHeading}>{ux.steps.heading}</h2>
+          <ol className={styles.stepList}>{ux.steps.list.map(([label, text]) => <li key={label}><strong>{label}</strong>{' '}<span>{text}</span></li>)}</ol>
+          <p className={styles.nextNote}>{ux.steps.note}</p>
+        </section>
+      )}
+    </>
+  )
+
+  // One wrapper in both states, so the words already on screen stay put
+  // (and do not replay the page's entrance) when the form arrives.
+  const page = (body) => (
+    <div className={styles.form} lang={locale} dir={dir}>
+      {intro}
+      {body}
+    </div>
+  )
+
   if (terms.status === 'loading') {
-    return (
-      <div className={styles.form} lang={locale} dir={dir}>
-        <p role="status">{a.loading}</p>
-      </div>
-    )
+    return page(<p role="status" className={styles.pendingNote}>{a.loading}</p>)
   }
   if (terms.status !== 'ready') {
     return (
@@ -472,8 +495,8 @@ export default function AcceptanceSubmissionForm() {
   const workingText = phase === 'intent' ? a.working.intent : phase === 'upload' ? a.working.upload : phase === 'finalize' ? a.working.finalize : phase === 'opening' ? a.working.opening : null
   const noticeText = notice ? a.notices[notice] : languageNotice ? a.notices.language : null
 
-  return (
-    <form onSubmit={handleSubmit} className={styles.form} lang={locale} dir={dir} noValidate>
+  return page(
+    <form onSubmit={handleSubmit} noValidate>
       <input
         type="text"
         value={form.website}
@@ -483,26 +506,6 @@ export default function AcceptanceSubmissionForm() {
         autoComplete="off"
         aria-hidden="true"
       />
-
-      <h1 className={styles.pageHeading}>{ux.pageTitle}</h1>
-      <p className={styles.pageIntro}>{ux.pageIntro}</p>
-
-      {!recovery && (
-        <section className={styles.beforeStart} aria-labelledby="before-start-heading">
-          <h2 id="before-start-heading" className={styles.beforeHeading}>{ux.before.heading}</h2>
-          <div className={styles.beforeColumns}>
-            <div>
-              <h3 className={styles.beforeSubheading}>{ux.before.readyHeading}</h3>
-              <ul className={styles.beforeList}>{ux.before.ready.map((x) => <li key={x}>{x}</li>)}</ul>
-            </div>
-            <div>
-              <h3 className={styles.beforeSubheading}>{ux.before.nextHeading}</h3>
-              <ol className={styles.beforeList}>{ux.before.next.map((x) => <li key={x}>{x}</li>)}</ol>
-            </div>
-          </div>
-          <p className={styles.beforeNote}>{ux.before.note}</p>
-        </section>
-      )}
 
       {recovery && (
         <div className={styles.callout} role="region" aria-labelledby="recovery-heading">
@@ -727,6 +730,6 @@ export default function AcceptanceSubmissionForm() {
         <p id="still-needed" className={styles.pendingNote}>{t.stillNeeded(outstanding)}</p>
       )}
       {error && <p role="alert" className={styles.errorMessage}>{a.errors[error]}</p>}
-    </form>
+    </form>,
   )
 }
