@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useLocale } from '../LocaleProvider'
 import { RELATED_MESSAGES } from '../../lib/i18nRelated'
 import { titles } from './format'
+import { nameSeparator } from '../../lib/public/shareCard'
 import s from './knowledge.module.css'
 
 export default function RelatedStudies({ items, unavailable }) {
@@ -19,7 +20,7 @@ export default function RelatedStudies({ items, unavailable }) {
           return <li key={r.publicId}>
             <Link href={`/research/${r.publicId}`} lang={main?.lang} dir="auto">{main?.text}</Link>
             {(r.authors.length > 0 || r.year) && <p className={s.hint}>
-              {r.authors.length > 0 && <>{t.by} {r.authors.map((a, i) => <span key={i}>{i ? (locale === 'ar' ? '، ' : ', ') : ''}<bdi>{a}</bdi></span>)}{r.moreAuthors ? ` ${t.more(r.moreAuthors)}` : ''}</>}
+              {r.authors.length > 0 && <>{t.by} {r.authors.map((a, i) => <span key={i}>{i ? nameSeparator(r.authors) : ''}<bdi>{a}</bdi></span>)}{r.moreAuthors ? ` ${t.more(r.moreAuthors)}` : ''}</>}
               {r.authors.length > 0 && r.year ? ' · ' : ''}{r.year || ''}
             </p>}
             <p className={s.sharedWords}><span>{t.shared}:</span> {r.shared.map((w) => <bdi key={w} className={s.word}>{w}</bdi>)}</p>
