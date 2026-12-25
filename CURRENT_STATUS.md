@@ -1,6 +1,6 @@
 # CURRENT_STATUS.md
 
-## Ask this study: answers when the first model hangs: 25 December 2026 (open PR)
+## Ask this study: answers when the first model hangs: 25 December 2026 (merged 25 December, PR 100)
 
 Found by asking the suggested questions on the live site after PR 99: six of eight requests failed after 25 seconds. The logs show `gemini-4-hydrogen` not answering at all; the fallback only covered an explicit overload reply. A reader's question now goes to the backup model (`GEMINI_MODEL`, already approved and in use for extraction) when the first gives nothing in 10 seconds, and a comparison after 20. Still at most two requests, same provider and data terms. The answers to the four suggested questions also move from one server's memory to Next's data cache, shared by all instances and kept for 7 days, so one good answer serves later readers without spending the free daily allowance. The key holds the abstract's hash and the permission check still runs first; a failed attempt stores nothing and typed questions are never stored. A withdrawn or deleted study's cached answer is never served, though it can remain in the cache until Vercel evicts it. No migration, permission, environment or cost change. Not verified against Google until deployed.
 
@@ -8,7 +8,7 @@ Found by asking the suggested questions on the live site after PR 99: six of eig
 
 Requested by the founder for the study-page question box. A button under the title now jumps to it, and the panel sits straight after the abstracts instead of below the details and share block. It offers four suggested questions that are asked with one tap, takes a typed question with Enter to send, shows what it is doing while it waits, and says which of the failures happened (your daily limit, the site's daily limit, busy, no quotation to back an answer, timeout) with a retry where one can help. The server renders the panel only for studies whose permission check passes. Answers to the four suggested questions are kept in server memory for up to 24 hours, keyed to the abstract's hash and checked against permission before every use, so repeats spend none of the free daily allowance; typed questions are never kept. The Google data notice is shorter and states the same facts; the founder approved the wording from pictures. Anchor links on the study page now stop below the sticky header. No migration, permission, provider or cost change.
 
-## Admin screens on a phone, and files we could not read: 25 December 2026 (open PR)
+## Admin screens on a phone, and files we could not read: 25 December 2026 (merged 25 December, PR 98)
 
 The confirmation page tells the sender of an unread file that we will follow up by email, but the queue showed nothing different for it. Such submissions are now labelled "File could not be read", and the review screen says why with a button that opens an email to the sender (administrators only; volunteers never receive contact details). Password-protected files, files classed as not research and submissions whose sender moved to hand entry are not labelled. The flag is computed by the server after the database has decided which submissions the person may see, so there is no migration. On phones the queue filters fold behind a "Filters" button, and an unconfirmed submission is no longer headed "as confirmed by the submitter". No migration, permission, provider or cost change.
 
@@ -154,6 +154,10 @@ Each record page has a "Share this research" row: WhatsApp, Telegram, Facebook, 
 ## Google Scholar indexing tags: 14 December 2026 (merged 15 December, PR 70)
 
 Public paper pages carried only Open Graph text, so Google Scholar had no bibliographic metadata to index. Each public record page now emits Highwire `citation_*` tags (title, every confirmed author in order, year, awarding institution for theses, language, abstract) and a schema.org `Thesis`/`ScholarlyArticle` JSON-LD block, built only from the allowlisted `public_record()` fields by `lib/public/scholarMeta.js`. Nothing is invented (no journal, publisher, DOI or pages). The values are the same in every interface language. There is no `citation_pdf_url`: the public file route answers with a 60-second signed link on another host and is marked noindex, which does not meet Scholar's same-site full-text rule, so Scholar indexes from the complete abstract on the page. Sitemap and robots were already correct (all three public records listed). Unit checks: `scripts/test-scholar-meta.js`; a local production build rendered the tags for the real records in English and Arabic. Indexing itself is Google's and can take weeks.
+
+## Administrators can delete a submission: 12 December 2026 (open PR, not applied)
+
+Delete on the review page hides a submission at once from the queue, staff pages, every public path, the AI reader and the researcher's private link; it can be restored for 30 days from Recently deleted, then its files and rows are removed for good, leaving one audit event without title, names or contacts. The founder approved on 22 December 2026 that the purge also erases the paper's AI extraction runs (`ai_generations`). Migration 0023 (not applied to production; apply before deploying). Tested on local Postgres 16 and in English/Arabic browser checks with synthetic data. See `docs/admin-review.md`, "Deleting a submission". The pilot scorecard leaves a deleted submission out from the moment it is deleted (it reads `papers.deleted_at`, so it also needs 0023 first).
 
 ## Two-study comparison with prepared questions: 12 December 2026
 
