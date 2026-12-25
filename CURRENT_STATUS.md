@@ -1,5 +1,9 @@
 # CURRENT_STATUS.md
 
+## Admin screens on a phone, and files we could not read: 25 December 2026 (open PR)
+
+The confirmation page tells the sender of an unread file that we will follow up by email, but the queue showed nothing different for it. Such submissions are now labelled "File could not be read", and the review screen says why with a button that opens an email to the sender (administrators only; volunteers never receive contact details). Password-protected files, files classed as not research and submissions whose sender moved to hand entry are not labelled. The flag is computed by the server after the database has decided which submissions the person may see, so there is no migration. On phones the queue filters fold behind a "Filters" button, and an unconfirmed submission is no longer headed "as confirmed by the submitter". No migration, permission, provider or cost change.
+
 ## Word-file reader updated: 24 December 2026 (merged 25 December, PR 95)
 
 `mammoth` goes from 1.12.2 to 1.13.1 to clear a high-severity advisory (GHSA-fp33-4hh4-xjj5, a crafted style map can stall the parser). The platform calls only `extractRawText`, which does not parse style maps, so the flaw was not reachable here. Output was identical on two generated documents; on a third, the new version also reads text moved under tracked changes and text inside custom XML blocks. Not yet tried on a real thesis file. No migration, permission, provider or cost change.

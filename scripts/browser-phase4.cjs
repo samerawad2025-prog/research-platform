@@ -88,6 +88,7 @@ async function run() {
           return json(route, scorecard(u.searchParams.get('since')))
         }
         if (u.pathname === '/api/admin/reviews/' + PAPER) return json(route, d)
+        if (u.pathname === '/api/admin/queue') return json(route, { total: 1, items: [{ paper_id: PAPER, submitted_at: '2026-01-01', title: null, status: 'pending', states: { confirmed: false }, institution: {}, follow_up: true }] })
         if (u.pathname.endsWith('/decision')) {
           saves.push(req.postDataJSON())
           d = detail(saves.at(-1).decision, 'r' + (saves.length + 1))
@@ -166,6 +167,34 @@ async function run() {
       assert.equal(await page.getByRole('link', { name: t.review.publicLinkOpen, exact: true }).count(), 0)
       await page.getByRole('button',{name:a.edit,exact:true}).click()
       assert.equal(await page.getByText(t.review.publicLinkOff, { exact: true }).isVisible(), true)
+
+      // A file we could not read: flagged in the queue, with a way to reach the sender.
+      d = detail('submitted', 'r7')
+      d.follow_up = true
+      d.states.confirmed = false
+      d.submitter.email = 'synthetic.sender@example.invalid'
+      await page.goto(APP + '/admin')
+      await page.getByText(t.queue.notRead, { exact: true }).waitFor()
+      // Filters are folded away on a phone and always open on a wide screen.
+      const status = page.getByRole('combobox', { name: t.queue.status })
+      const toggle = page.getByRole('button', { name: t.queue.filters, exact: true })
+      assert.equal(await status.isVisible(), width > 576)
+      assert.equal(await toggle.isVisible(), width <= 576)
+      if (width <= 576) {
+        await toggle.click()
+        await status.selectOption('pending')
+        await page.getByRole('button', { name: t.queue.apply, exact: true }).click()
+        await status.waitFor({ state: 'hidden' })
+        assert.equal(await page.getByRole('button', { name: t.queue.filters + ' (1)', exact: true }).getAttribute('aria-expanded'), 'false')
+      }
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'queue fits viewport')
+      await page.screenshot({path:'artifacts/ui/admin-queue-'+lang+'.png',fullPage:true})
+      await page.getByRole('link', { name: t.queue.untitled, exact: true }).click()
+      await page.getByText(t.review.followUp, { exact: true }).waitFor()
+      const mail = await page.getByRole('link', { name: t.review.followUpEmail, exact: true }).getAttribute('href')
+      assert.equal(mail, 'mailto:synthetic.sender@example.invalid?subject=' + encodeURIComponent(t.review.followUpSubject))
+      assert.equal(await page.getByRole('heading', { name: t.review.unconfirmedHeading, exact: true }).count(), 1)
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'follow-up notice fits viewport')
 
       // Pilot scorecard: administrator navigation, counts, date filter, text copy.
       const sc=t.scorecard
