@@ -1,5 +1,9 @@
 # CURRENT_STATUS.md
 
+## Follow-up study planner removed: 25 December 2026 (open PR)
+
+Requested by the founder: the planner asked for effort and handed the reader back their own notes. Removed from the study page and the comparison page, with its text, its export code and its test. The reading brief download on the comparison page stays and now takes exactly two studies (the one-study form existed only for the planner). The pilot kit and invitations no longer mention it. No migration, permission, provider or cost change.
+
 ## Names keep the right comma, and the question example fits a phone: 24 December 2026 (open PR)
 
 Found in a phone walk through the live public pages in English and Arabic (no horizontal overflow and no accessibility violations reported). On Arabic pages, lists of English author names were joined with the Arabic comma; the comma now follows the script of the names. The example inside the research question box was cut off at 390px and is shorter. No migration, permission, provider or cost change.
