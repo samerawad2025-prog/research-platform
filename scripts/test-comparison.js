@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const {comparisonIds,loadComparison,loadReadingSources}=require('../lib/public/comparison')
+const {comparisonIds,loadComparison}=require('../lib/public/comparison')
 const a='abcdefghjkmn',b='abcdefghjkmp',c='abcdefghjkmq'
 async function main(){
  assert.deepEqual(comparisonIds([a,b]),[])
@@ -35,8 +35,6 @@ async function main(){
  assert.equal(r.state,'pick');assert.equal(r.records.length,3);assert.equal(r.question,'water')
  assert.deepEqual(Object.keys(r.records[0]).sort(),['public_id','title','title_ar','year'])
  assert.equal((await loadComparison(mismatch,a+','+b+','+c)).state,'missing','a withdrawn study is never named')
- assert.equal((await loadReadingSources(evidence,a+','+b+','+c)).state,'choose','a brief holds at most two studies')
- assert.equal((await loadReadingSources(evidence,a)).state,'ready','a reading plan may start from one study')
  r=await loadComparison(mismatch,a+','+b,'water')
  assert.equal(r.state,'missing');assert.equal(r.question,undefined)
  // Prepared questions: offered only when both abstracts address them, no AI.

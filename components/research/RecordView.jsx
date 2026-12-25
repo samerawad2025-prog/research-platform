@@ -7,7 +7,6 @@
 import { ViewTransition } from 'react'
 import Link from 'next/link'
 import KnowledgeReader from './KnowledgeReader'
-import ResearchPlan from './ResearchPlan'
 import LeavesOpen from './LeavesOpen'
 import { useLocale } from '../LocaleProvider'
 import { CONTACT_EMAIL, messagesFor } from '../../lib/i18n'
@@ -88,7 +87,6 @@ export default function RecordView({ record: r, citation, hasUrl, shareUrl, acti
         <ShareStudy record={r} url={shareUrl} />
 
         <LeavesOpen record={r} />
-        <ResearchPlan records={[r]} question="" />
         <KnowledgeReader publicId={r.public_id} />
         {directions}
         {related}

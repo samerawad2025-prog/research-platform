@@ -2,8 +2,7 @@
 const assert=require('node:assert/strict')
 const {createServer}=require('node:http')
 const {spawn}=require('node:child_process')
-const {mkdirSync,readFileSync}=require('node:fs')
-const {RESEARCH_PLAN_MESSAGES}=require('../lib/i18nResearchPlan')
+const {mkdirSync}=require('node:fs')
 const {chromium}=require('playwright')
 const {DISCOVERY_MESSAGES}=require('../lib/i18nDiscovery')
 const {DIRECTIONS_MESSAGES}=require('../lib/i18nDirections')
@@ -45,7 +44,6 @@ async function main(){
       const t=KNOWLEDGE_MESSAGES[locale],ctx=await browser.newContext({viewport:{width,height:900}})
       await ctx.addCookies([{name:'sarp_lang',value:locale,url:APP}])
       await ctx.addInitScript(()=>localStorage.setItem('sarp-admin-auth',JSON.stringify({access_token:'synthetic-access-token-for-ui-only',refresh_token:'synthetic',expires_at:Math.floor(Date.now()/1000)+3600,expires_in:3600,token_type:'bearer',user:{id:'11111111-1111-4111-8111-111111111111'}})))
-      let planBlocked=false,planRequests=[]
       let submissionDecision='automatic',noticeFails=false,bundled=false
       let metadataConfirmed=true,confirmationFails=false,permissionFails=false,permissionWrites=0
       let comparisonMode='normal',comparisonCalls=[]
@@ -64,10 +62,6 @@ async function main(){
           metadataConfirmed=true;return json(route,{ok:true})
         }
         if(u.origin!==APP){errors.push('Unexpected browser network '+u.origin);return route.abort()}
-        if(u.pathname==='/api/public/reading-brief'){
-          planRequests.push({url:req.url(),body:req.postData()})
-          if(planBlocked)return route.fulfill({status:404,contentType:'text/plain',body:'Unavailable'})
-        }
         if(u.pathname==='/api/submissions/terms')return json(route,{available:true,agreements:[{id:'synthetic-'+locale,bundledKnowledge:bundled,language:locale,versionLabel:'Synthetic',versionDate:'2026-11-09',text:'# Synthetic agreement',acceptanceSentence:'Accept synthetic terms'}],offer:{token:'synthetic',decision:submissionDecision,expiresAt:new Date(Date.now()+1800000).toISOString()},processing:{terms:'gemini_api_unpaid'}})
         if(u.pathname==='/api/submissions/publication-status')return json(route,{state:'not_public',publicUrl:null})
         if(u.pathname==='/api/admin/me')return json(route,{role:'administrator',confidentiality_required:false})
@@ -175,40 +169,6 @@ async function main(){
       const downloadEvent=page.waitForEvent('download')
       await briefLink.click()
       assert.equal((await downloadEvent).suggestedFilename(),'sarp-reading-brief-'+locale+'.txt')
-      const plan=RESEARCH_PLAN_MESSAGES[locale]
-      await page.getByText(plan.title,{exact:true}).click()
-      const note='PRIVATE_PLANNING_NOTE_'+locale
-      await page.getByRole('textbox',{name:plan.question,exact:true}).fill(note)
-      await page.getByRole('combobox',{name:plan.approach,exact:true}).selectOption('context')
-      await page.getByRole('textbox',{name:plan.foundation,exact:true}).fill('Synthetic study reports 40 farms; I propose a different setting.')
-      await page.getByRole('textbox',{name:plan.feasibility,exact:true}).fill('Data access is unconfirmed.')
-      let planDownloads=0
-      const trackDownload=()=>{planDownloads++}
-      page.on('download',trackDownload)
-      planBlocked=true
-      await page.getByRole('button',{name:plan.download,exact:true}).click()
-      await page.getByRole('alert').filter({hasText:plan.error}).waitFor()
-      assert.equal(planDownloads,0,'withdrawn source prevents plan export')
-      assert.equal(await page.getByRole('textbox',{name:plan.question,exact:true}).inputValue(),note)
-      planBlocked=false
-      const planEvent=page.waitForEvent('download')
-      await page.getByRole('button',{name:plan.download,exact:true}).click()
-      const planDownload=await planEvent
-      assert.equal(planDownload.suggestedFilename(),'sarp-research-plan-'+locale+'.txt')
-      const planText=readFileSync(await planDownload.path(),'utf8')
-      assert.ok(planText.includes(note))
-      assert.ok(planText.includes(plan.notEvidence))
-      assert.ok(planText.includes(APP+'/research/'+PID))
-      assert.ok(planText.includes(plan.approaches.context))
-      assert.ok(planRequests.length>=2)
-      assert.ok(planRequests.every(r=>!r.url.includes(note)&&!r.body),'notes are not sent to the server')
-      assert.equal(await page.evaluate(value=>Object.values(localStorage).some(v=>v.includes(value))||Object.values(sessionStorage).some(v=>v.includes(value)),note),false)
-      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
-      await page.screenshot({path:'artifacts/ui/research-plan-'+locale+'.png',fullPage:true})
-      page.off('download',trackDownload)
-      // Discard only this synthetic draft before navigating to the next scenario.
-      for(const label of [plan.question,plan.foundation,plan.feasibility])await page.getByRole('textbox',{name:label,exact:true}).fill('')
-      await page.getByRole('combobox',{name:plan.approach,exact:true}).selectOption('undecided')
       const sample=page.locator('#q-sample')
       await sample.getByRole('button',{name:st.explain,exact:true}).click()
       await sample.getByText(st.coverage(2,2),{exact:true}).waitFor()
@@ -450,32 +410,6 @@ async function main(){
       assert.equal(img.headers()['content-type'],'image/png')
       assert.deepEqual([...(await img.body()).subarray(0,4)],[0x89,0x50,0x4e,0x47])
       assert.equal((await page.request.get(APP+'/research/abcdefghjkmz/share.png')).status(),404)
-      // Plan directly from one public record, with no comparison or AI request.
-      await page.getByText(plan.title,{exact:true}).click()
-      await page.getByText(plan.singleScope,{exact:true}).waitFor()
-      const singleNote='PRIVATE_SINGLE_STUDY_NOTE_'+locale
-      await page.getByRole('textbox',{name:plan.question,exact:true}).fill(singleNote)
-      planBlocked=true
-      await page.getByRole('button',{name:plan.download,exact:true}).click()
-      await page.getByRole('alert').filter({hasText:plan.error}).waitFor()
-      assert.equal(await page.getByRole('textbox',{name:plan.question,exact:true}).inputValue(),singleNote)
-      planBlocked=false
-      const singleEvent=page.waitForEvent('download')
-      await page.getByRole('button',{name:plan.download,exact:true}).click()
-      const singleDownload=await singleEvent
-      const singleText=readFileSync(await singleDownload.path(),'utf8')
-      assert.ok(singleText.includes(singleNote))
-      assert.ok(singleText.includes(plan.singleScope))
-      assert.ok(singleText.includes(rec.abstract)&&singleText.includes(rec.abstract_ar))
-      assert.ok(singleText.includes(APP+'/research/'+PID+'#abstract-en'))
-      assert.ok(!singleText.includes('Synthetic follow-up study'))
-      assert.equal(new URL(planRequests.at(-1).url).searchParams.get('ids'),PID)
-      assert.ok(planRequests.every(r=>!r.url.includes(singleNote)&&!r.body))
-      assert.equal(await page.evaluate(value=>Object.values(localStorage).some(v=>v.includes(value))||Object.values(sessionStorage).some(v=>v.includes(value)),singleNote),false)
-      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
-      await page.screenshot({path:'artifacts/ui/single-study-plan-'+locale+'.png',fullPage:true})
-      await page.getByRole('textbox',{name:plan.question,exact:true}).fill('')
-      await page.getByText(plan.title,{exact:true}).click()
       assert.equal(await page.getByRole('heading',{name:DIRECTIONS_MESSAGES[locale].buildOn,exact:true}).count(),0,'unrelated or unavailable directions stay absent')
       await page.getByLabel(t.question,{exact:true}).fill('How many farms?')
       await page.getByRole('button',{name:t.ask,exact:true}).click()

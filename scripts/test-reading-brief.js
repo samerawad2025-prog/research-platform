@@ -20,23 +20,14 @@ async function main(){
  assert.ok(r.body.includes('الدراسة أ: دراسة تجريبية'),'two studies keep the page labels')
  r=await readingBrief({sb,params:new URLSearchParams({ids:ids.join(',')}),env,now});assert.equal(r.status,200);assert.ok(r.body.includes('No question specified.'))
  assert.ok(r.body.includes('Study B: Synthetic study'))
- // A single public study is enough for a plan, but still requires a fresh read.
- const single=new URLSearchParams({ids:ids[0],lang:'en'})
+ // Two studies, no more and no fewer, and nothing is read otherwise.
  const before=reads
- r=await readingBrief({sb,params:single,env,now});assert.equal(r.status,200);assert.equal(reads,before+1)
- assert.ok(r.body.includes('Water use was measured on 40 farms.'))
- assert.ok(r.body.includes('شملت الدراسة 40 مزرعة.'))
- assert.ok(r.body.includes('One study is a starting point'))
- assert.ok(!r.body.includes('PRIVATE'));assert.ok(!r.body.includes('Do these studies'))
- single.set('lang','ar');r=await readingBrief({sb,params:single,env,now});assert.equal(r.status,200)
- assert.ok(r.body.includes('الدراسة الواحدة نقطة بداية'))
- missing=true;assert.equal((await readingBrief({sb,params:single,env,now})).status,404)
- missing=false;broken=true;assert.equal((await readingBrief({sb,params:single,env,now})).status,503);broken=false
+ for(const some of [ids[0],ids[0]+','+ids[0],ids.join(',')+',abcdefghjkmq']){
+  assert.equal((await readingBrief({sb,params:new URLSearchParams({ids:some,lang:'en'}),env,now})).status,400)
+ }
+ assert.equal(reads,before)
  const mismatch={rpc:async()=>({data:{public_id:ids[1],title:'Wrong source'}})}
- assert.equal((await readingBrief({sb:mismatch,params:single,env,now})).status,404)
- const noAbstract={rpc:async()=>({data:{public_id:ids[0],title:'Only metadata'}})}
- r=await readingBrief({sb:noAbstract,params:single,env,now});assert.equal(r.status,200)
- assert.ok(r.body.includes('غير مذكور في السجل العام'))
+ assert.equal((await readingBrief({sb:mismatch,params,env,now})).status,404)
  missing=true;r=await readingBrief({sb,params,env,now});assert.equal(r.status,404);assert.ok(!r.body.includes('Synthetic'));assert.ok(!r.headers['Content-Disposition'])
  missing=false;broken=true;assert.equal((await readingBrief({sb,params,env,now})).status,503);broken=false
  for(const bad of ['ids=',params+'&lang=ar',params+'&token=private','ids=private&lang=en',params+'&q=other',params+'&unknown=x']){

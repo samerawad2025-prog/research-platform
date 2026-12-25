@@ -19,10 +19,8 @@ async function main(){
  for(const lang of ['en','ar']){
   r=await read('/research/compare?ids='+ids.join(',')+'&q=research',lang)
   assert.equal(r.response.status,200,'comparison status')
-  assert.ok(r.body.includes(lang==='ar'?'خطط لدراسة تكمّل ما سبق':'Plan a follow-up study'),'planning section rendered')
-  assert.ok(r.body.includes(lang==='ar'?'تنزيل خطة البحث':'Download research plan'),'plan action rendered')
   for(const id of ids)assert.ok(r.body.includes('/research/'+id),'comparison source links')
-  console.log('PASS live comparison and planning controls '+lang)
+  console.log('PASS live comparison '+lang)
   r=await read('/api/public/reading-brief?'+new URLSearchParams({ids:ids.join(','),q:'research',lang}),lang)
   assert.equal(r.response.status,200,'brief status')
   assert.ok(r.response.headers.get('content-type').startsWith('text/plain'))
