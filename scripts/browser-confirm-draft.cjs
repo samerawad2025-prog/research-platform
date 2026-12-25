@@ -34,6 +34,7 @@ async function run() {
 
     for (const [lang, width] of [['en', 1280], ['ar', 390]]) {
       const context = await browser.newContext({ viewport: { width, height: 900 } })
+      await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: APP })
       await context.addCookies([{ name: 'sarp_lang', value: lang, url: APP }])
       const page = await context.newPage()
       const errors = []
@@ -58,6 +59,26 @@ async function run() {
       const author = page.locator('input[dir="auto"]').first()
       await title.waitFor()
       assert.equal(await notice.count(), 0, 'no notice on a first visit')
+
+      // The private link can be copied, and the copy goes to the clipboard only.
+      const keep = page.locator('[data-keep-link]')
+      const copiesTheLink = async () => {
+        await page.evaluate(() => navigator.clipboard.writeText(''))
+        await keep.locator('button').click()
+        await keep.locator('[role="status"]').filter({ hasText: /\S/ }).waitFor()
+        assert.equal(await page.evaluate(() => navigator.clipboard.readText()), `${APP}/confirm/${TOKEN}`)
+      }
+      await copiesTheLink()
+
+      // A name removed by mistake comes back.
+      await page.locator('button[class*="removeButton"]').first().click()
+      assert.equal(await page.locator('input[class*="nameInput"]').count(), 0)
+      await page.locator('[class*="removedNote"] button').click()
+      assert.equal(await author.inputValue(), paper(year).researchers[0].full_name)
+      if (width < 480) {
+        const box = await page.locator('button[class*="removeButton"]').first().boundingBox()
+        assert(box.width >= 44 && box.height >= 44, 'the remove control is thumb sized')
+      }
 
       // Type, reload: it is still there.
       await typeTitle(TYPED)
@@ -97,6 +118,10 @@ async function run() {
       await title.waitFor({ state: 'detached' })
       await wait(300)
       assert.equal(await page.evaluate(() => Object.keys(sessionStorage).filter((k) => k.startsWith('sarp_confirm_draft_')).length), 0)
+
+      // Done: the private link can still be copied.
+      await keep.waitFor()
+      await copiesTheLink()
 
       // Done: an invitation to pass the call on, never the private link.
       const invite = page.locator('[data-share-call]')
