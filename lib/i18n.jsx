@@ -363,6 +363,8 @@ export const MESSAGES = {
       fullName: 'Full name',
       researcherName: (n) => `Researcher ${n} full name`,
       remove: 'Remove',
+      removed: 'Removed',
+      undo: 'Undo',
       addResearcher: '+ Add a researcher',
       detailsHeading: 'Research details',
       // single: the only box of its pair on screen; paired: both are.
@@ -395,8 +397,13 @@ export const MESSAGES = {
         body:
           'It is private and has not been published. Next, check its details below and confirm them. It will then be reviewed; anything made public later follows the publication permission you chose, and only after approval.',
       },
-      privateLink:
-        'This page’s address is your private link to these details. Keep it to yourself: it is not a public page for your research.',
+      keepLink: {
+        form: 'Keep your private link. It is the only way back to these details, so don’t share it.',
+        done: 'Keep your private link. It is the only way back to follow the review or change your choices, so don’t share it.',
+        button: 'Copy private link',
+        copied: 'Copied. Paste it somewhere only you can see.',
+        failed: 'Couldn’t copy. Copy the address from the top of your browser.',
+      },
       confirm: 'Confirm these details',
       confirmExtracting: 'Reading your research…',
       confirmSaving: 'Saving…',
@@ -738,6 +745,8 @@ export const MESSAGES = {
       fullName: 'الاسم الكامل',
       researcherName: (n) => `الاسم الكامل للباحث ${n}`,
       remove: 'إزالة الباحث',
+      removed: 'تمت إزالة',
+      undo: 'تراجع',
       addResearcher: '+ إضافة باحث',
       detailsHeading: 'تفاصيل البحث',
       fields: {
@@ -773,7 +782,13 @@ export const MESSAGES = {
         body:
           'بحثك خاص ولم يُنشر. الخطوة التالية: راجع تفاصيله أدناه ثم أكّدها. بعد ذلك تتم مراجعته، ولا يُنشر لاحقاً إلا ما يسمح به إذن النشر الذي اخترته، وبعد الموافقة فقط.',
       },
-      privateLink: 'عنوان هذه الصفحة هو رابطك الخاص لهذه التفاصيل. احتفظ به لنفسك، فهو ليس صفحة عامة لبحثك.',
+      keepLink: {
+        form: 'احفظ رابطك الخاص. فهو طريقك الوحيد للعودة إلى هذه البيانات، فلا تشاركه مع أحد.',
+        done: 'احفظ رابطك الخاص. فهو طريقك الوحيد للعودة لمتابعة المراجعة أو تغيير اختياراتك، فلا تشاركه مع أحد.',
+        button: 'نسخ الرابط الخاص',
+        copied: 'تم النسخ. الصقه في مكان لا يراه غيرك.',
+        failed: 'تعذّر النسخ. انسخ العنوان من أعلى المتصفح.',
+      },
       confirm: 'تأكيد هذه التفاصيل',
       confirmExtracting: 'جارٍ قراءة بحثك…',
       confirmSaving: 'جارٍ الحفظ…',

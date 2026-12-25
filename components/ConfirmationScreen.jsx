@@ -26,6 +26,7 @@ import { saveKnowledgeChoice, readKnowledgeChoice, forgetKnowledgeChoice } from 
 import { SUBMISSION_UX } from '../lib/i18nSubmissionUX'
 import { KNOWLEDGE_MESSAGES } from '../lib/i18nKnowledge'
 import DraftKeeper from './DraftKeeper'
+import KeepLink from './KeepLink'
 import { clearDraft } from '../lib/confirm/draft'
 import ShareCall from './ShareCall'
 import { INVITE_MESSAGES } from '../lib/i18nInvite'
@@ -116,10 +117,15 @@ function pairPartner(key) {
   return FIELD_BY_KEY[key]?.pair || null
 }
 
+// A candidate is { value, source } or, when the model strays from the
+// prompt, the bare value.
+function candidateText(c) {
+  return typeof c === 'object' && c !== null ? String(c.value ?? '') : String(c ?? '')
+}
+
 function firstCandidateValue(entry) {
   if (!entry?.candidates?.length) return ''
-  const first = entry.candidates[0]
-  return typeof first === 'object' && first !== null ? String(first.value ?? '') : String(first)
+  return candidateText(entry.candidates[0])
 }
 
 // The value a field should start with, given what extraction reported.
@@ -224,10 +230,10 @@ function FieldNote({ entry, onPick, dir }) {
       <div className={styles.note}>
         <p>{t.conflicting}</p>
         <div className={styles.candidates}>
-          {entry.candidates.map((c, i) => (
-            <button key={i} type="button" className={styles.candidateChip} onClick={() => onPick(String(c.value))}>
-              <span dir={dir}>{String(c.value)}</span>
-              {c.source && <span className={styles.candidateSource} dir="auto">{c.source}</span>}
+          {(entry.candidates || []).map((c, i) => (
+            <button key={i} type="button" className={styles.candidateChip} onClick={() => onPick(candidateText(c))}>
+              <span dir={dir}>{candidateText(c)}</span>
+              {c?.source && <span className={styles.candidateSource} dir="auto">{c.source}</span>}
             </button>
           ))}
         </div>
@@ -242,8 +248,8 @@ function FieldNote({ entry, onPick, dir }) {
         {entry.candidates?.length > 0 && (
           <div className={styles.candidates}>
             {entry.candidates.map((c, i) => (
-              <button key={i} type="button" className={styles.candidateChip} onClick={() => onPick(typeof c === 'object' ? String(c.value) : String(c))}>
-                <span dir={dir}>{typeof c === 'object' ? String(c.value) : String(c)}</span>
+              <button key={i} type="button" className={styles.candidateChip} onClick={() => onPick(candidateText(c))}>
+                <span dir={dir}>{candidateText(c)}</span>
               </button>
             ))}
           </div>
@@ -577,9 +583,23 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
     })
   }
 
+  const [removed, setRemoved] = useState(null)
+
   function removeResearcher(index) {
     dirtyRef.current = true
+    const person = researchers[index]
+    setRemoved(person?.full_name?.trim() ? { person, index } : null)
     setResearchers((list) => list.filter((_, i) => i !== index).map((r, i) => ({ ...r, author_order: i + 1 })))
+  }
+
+  function undoRemove() {
+    if (!removed) return
+    setResearchers((list) => {
+      const next = [...list]
+      next.splice(removed.index, 0, removed.person)
+      return next.map((r, i) => ({ ...r, author_order: i + 1 }))
+    })
+    setRemoved(null)
   }
 
   function addResearcher() {
@@ -589,6 +609,7 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
 
   async function handleConfirm(e) {
     e.preventDefault()
+    setRemoved(null)
     if (confirming.current || !choiceReady) return
 
     // String(...) rather than .trim() directly: a researcher row whose
@@ -749,6 +770,7 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <p><a className={styles.primaryLink} href={`/confirm/${token}/preview`} referrerPolicy="no-referrer">{kt.viewResearch}</a></p>
         <button type="button" className={knowledgeStyles.secondary} onClick={() => { setEditingConfirmed(true); setStatus('idle') }}>{kt.editDetails}</button>
+        <KeepLink token={token} text={t.keepLink.done} t={t.keepLink} />
         {/* The moment an author has just finished is the best one to ask
             them to pass it on. Only the submission page's address is
             shared, never this private one. */}
@@ -937,7 +959,7 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
           <p className={styles.attentionBanner}>{t.attention(attentionCount)}</p>
         )}
         {!extracting && !manual && partial && <p className={styles.attentionBanner}>{t.partial}</p>}
-        <p className={styles.privateLink}>{t.privateLink}</p>
+        <KeepLink token={token} text={t.keepLink.form} t={t.keepLink} />
       </header>
 
       <section className={styles.section}>
@@ -974,6 +996,14 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
                 </li>
               ))}
             </ul>
+            <div role="status">
+              {removed && (
+                <p className={styles.removedNote}>
+                  <span>{t.removed} <bdi>{removed.person.full_name}</bdi></span>
+                  <button type="button" className={styles.linkButton} onClick={undoRemove}>{t.undo}</button>
+                </p>
+              )}
+            </div>
             <button type="button" className={styles.addButton} onClick={addResearcher}>{t.addResearcher}</button>
           </>
         )}

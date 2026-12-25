@@ -1,5 +1,9 @@
 # CURRENT_STATUS.md
 
+## Confirm page on a phone: 25 December 2026 (open PR)
+
+From a phone walk through submit and confirm at 360px in English and Arabic. Author names were cut off, the move and remove controls were 28 to 36px, and a tap on remove deleted a name with no way back. On narrow screens the name now has the whole line with 44px controls under it, and a removed name can be undone. The private link has a "Copy private link" button before and after confirming; it writes to the clipboard only. Candidate values that arrive as plain strings no longer show "undefined". The founder approved opening the PR from pictures. No migration, permission, provider or cost change.
+
 ## Names keep the right comma, and the question example fits a phone: 24 December 2026 (open PR)
 
 Found in a phone walk through the live public pages in English and Arabic (no horizontal overflow and no accessibility violations reported). On Arabic pages, lists of English author names were joined with the Arabic comma; the comma now follows the script of the names. The example inside the research question box was cut off at 390px and is shorter. No migration, permission, provider or cost change.
