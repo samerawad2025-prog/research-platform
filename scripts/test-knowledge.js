@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 const {handleKnowledge,handleKnowledgeAdmin,validateOutput}=require('../lib/knowledge/core')
-const {generate,generationProfile}=require('../lib/knowledge/gemini')
+const {generate,generationProfile,requestJson}=require('../lib/knowledge/gemini')
 const env={RESEARCH_KNOWLEDGE:'enabled',PUBLIC_RESEARCH:'enabled',ADMIN_REVIEW:'enabled',SUBMISSION_TOKEN_SECRET:'synthetic-test-secret'}
 const publicId='abcdefghjkmn',paperId='22222222-2222-4222-8222-222222222222',actor='11111111-1111-4111-8111-111111111111'
 const context={public_id:publicId,paper_id:paperId,permission_id:1,hash:'source-hash',source:{title:'Synthetic study',abstract:'The study surveyed 40 farms. Water use fell by 12 percent.'}}
@@ -130,6 +130,26 @@ async function run(){
     assert.equal(fx.calls.some(c=>c.name==='knowledge_save_draft'),false)
   }
   await assert.rejects(()=>generate({context,article:true,env:gEnv,fetchImpl:async()=>({ok:true,json:async()=>({candidates:[{finishReason:'STOP',content:{parts:[{text:'not JSON'}]}}]})})}),/provider_invalid_json/)
+  // A first model that never answers: one retry on the extraction model, inside the overall deadline.
+  {
+    const logged=[],orig=console.error;console.error=m=>logged.push(String(m))
+    try{
+      assert.equal(generationProfile({...gEnv,GEMINI_READER_MODEL:'gemini-4-hydrogen'},false).primaryTimeoutMs,10000)
+      assert.ok(generationProfile(gEnv,false).timeoutMs>10000&&generationProfile(gEnv,false).timeoutMs<35000,'inside the browser and route limits')
+      const urls=[]
+      const hang=(url,{signal})=>new Promise((_,no)=>signal.addEventListener('abort',()=>no(Object.assign(new Error('aborted'),{name:'AbortError'}))))
+      const ok={ok:true,status:200,json:async()=>({candidates:[{finishReason:'STOP',content:{parts:[{text:'{"a":1}'}]}}]})}
+      const run=(behaviour,over={})=>{urls.length=0;return requestJson({profile:{model:'first',fallback:'second',thinkingLevel:'low',timeoutMs:400,primaryTimeoutMs:30,...over},env:gEnv,system:'',payload:{},schema:{},stage:'knowledge_reader',fetchImpl:(url,opts)=>{urls.push(url);return behaviour[urls.length-1](url,opts)}})}
+      assert.deepEqual(await run([hang,async()=>ok]),{a:1})
+      assert.equal(urls.length,2);assert.ok(urls[1].includes('second'))
+      assert.deepEqual(JSON.parse(logged.pop()),{stage:'knowledge_reader',outcome:'provider_slow_fallback',httpStatus:null,finishReason:null,model:'first'})
+      // Headers can arrive while the body hangs: the same limit covers both.
+      assert.deepEqual(await run([async(url,opts)=>({ok:true,status:200,json:()=>hang(url,opts)}),async()=>ok]),{a:1})
+      await assert.rejects(()=>run([hang,hang]),{name:'AbortError'});assert.equal(urls.length,2,'at most two requests')
+      await assert.rejects(()=>run([hang,async()=>ok],{fallback:null}),{name:'AbortError'});assert.equal(urls.length,1,'no fallback without a distinct model')
+      await assert.rejects(()=>run([async()=>{throw new Error('network')},async()=>ok]),/network/);assert.equal(urls.length,1,'a quick failure that is not overload is not retried')
+    }finally{console.error=orig}
+  }
   // Overload fallback: only HTTP 500/503 from the chosen model gets one retry on the extraction model.
   {
     const logged=[],orig=console.error;console.error=m=>logged.push(String(m))
@@ -172,6 +192,15 @@ async function run(){
     const fx = fixture()
     const bad = await handleKnowledge({ ...fx, env, body: { action: 'ask', publicId, question: 'Unsupported question', language: 'en' }, generate: async () => ({ insufficient: false, claims: [{ text: 'x', source: 'abstract', quote: 'words that are not in it' }] }) })
     assert.equal(bad.status, 503); assert.equal(bad.body.reason, 'no_support')
+    // A failed attempt keeps nothing, and the route's shared cache is asked by study, abstract and language.
+    const seen = [], kept = new Map()
+    const keep = async (k, produce) => { seen.push(k); if (!kept.has(k)) kept.set(k, await produce()); return kept.get(k) }
+    const shared = (generate) => handleKnowledge({ ...fixture(), env, keep, body: { action: 'ask', publicId, question: KNOWLEDGE_MESSAGES.en.presets[1], language: 'en' }, generate })
+    assert.equal((await shared(async () => { throw new Error('provider_unavailable') })).status, 503)
+    assert.equal(kept.size, 0)
+    assert.equal((await shared(async () => answer)).status, 200)
+    assert.equal((await shared(async () => { throw new Error('must not be called') })).status, 200)
+    for (const part of [publicId, context.hash, 'en']) assert.ok(seen[0].split('|').includes(part))
   }
   // A reader provider failure logs fixed diagnostic fields only, never the question or source.
   {
