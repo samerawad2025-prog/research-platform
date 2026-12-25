@@ -30,7 +30,7 @@ Browse: https://research-platform-5zpu.vercel.app/research
 
 ## English: reader or supervisor
 
-Hello, would you be willing to spend about 10 minutes trying the Sudanese Academic Research Platform? I would like you to find a paper, obtain a citation and locate its document, then tell me what was confusing or missing. If you have time, you can also compare two studies side by side and sketch a follow-up study.
+Hello, would you be willing to spend about 10 minutes trying the Sudanese Academic Research Platform? I would like you to find a paper, obtain a citation and locate its document, then tell me what was confusing or missing. If you have time, you can also compare two studies side by side.
 
 The collection is still small. You do not need to submit a paper or create an account to browse. Participation is free and optional, and this is an independent initiative.
 
@@ -38,7 +38,7 @@ https://research-platform-5zpu.vercel.app/research
 
 ## العربية: للقارئ أو المشرف
 
-مرحباً، هل ترغب في تخصيص نحو عشر دقائق لتجربة المنصة الأكاديمية للبحوث السودانية؟ أود أن تجرب العثور على بحث، والحصول على صيغة للاستشهاد به والوصول إلى ملفه، ثم تخبرني بما كان غير واضح أو ناقصاً. وإن سمح وقتك، يمكنك أيضاً مقارنة دراستين جنباً إلى جنب ورسم فكرة لدراسة تكمّلهما.
+مرحباً، هل ترغب في تخصيص نحو عشر دقائق لتجربة المنصة الأكاديمية للبحوث السودانية؟ أود أن تجرب العثور على بحث، والحصول على صيغة للاستشهاد به والوصول إلى ملفه، ثم تخبرني بما كان غير واضح أو ناقصاً. وإن سمح وقتك، يمكنك أيضاً مقارنة دراستين جنباً إلى جنب.
 
 المجموعة المنشورة لا تزال صغيرة. لا تحتاج إلى إرسال بحث أو إنشاء حساب للتصفح. المشاركة مجانية واختيارية، وهذه مبادرة مستقلة.
 

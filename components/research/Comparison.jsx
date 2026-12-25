@@ -1,6 +1,5 @@
 'use client'
 import Link from 'next/link'
-import ResearchPlan from './ResearchPlan'
 import ComparisonReader from './ComparisonReader'
 import StudyBadge from './StudyBadge'
 import {named} from './format'
@@ -100,7 +99,6 @@ function Ready({records,question,terms,t,locale,title}){
      {t.downloadBrief}
     </a>
    </div>
-   <ResearchPlan records={records} question={question}/>
   </section>
  </>
 }

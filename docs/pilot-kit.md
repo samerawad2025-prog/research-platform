@@ -60,15 +60,13 @@ Record catalogue navigation, search/filter confusion and whether the participant
 
 Check that the participant can identify a citation export and the reading/download controls. A successful export is not an academic citation. They may skip a download because of data cost or connectivity; record that separately from a broken feature.
 
-### Task 4: build on earlier research (optional, readers or supervisors)
+### Task 4: compare two studies (optional, readers or supervisors)
 
-“Select two public studies, compare their abstracts, and open Plan a follow-up study. Write a possible question, identify the earlier finding or limitation you would build on, choose replication, extension or another context, and note what data or resources you need. Download the plan.”
+“Select two public studies and compare their abstracts. Say which methods, findings or limitations the abstracts actually state, and what you would check in the full text. Download the reading brief.”
 
-«اختر بحثين منشورين وقارن ملخصيهما، ثم افتح «خطط لدراسة تكمّل ما سبق». اكتب سؤالاً محتملاً وحدّد النتيجة أو القيد الذي ستبني عليه، واختر إعادة الدراسة أو التوسع فيها أو تطبيقها في سياق آخر، ثم اذكر البيانات أو الموارد المطلوبة ونزّل الخطة.»
+«اختر بحثين منشورين وقارن ملخصيهما. اذكر المناهج أو النتائج أو القيود الواردة فعلاً في الملخصين، وما الذي ستتحقق منه في النص الكامل. ثم نزّل ملخص القراءة.»
 
-The two studies need not address the same topic; identifying that they are unsuitable for a combined project is a valid outcome. Do not manufacture a connection. Ask the participant to distinguish source evidence from their own proposal. The ordinary comparison and plan do not require optional AI permission. AI comparison does require eligible sources and should be skipped when unavailable.
-
-Observe whether the student can identify a real source passage, explain what needs checking in the full text or wider literature, and understand that the plan is not supervisor approval. Notes stay in the page, not in an account; download before leaving. Do not collect the student's plan by default. A supervisor may comment on feasibility without disclosing or endorsing the student's idea.
+The two studies need not address the same topic; identifying that they should not be read together is a valid outcome. The ordinary comparison does not require optional AI permission. AI comparison does require eligible sources and should be skipped when unavailable.
 
 Finish with:
 - What was hardest? / ما أصعب خطوة؟
