@@ -59,6 +59,9 @@ check('long text is cut at a word boundary with an ellipsis', () => {
   assert.equal(authorsLine(['A'], 'en'), 'A')
   assert.equal(authorsLine(['A', 'B'], 'en'), 'A and B')
   assert.equal(authorsLine(['أ', 'ب', 'ج', 'د'], 'ar'), 'أ، ب، ج ومؤلف آخر')
+  // English names keep an English comma on the Arabic page, and Arabic names an Arabic one on the English page.
+  assert.equal(authorsLine(['A', 'B', 'C', 'D'], 'ar'), 'A, B, C ومؤلف آخر')
+  assert.equal(authorsLine(['أ', 'ب', 'ج'], 'en'), 'أ، ب and ج')
 })
 
 check('the fingerprint changes with what is drawn, not with the abstract', () => {
