@@ -38,10 +38,11 @@ const TOKEN = 'eyJhbGciOiJIUzI1NiJ9.' + 'a'.repeat(60) + '.' + 'b'.repeat(30)
 const ENV = { ADMIN_REVIEW: 'enabled' }
 
 // A recording stand-in for the service-role client and private storage.
-function harness({ rpc = () => ({ data: { ok: true } }), user = USER, getUserError = false } = {}) {
-  const calls = { rpc: [], getUser: [], storage: [], listUsers: [] }
+function harness({ rpc = () => ({ data: { ok: true } }), user = USER, getUserError = false, papers = () => ({ data: [] }) } = {}) {
+  const calls = { rpc: [], getUser: [], storage: [], listUsers: [], reads: [] }
   const lines = []
   const supabase = {
+    from: (table) => ({ select: (columns) => ({ in: (column, ids) => ({ eq: async (key, value) => { calls.reads.push({ table, columns, column, ids, key, value }); return papers() } }) }) }),
     rpc: async (name, args) => { calls.rpc.push([name, args]); const r = rpc(name, args); return r.error ? { data: null, error: r.error } : { data: r.data, error: null } },
     auth: {
       getUser: async (t) => { calls.getUser.push(t); return getUserError ? { data: null, error: { message: 'invalid JWT' } } : { data: { user: user ? { id: user } : null }, error: null } },
@@ -210,6 +211,31 @@ async function main() {
     for (const [, args] of (await (async () => { const g = harness(); for (const [m, pattern, spec] of ROUTES) await g.call(m, pattern.map((s) => (s.startsWith(':') ? PAPER : s)), { body: spec ? {} : undefined }); return g.calls.rpc })())) {
       if ('p_actor' in args) assert.strictEqual(args.p_actor, USER)
     }
+  })
+
+  await check('a file we could not read is flagged for follow-up, only among the submissions the database returned', async () => {
+    const ids = ['a', 'b', 'c', 'd', 'e', 'f'].map((x) => x.repeat(8) + '-1111-4111-8111-111111111111')
+    const row = (id, over) => ({ id, failure_code: 'api_error', document_type: null, manual_entry_source: null, metadata_confirmed_at: null, ...over })
+    const rows = [row(ids[0]), row(ids[1], { failure_code: 'encrypted_document' }), row(ids[2], { document_type: 'not_research' }),
+      row(ids[3], { manual_entry_source: 'researcher' }), row(ids[4], { metadata_confirmed_at: '2026-12-01' })]
+    const h = harness({ rpc: () => ({ data: { total: 6, items: ids.map((paper_id) => ({ paper_id })) } }), papers: () => ({ data: rows }) })
+    const r = await h.call('GET', ['queue'])
+    assert.strictEqual(r.status, 200)
+    assert.deepStrictEqual(r.body.items.map((i) => i.follow_up), [true, false, false, false, false, false])
+    assert.deepStrictEqual([h.calls.reads[0].ids, h.calls.reads[0].key, h.calls.reads[0].value], [ids, 'extraction_status', 'failed'])
+    assert.ok(!/email|submitted_by/.test(h.calls.reads[0].columns), 'no contact details are read for the flag')
+
+    const detail = harness({ rpc: (name) => ({ data: name === 'admin_review_detail' ? { paper: { id: ids[0] } } : { ok: true } }), papers: () => ({ data: [row(PAPER)] }) })
+    assert.strictEqual((await detail.call('GET', ['reviews', PAPER])).body.follow_up, true)
+
+    const down = harness({ rpc: () => ({ data: { total: 1, items: [{ paper_id: ids[0] }] } }), papers: () => ({ error: { code: '57014', message: 'timeout with secrets' } }) })
+    const d = await down.call('GET', ['queue'])
+    assert.deepStrictEqual([d.status, d.body.items[0].follow_up], [200, false], 'the queue still loads when the flag cannot be read')
+    assert.ok(down.lines.some((l) => l.includes('admin_follow_up_read_failed')) && !down.lines.join(' ').includes('secrets'))
+
+    const refused = harness({ rpc: () => ({ error: { message: 'admin:forbidden' } }) })
+    assert.strictEqual((await refused.call('GET', ['queue'])).status, 403)
+    assert.strictEqual(refused.calls.reads.length, 0, 'nothing is read for a caller the database refused')
   })
 
   await check('the confidentiality text: served only when its hash matches, acknowledged with the hash of what the SERVER served, never one the browser names', async () => {

@@ -83,7 +83,7 @@ export default function AdminReview({ paperId, knowledgeEnabled = false }) {
 
   return (
     <div>
-      <p><Link href="/admin">{t.back}</Link></p>
+      <p><Link href="/admin" className={s.back}>{t.back}</Link></p>
       <h1 className={`${s.h1} ${s.bidi}`}>{p.title || p.title_ar || t.queue.untitled}</h1>
       <div className={s.reviewOverview}>
         <p className={s.statusLine}>{d.public_site_enabled && d.eligibility?.record_public ? r.isPublic : r.notPublic}</p>
@@ -95,6 +95,18 @@ export default function AdminReview({ paperId, knowledgeEnabled = false }) {
       </div>
 
       {notice && <p role="status" className={s.ok}>{notice}</p>}
+      {d.follow_up && (
+        <div className={s.banner}>
+          <p style={{ margin: 0 }}>{r.followUp}</p>
+          {isAdmin && d.submitter?.email && (
+            <p style={{ margin: 'var(--space-2) 0 0' }}>
+              <a className={s.mail} href={`mailto:${encodeURIComponent(d.submitter.email).replace('%40', '@')}?subject=${encodeURIComponent(r.followUpSubject)}`}>{r.followUpEmail}</a>
+              <span className={s.address} dir="ltr">{d.submitter.email}</span>
+            </p>
+          )}
+        </div>
+      )}
+
       {isAdmin && <Decide key={`${paperId}:${d.revision}`} {...{ d, t, r, act, busy, paperId, msg, fullText, a }} onEdit={() => setEditing(x => !x)} editing={editing}
         deleteLabel={DELETION[locale].delete} deleteButton={deleteButton} deleting={deletion === 'confirm'}
         onDelete={() => { setNotice(''); setDeletion('confirm') }} />}
@@ -102,7 +114,7 @@ export default function AdminReview({ paperId, knowledgeEnabled = false }) {
         onCancel={() => { setDeletion(null); deleteButton.current?.focus() }}
         onDeleted={(info) => setDeletion(info)} />}
       {!editing && <>
-        <Section id="summary-h" title={r.metadataHeading}>
+        <Section id="summary-h" title={d.states.confirmed ? r.metadataHeading : r.unconfirmedHeading}>
           <Dl rows={[[r.labels.title_ar,p.title_ar],[r.labels.year,p.year],[r.labels.university,p.university],[r.labels.faculty,p.faculty],[r.labels.supervisor_name,p.supervisor_name]]} />
           {d.authors.length > 0 && <p className={s.bidi}>{d.authors.map(x=>x.name).join(locale==='ar'?'، ':', ')}</p>}
           <p className={s.bidi} style={{whiteSpace:'pre-wrap'}}>{locale==='ar' ? p.abstract_ar || p.abstract : p.abstract || p.abstract_ar}</p>
@@ -124,7 +136,7 @@ export default function AdminReview({ paperId, knowledgeEnabled = false }) {
 
       <div className={s.two}>
         <div>
-          <Section id="md-h" title={r.metadataHeading}>
+          <Section id="md-h" title={d.states.confirmed ? r.metadataHeading : r.unconfirmedHeading}>
             <Dl rows={[
               [r.labels.title, p.title], [r.labels.title_ar, p.title_ar], [r.labels.abstract, p.abstract], [r.labels.abstract_ar, p.abstract_ar],
               [r.labels.supervisor_name, p.supervisor_name], [r.labels.year, p.year], [r.labels.university, p.university], [r.labels.faculty, p.faculty],
