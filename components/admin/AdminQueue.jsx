@@ -18,6 +18,8 @@ export default function AdminQueue() {
   const [institutions, setInstitutions] = useState([])
   const [res, setRes] = useState(null)
   const [loading, setLoading] = useState(true)
+  // On a phone the filters are folded away so the submissions come first.
+  const [showFilters, setShowFilters] = useState(false)
 
   useEffect(() => { api('GET', 'institutions').then((r) => r.ok && setInstitutions(r.data)) }, [])
 
@@ -36,12 +38,16 @@ export default function AdminQueue() {
   const items = res?.ok ? res.data.items : []
   const total = res?.ok ? res.data.total : 0
   const isVol = me.role === 'volunteer'
+  const activeFilters = Object.values(applied).filter(Boolean).length
 
   return (
     <div>
       <h1 className={s.h1}>{q.heading}</h1>
       <p className={s.lead}>{q.intro}</p>
-      <form className={s.section} aria-label={q.filters} onSubmit={(e) => { e.preventDefault(); setOffset(0); setApplied(draft) }}>
+      <button type="button" className={s.filterToggle} aria-expanded={showFilters} aria-controls="queue-filters" onClick={() => setShowFilters((x) => !x)}>
+        {q.filters}{activeFilters > 0 && ` (${activeFilters})`}
+      </button>
+      <form id="queue-filters" className={`${s.section} ${showFilters ? '' : s.folded}`} aria-label={q.filters} onSubmit={(e) => { e.preventDefault(); setOffset(0); setApplied(draft); setShowFilters(false) }}>
         <div className={s.filters}>
           <label className={s.field}><span>{q.status}</span>
             <select value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value })}>
@@ -91,6 +97,7 @@ export default function AdminQueue() {
             <div className={s.chips}>
               <span className={`${s.chip} ${it.status === 'approved' ? s.chipOk : it.status === 'declined' || it.status === 'withdrawn' ? s.chipBad : s.chipWarn}`}>{t.status[it.status]}</span>
               <span className={s.chip}>{it.states.confirmed ? t.states.confirmed : q.confirmedNo}</span>
+              {it.follow_up && <span className={`${s.chip} ${s.chipBad}`}>{q.notRead}</span>}
               
               {it.states.publication_approved && <span className={`${s.chip} ${s.chipOk}`}>{t.states.publication_approved}</span>}
               {it.status === 'approved' && !it.states.publication_approved && <span className={`${s.chip} ${s.chipBad}`}>{q.changedSinceApproval}</span>}
