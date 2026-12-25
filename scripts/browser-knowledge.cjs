@@ -31,6 +31,7 @@ async function main(){
     if(req.url.endsWith('/public_record'))data=requested.p_public_id===PID?rec:requested.p_public_id==='abcdefghjkmp'?other:null
     else if(req.url.endsWith('/public_catalogue'))data={ok:true,total:2,page:1,limit:20,items:[{...rec,snippet:rec.abstract},{...other,snippet:other.abstract}],facets:{unit:[],year:[],degree:[],type:[]}}
     else if(req.url.endsWith('/consume_submission_rate_limit'))data=true
+    else if(req.url.endsWith('/knowledge_source'))data={public_id:PID,hash:'s1',source:rec}
     else status=503
     res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data))
   })
@@ -411,11 +412,17 @@ async function main(){
       assert.deepEqual([...(await img.body()).subarray(0,4)],[0x89,0x50,0x4e,0x47])
       assert.equal((await page.request.get(APP+'/research/abcdefghjkmz/share.png')).status(),404)
       assert.equal(await page.getByRole('heading',{name:DIRECTIONS_MESSAGES[locale].buildOn,exact:true}).count(),0,'unrelated or unavailable directions stay absent')
+      // Found from the top of the page, and one tap asks a suggested question.
+      assert.equal(await page.getByRole('link',{name:t.askTop,exact:true}).getAttribute('href'),'#ask')
+      await page.getByRole('button',{name:t.presets[0],exact:true}).click()
+      await page.getByText(t.askCaution,{exact:true}).waitFor()
+      assert.equal(await page.getByLabel(t.question,{exact:true}).inputValue(),'','a suggested question leaves the box free')
       await page.getByLabel(t.question,{exact:true}).fill('How many farms?')
-      await page.getByRole('button',{name:t.ask,exact:true}).click()
-      await page.getByText(t.caution,{exact:true}).waitFor()
-      await page.getByText(t.evidence,{exact:true}).click()
-      await page.getByRole('link',{name:t.source,exact:true}).click()
+      await page.getByLabel(t.question,{exact:true}).press('Enter')
+      await page.getByText('How many farms?',{exact:true}).last().waitFor()
+      await page.getByText(t.askCaution,{exact:true}).waitFor()
+      await page.getByText(t.askBacked,{exact:true}).click()
+      await page.getByRole('link',{name:t.askSee,exact:true}).click()
       assert.equal(new URL(page.url()).hash,locale==='ar'?'#abstract-ar':'#abstract-en')
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
       await page.screenshot({path:'artifacts/ui/reader-'+locale+'.png',fullPage:true})
@@ -453,7 +460,7 @@ async function main(){
       await page.getByRole('heading',{name:t.reader,exact:true}).waitFor()
       holdAnswers=false
       await page.getByRole('button',{name:t.ask,exact:true}).click()
-      await page.getByText(t.caution,{exact:true}).waitFor()
+      await page.getByText(t.askCaution,{exact:true}).waitFor()
       const readySource=state.source
       state={...state,source:null,readiness:{reasons:['permission_missing']}}
       await page.goto(APP+'/admin/review/'+PAPER+'/article')
