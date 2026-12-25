@@ -1,5 +1,9 @@
 # CURRENT_STATUS.md
 
+## Word-file reader updated: 24 December 2026 (merged 25 December, PR 95)
+
+`mammoth` goes from 1.12.2 to 1.13.1 to clear a high-severity advisory (GHSA-fp33-4hh4-xjj5, a crafted style map can stall the parser). The platform calls only `extractRawText`, which does not parse style maps, so the flaw was not reachable here. Output was identical on two generated documents; on a third, the new version also reads text moved under tracked changes and text inside custom XML blocks. Not yet tried on a real thesis file. No migration, permission, provider or cost change.
+
 ## Confirm page on a phone: 25 December 2026 (merged 25 December, PR 96)
 
 From a phone walk through submit and confirm at 360px in English and Arabic. Author names were cut off, the move and remove controls were 28 to 36px, and a tap on remove deleted a name with no way back. On narrow screens the name now has the whole line with 44px controls under it, and a removed name can be undone. The private link has a "Copy private link" button before and after confirming; it writes to the clipboard only. Candidate values that arrive as plain strings no longer show "undefined". The founder approved opening the PR from pictures. No migration, permission, provider or cost change.
