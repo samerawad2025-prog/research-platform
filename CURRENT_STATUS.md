@@ -1,10 +1,16 @@
 # CURRENT_STATUS.md
 
-## Admin screens on a phone, and files we could not read: 25 December 2026 (merged 25 December, PR 98)
+## Ask this study: answers when the first model hangs: 25 December 2026 (merged 25 December, PR 100)
+
+Found by asking the suggested questions on the live site after PR 99: six of eight requests failed after 25 seconds. The logs show `gemini-4-hydrogen` not answering at all; the fallback only covered an explicit overload reply. A reader's question now goes to the backup model (`GEMINI_MODEL`, already approved and in use for extraction) when the first gives nothing in 10 seconds, and a comparison after 20. Still at most two requests, same provider and data terms. The answers to the four suggested questions also move from one server's memory to Next's data cache, shared by all instances and kept for 7 days, so one good answer serves later readers without spending the free daily allowance. The key holds the abstract's hash and the permission check still runs first; a failed attempt stores nothing and typed questions are never stored. A withdrawn or deleted study's cached answer is never served, though it can remain in the cache until Vercel evicts it. No migration, permission, environment or cost change. Not verified against Google until deployed.
 
 ## Ask this study: easier to find and use: 25 December 2026 (merged 25 December, PR 99)
 
 Requested by the founder for the study-page question box. A button under the title now jumps to it, and the panel sits straight after the abstracts instead of below the details and share block. It offers four suggested questions that are asked with one tap, takes a typed question with Enter to send, shows what it is doing while it waits, and says which of the failures happened (your daily limit, the site's daily limit, busy, no quotation to back an answer, timeout) with a retry where one can help. The server renders the panel only for studies whose permission check passes. Answers to the four suggested questions are kept in server memory for up to 24 hours, keyed to the abstract's hash and checked against permission before every use, so repeats spend none of the free daily allowance; typed questions are never kept. The Google data notice is shorter and states the same facts; the founder approved the wording from pictures. Anchor links on the study page now stop below the sticky header. No migration, permission, provider or cost change.
+
+## Admin screens on a phone, and files we could not read: 25 December 2026 (merged 25 December, PR 98)
+
+The confirmation page tells the sender of an unread file that we will follow up by email, but the queue showed nothing different for it. Such submissions are now labelled "File could not be read", and the review screen says why with a button that opens an email to the sender (administrators only; volunteers never receive contact details). Password-protected files, files classed as not research and submissions whose sender moved to hand entry are not labelled. The flag is computed by the server after the database has decided which submissions the person may see, so there is no migration. On phones the queue filters fold behind a "Filters" button, and an unconfirmed submission is no longer headed "as confirmed by the submitter". No migration, permission, provider or cost change.
 
 ## Word-file reader updated: 24 December 2026 (merged 25 December, PR 95)
 
