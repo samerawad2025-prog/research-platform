@@ -4,6 +4,10 @@
 
 `mammoth` goes from 1.12.2 to 1.13.1 to clear a high-severity advisory (GHSA-fp33-4hh4-xjj5, a crafted style map can stall the parser). The platform calls only `extractRawText`, which does not parse style maps, so the flaw was not reachable here. Output was identical on two generated documents; on a third, the new version also reads text moved under tracked changes and text inside custom XML blocks. Not yet tried on a real thesis file. No migration, permission, provider or cost change.
 
+## Names keep the right comma, and the question example fits a phone: 24 December 2026 (merged 25 December)
+
+Found in a phone walk through the live public pages in English and Arabic (no horizontal overflow and no accessibility violations reported). On Arabic pages, lists of English author names were joined with the Arabic comma; the comma now follows the script of the names. The example inside the research question box was cut off at 390px and is shorter. No migration, permission, provider or cost change.
+
 ## Submit page: "Have ready" removed: 23 December 2026 (approved by the founder)
 
 Requested by the founder. The "Have ready" panel is gone; the fields say it themselves, and the upload label now states the 20 MB limit. The reminder to check university rules for a thesis moved to the full-paper option. "What happens next" is one short strip of four steps (a list on phones), and the page introduction is now the one-line "Free, no account, a few minutes". No change to the form's fields, the agreement or the flow; no migration, dependency or provider.

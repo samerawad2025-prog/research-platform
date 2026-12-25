@@ -5,6 +5,7 @@ import { useLocale } from './LocaleProvider'
 import { KNOWLEDGE_MESSAGES } from '../lib/i18nKnowledge'
 import KnowledgePermission from './KnowledgePermission'
 import ShareStudy from './research/ShareStudy'
+import { nameSeparator } from '../lib/public/shareCard'
 import s from './research/knowledge.module.css'
 
 export default function SubmissionPreview({ token }) {
@@ -40,7 +41,7 @@ export default function SubmissionPreview({ token }) {
   return <section className={published ? s.published : s.pending} aria-labelledby="own-research-title">
     <p className={s.pendingLabel}>{published ? t.publicNow : status?.state === 'not_public' ? t.pending : status?.state === 'unavailable' ? t.statusUnavailable : t.statusChecking}</p>
     <h2 id="own-research-title" dir="auto">{title}</h2>
-    <p dir="auto">{(paper.researchers || []).map(r => r.full_name).filter(Boolean).join(locale === 'ar' ? '، ' : ', ')}</p>
+    <p dir="auto">{(paper.researchers || []).map(r => r.full_name).filter(Boolean).join(nameSeparator((paper.researchers || []).map(r => r.full_name || '')))}</p>
     <p className={s.hint} dir="auto">{[paper.university, paper.faculty, paper.year].filter(Boolean).join(' · ')}</p>
     <p className={s.hint}>{published ? t.onlyYouPublished : t.onlyYou}</p>
     {published && <p><a className={s.button} href={status.publicUrl} referrerPolicy="no-referrer">{t.openPublished}</a></p>}

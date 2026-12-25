@@ -7,6 +7,7 @@
 
 import {useState, ViewTransition} from 'react'
 import LinkPending from '../ui/LinkPending'
+import { nameSeparator } from '../../lib/public/shareCard'
 import {COMPARISON_MESSAGES} from '../../lib/i18nComparison'
 import comparisonStyles from './comparison.module.css'
 import CompareTray from './CompareTray'
@@ -140,7 +141,7 @@ export default function Catalogue({ data, filters, error, children }) {
                       <h2 className={s.resultTitle} lang={main?.lang} dir="auto"><Link href={`/research/${r.public_id}`}>{main?.text}<LinkPending /></Link></h2>
                     </ViewTransition>
                     {other && <p className={s.altTitle} lang={other.lang} dir="auto">{other.text}</p>}
-                    {r.authors.length > 0 && <p className={s.byline} dir="auto">{r.authors.map((a) => a.name).join(locale === 'ar' ? '، ' : ', ')}</p>}
+                    {r.authors.length > 0 && <p className={s.byline} dir="auto">{r.authors.map((a) => a.name).join(nameSeparator(r.authors.map((a) => a.name)))}</p>}
                     {r.snippet && <p className={s.snippet} lang={r.snippet_lang || undefined} dir="auto">{r.snippet}</p>}
                     <ul className={s.meta}>
                       {r.year && <li>{r.year}</li>}
