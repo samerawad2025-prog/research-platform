@@ -1,6 +1,6 @@
 # CURRENT_STATUS.md
 
-## Admin screens on a phone, and files we could not read: 25 December 2026 (open PR)
+## Admin screens on a phone, and files we could not read: 25 December 2026 (merged 25 December, PR 98)
 
 The confirmation page tells the sender of an unread file that we will follow up by email, but the queue showed nothing different for it. Such submissions are now labelled "File could not be read", and the review screen says why with a button that opens an email to the sender (administrators only; volunteers never receive contact details). Password-protected files, files classed as not research and submissions whose sender moved to hand entry are not labelled. The flag is computed by the server after the database has decided which submissions the person may see, so there is no migration. On phones the queue filters fold behind a "Filters" button, and an unconfirmed submission is no longer headed "as confirmed by the submitter". No migration, permission, provider or cost change.
 
