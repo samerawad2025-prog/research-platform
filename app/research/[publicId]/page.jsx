@@ -8,7 +8,7 @@ import { citationText } from '../../../lib/public/citation'
 import { scholarTags, jsonLd, jsonLdText } from '../../../lib/public/scholarMeta'
 import { getActivity } from '../../../lib/public/activity'
 import { publicClient } from '../../../lib/public/pageData'
-import { loadRecord, pageLocale } from '../../../lib/public/pageData'
+import { loadRecord, loadReaderAvailable, pageLocale } from '../../../lib/public/pageData'
 import { messagesFor } from '../../../lib/i18n'
 import { createHash } from 'node:crypto'
 import { cardFingerprint } from '../../../lib/public/shareCard'
@@ -59,9 +59,10 @@ export default async function Page({ params }) {
   const sb = publicClient()
   const act = sb ? await getActivity(sb, r.data.public_id) : { error: true }
   const ld = jsonLdText(jsonLd(r.data, url))
+  const canAsk = await loadReaderAvailable(r.data.public_id)
   return <>
     {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld }} />}
-    <RecordView record={r.data} citation={citationText(r.data, url)} hasUrl={!!url} shareUrl={url} activity={act.error ? null : act.data} activityError={!!act.error}
+    <RecordView canAsk={canAsk} record={r.data} citation={citationText(r.data, url)} hasUrl={!!url} shareUrl={url} activity={act.error ? null : act.data} activityError={!!act.error}
       directions={<Suspense fallback={null}><RelatedDirectionsSection publicId={r.data.public_id} /></Suspense>}
       related={<Suspense fallback={null}><RelatedStudiesSection record={r.data} /></Suspense>} />
   </>

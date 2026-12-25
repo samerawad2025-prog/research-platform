@@ -149,6 +149,30 @@ async function run(){
       f=seq([503,200]);await generate({context,question:'test',language:'en',env:gEnv,fetchImpl:f.fetchImpl}).catch(()=>{});assert.equal(f.urls.length,1,'no fallback without a distinct model')
     }finally{console.error=orig}
   }
+  // Suggested questions: a repeat costs nothing; typed questions are never kept.
+  {
+    const { KNOWLEDGE_MESSAGES } = require('../lib/i18nKnowledge')
+    assert.equal(KNOWLEDGE_MESSAGES.en.presets.length, KNOWLEDGE_MESSAGES.ar.presets.length)
+    const answer = { insufficient: true, claims: [] }
+    let runs = 0
+    const ask = (question, over = {}) => { const fx = fixture(over); return handleKnowledge({ ...fx, env, body: { action: 'ask', publicId, question, language: 'en' }, generate: async () => { runs++; return answer } }).then(r => ({ r, fx })) }
+    const preset = KNOWLEDGE_MESSAGES.en.presets[0]
+    assert.equal((await ask(preset)).r.status, 200)
+    const again = await ask(preset)
+    assert.equal(again.r.status, 200); assert.equal(runs, 1)
+    assert.ok(!again.fx.calls.some(c => c.args?.p_key?.startsWith('knowledge-ai')), 'a kept answer spends no allowance')
+    await ask('A typed question'); await ask('A typed question'); assert.equal(runs, 3)
+    const withdrawn = await ask(preset, { knowledge_source: () => ({ data: null }) })
+    assert.equal(withdrawn.r.status, 404, 'a kept answer never outlives the permission')
+    // Each used-up allowance says which one it is.
+    for (const [full, reason] of [['knowledge-ai-client', 'daily_limit'], ['knowledge-ai-global', 'site_limit'], ['knowledge-request', 'rate_limit']]) {
+      const out = await ask('Another typed question', { consume_submission_rate_limit: (args) => ({ data: !args.p_key.startsWith(full) }) })
+      assert.equal(out.r.status, 429); assert.equal(out.r.body.reason, reason)
+    }
+    const fx = fixture()
+    const bad = await handleKnowledge({ ...fx, env, body: { action: 'ask', publicId, question: 'Unsupported question', language: 'en' }, generate: async () => ({ insufficient: false, claims: [{ text: 'x', source: 'abstract', quote: 'words that are not in it' }] }) })
+    assert.equal(bad.status, 503); assert.equal(bad.body.reason, 'no_support')
+  }
   // A reader provider failure logs fixed diagnostic fields only, never the question or source.
   {
     const logged=[],orig=console.error;console.error=m=>logged.push(String(m))

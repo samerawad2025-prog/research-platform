@@ -9,13 +9,14 @@ import Link from 'next/link'
 import KnowledgeReader from './KnowledgeReader'
 import LeavesOpen from './LeavesOpen'
 import { useLocale } from '../LocaleProvider'
+import { KNOWLEDGE_MESSAGES } from '../../lib/i18nKnowledge'
 import { CONTACT_EMAIL, messagesFor } from '../../lib/i18n'
 import { titles, named, fileSize } from './format'
 import { CitePanel, ActivityPanel, PageViewBeacon } from './CiteAndActivity'
 import ShareStudy from './ShareStudy'
 import s from './research.module.css'
 
-export default function RecordView({ record: r, citation, hasUrl, shareUrl, activity, activityError, directions, related }) {
+export default function RecordView({ canAsk, record: r, citation, hasUrl, shareUrl, activity, activityError, directions, related }) {
   const { locale } = useLocale()
   const t = messagesFor(locale).research
   const rt = t.record
@@ -34,6 +35,10 @@ export default function RecordView({ record: r, citation, hasUrl, shareUrl, acti
     [rt.supervisor, r.supervisor_name],
   ].filter(([, v]) => v)
   const ft = r.fulltext
+  const ask = canAsk && <a className={s.askJump} href="#ask">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.8-.8L3 21l1.9-5.1A8.4 8.4 0 1 1 21 11.5Z" /></svg>
+    {KNOWLEDGE_MESSAGES[locale].askTop}
+  </a>
 
   return (
     <div className={s.wrap}>
@@ -62,10 +67,14 @@ export default function RecordView({ record: r, citation, hasUrl, shareUrl, acti
           <div className={s.actions}>
             {ft.format === 'pdf' && <a className={s.button} href={`/research/${r.public_id}/file?mode=read`} target="_blank" rel="noopener">{rt.readOnline}</a>}
             <a className={ft.format === 'pdf' ? s.buttonSecondary : s.button} href={`/research/${r.public_id}/file?mode=download`}>{rt.download(ft.format, fileSize(ft.size, rt))}</a>
+            {ask}
             {ft.format !== 'pdf' && <p className={s.muted} style={{ flexBasis: '100%', margin: 0 }}>{rt.downloadOnly}</p>}
           </div>
         ) : (
-          <p className={s.muted}>{rt.noFullText}</p>
+          <>
+            <p className={s.muted}>{rt.noFullText}</p>
+            {ask && <div className={s.actions}>{ask}</div>}
+          </>
         )}
 
         {abstracts.map((a) => (
@@ -74,6 +83,8 @@ export default function RecordView({ record: r, citation, hasUrl, shareUrl, acti
             <p className={s.abstract} lang={a.lang} dir={a.lang === 'ar' ? 'rtl' : 'ltr'}>{a.text}</p>
           </section>
         ))}
+
+        <KnowledgeReader publicId={r.public_id} canAsk={canAsk} />
 
         {details.length > 0 && (
           <section id="research-details">
@@ -87,7 +98,6 @@ export default function RecordView({ record: r, citation, hasUrl, shareUrl, acti
         <ShareStudy record={r} url={shareUrl} />
 
         <LeavesOpen record={r} />
-        <KnowledgeReader publicId={r.public_id} />
         {directions}
         {related}
 
