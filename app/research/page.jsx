@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import Catalogue from '../../components/research/Catalogue'
 import { isPublicEnabled, siteOrigin, parseFilters } from '../../lib/public/server'
-import { loadCatalogue, pageLocale } from '../../lib/public/pageData'
+import { loadCatalogue, loadReaderAvailable, pageLocale } from '../../lib/public/pageData'
 import { messagesFor } from '../../lib/i18n'
 
 // Rendered per request from the database: a withdrawn record disappears
@@ -27,5 +27,8 @@ export default async function Page({ searchParams }) {
   if (!isPublicEnabled()) notFound()
   const filters = parseFilters(await searchParams)
   const r = await loadCatalogue(filters)
-  return <Catalogue data={r.error ? null : r.data} filters={filters} error={!!r.error} />
+  // Only studies that pass the same permission check as the ask route are offered.
+  const items = r.error ? [] : r.data.items
+  const askable = (await Promise.all(items.map(async (i) => (await loadReaderAvailable(i.public_id)) ? i.public_id : null))).filter(Boolean)
+  return <Catalogue data={r.error ? null : r.data} filters={filters} error={!!r.error} askable={askable} />
 }

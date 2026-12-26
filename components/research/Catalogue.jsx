@@ -16,9 +16,11 @@ import Confluence from '../Confluence'
 import { DISCOVERY_MESSAGES } from '../../lib/i18nDiscovery'
 import { DIRECTIONS_MESSAGES } from '../../lib/i18nDirections'
 import { DATA_MESSAGES } from '../../lib/i18nData'
+import { KNOWLEDGE_MESSAGES } from '../../lib/i18nKnowledge'
 import { useLocale } from '../LocaleProvider'
 import { messagesFor } from '../../lib/i18n'
 import { titles, named } from './format'
+import AskIcon from './AskIcon'
 import s from './research.module.css'
 
 // The same filters as the page, without the page number: an export is
@@ -37,7 +39,7 @@ function hrefWith(filters, change) {
   return q ? `/research?${q}` : '/research'
 }
 
-export default function Catalogue({ data, filters, error, children }) {
+export default function Catalogue({ data, filters, error, askable = [], children }) {
   const { locale } = useLocale()
   const [selected,setSelected]=useState([]),[comparing,setComparing]=useState(false)
   const comparison=COMPARISON_MESSAGES[locale]
@@ -150,6 +152,9 @@ export default function Catalogue({ data, filters, error, children }) {
                       {r.document_type && <li>{c.types[r.document_type]}</li>}
                       <li><span className={s.badge}>{r.fulltext ? c.fullText : c.recordOnly}</span></li>
                     </ul>
+                    {askable.includes(r.public_id) && <Link className={s.askCard} href={`/research/${r.public_id}#ask`} aria-label={`${KNOWLEDGE_MESSAGES[locale].reader}: ${main?.text || r.public_id}`}>
+                      <AskIcon />{KNOWLEDGE_MESSAGES[locale].reader}
+                    </Link>}
                   </li>
                 )
               })}
