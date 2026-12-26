@@ -1,6 +1,10 @@
 # CURRENT_STATUS.md
 
-## Ask this study: answers when the first model hangs: 25 December 2026 (open PR)
+## One retry when Google is busy: 26 December 2026 (open PR)
+
+On 26 December the founder approved setting `GEMINI_READER_MODEL` to `gemini-3.5-flash-lite` in Production (previous value `gemini-4-hydrogen`, which stopped answering on 25 December). Live answers fell to about 3 seconds. With the reader model equal to `GEMINI_MODEL` there is no second model, and one of the first four questions got Google's overload reply. An overloaded model with no distinct fallback is now tried once more after 1.5 seconds, still at most two requests. A used-up quota is not retried. No migration, permission, environment or cost change. To undo the model change, restore the previous value and redeploy.
+
+## Ask this study: answers when the first model hangs: 25 December 2026 (merged 25 December, PR 100)
 
 Found by asking the suggested questions on the live site after PR 99: six of eight requests failed after 25 seconds. The logs show `gemini-4-hydrogen` not answering at all; the fallback only covered an explicit overload reply. A reader's question now goes to the backup model (`GEMINI_MODEL`, already approved and in use for extraction) when the first gives nothing in 10 seconds, and a comparison after 20. Still at most two requests, same provider and data terms. The answers to the four suggested questions also move from one server's memory to Next's data cache, shared by all instances and kept for 7 days, so one good answer serves later readers without spending the free daily allowance. The key holds the abstract's hash and the permission check still runs first; a failed attempt stores nothing and typed questions are never stored. A withdrawn or deleted study's cached answer is never served, though it can remain in the cache until Vercel evicts it. No migration, permission, environment or cost change. Not verified against Google until deployed.
 

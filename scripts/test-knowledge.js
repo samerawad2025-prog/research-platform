@@ -166,7 +166,12 @@ async function run(){
       f=seq([500,200]);await generate({context,question:'test',language:'en',env:hEnv,fetchImpl:f.fetchImpl});assert.equal(f.urls.length,2)
       for(const st of [400,404,429]){f=seq([st,200]);await assert.rejects(()=>generate({context,question:'test',language:'en',env:hEnv,fetchImpl:f.fetchImpl}));assert.equal(f.urls.length,1,'no fallback on '+st)}
       f=seq([503,503]);await assert.rejects(()=>generate({context,question:'test',language:'en',env:hEnv,fetchImpl:f.fetchImpl}),err=>err.model==='gemini-3.5-flash-lite'&&err.message==='provider_unavailable');assert.equal(f.urls.length,2,'at most two requests')
-      f=seq([503,200]);await generate({context,question:'test',language:'en',env:gEnv,fetchImpl:f.fetchImpl}).catch(()=>{});assert.equal(f.urls.length,1,'no fallback without a distinct model')
+      // With no distinct model, an overload gets the same model once more.
+      f=seq([503,200]);assert.deepEqual(await generate({context,question:'test',language:'en',env:gEnv,fetchImpl:f.fetchImpl}),good)
+      assert.equal(f.urls.length,2);assert.equal(f.urls[0],f.urls[1])
+      assert.equal(JSON.parse(logged.pop()).outcome,'provider_overloaded_retry')
+      f=seq([503,503,200]);await assert.rejects(()=>generate({context,question:'test',language:'en',env:gEnv,fetchImpl:f.fetchImpl}));assert.equal(f.urls.length,2,'at most two requests')
+      f=seq([429,200]);await assert.rejects(()=>generate({context,question:'test',language:'en',env:gEnv,fetchImpl:f.fetchImpl}));assert.equal(f.urls.length,1,'no retry on a used-up quota')
     }finally{console.error=orig}
   }
   // Suggested questions: a repeat costs nothing; typed questions are never kept.
@@ -210,9 +215,8 @@ async function run(){
       const r=await handleKnowledge({...fx,env,clientKey:'198.51.100.7',body:{action:'ask',language:'en',publicId,question:secretQuestion},
         generate:args=>generate({...args,env:gEnv,fetchImpl:async()=>({ok:false,status:503,json:async()=>{throw Error('must not read provider details')}})})})
       assert.equal(r.status,503);assert.equal(r.body.reason,'unavailable')
-      assert.equal(logged.length,1)
-      assert.deepEqual(JSON.parse(logged[0]),{stage:'knowledge_reader',outcome:'provider_unavailable',httpStatus:503,finishReason:null,model:generationProfile(gEnv).model})
-      for(const text of [secretQuestion,context.source.abstract,gEnv.GEMINI_API_KEY])assert.ok(!logged[0].includes(text))
+      assert.deepEqual(logged.map(JSON.parse),['provider_overloaded_retry','provider_unavailable'].map(outcome=>({stage:'knowledge_reader',outcome,httpStatus:503,finishReason:null,model:generationProfile(gEnv).model})))
+      for(const text of [secretQuestion,context.source.abstract,gEnv.GEMINI_API_KEY])for(const line of logged)assert.ok(!line.includes(text))
     }finally{console.error=orig}
   }
 
