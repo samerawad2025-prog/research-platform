@@ -138,3 +138,6 @@
 .shareLink:active { transform: scale(0.96); }
 .share p { margin: var(--space-2) 0 0; }
 .share .shareLead { margin: 0 0 var(--space-3); }
+/* The library says which studies answer questions. */
+.askCard { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 2.75rem; margin-block-start: var(--space-2); padding-inline: var(--space-3); border: 1px solid var(--accent); border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: 600; color: var(--accent); text-decoration: none; }
+.askCard svg { inline-size: 1.15em; block-size: 1.15em; flex: none; }

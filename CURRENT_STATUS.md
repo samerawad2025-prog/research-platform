@@ -1,6 +1,12 @@
 # CURRENT_STATUS.md
 
-## Ask this study: answers when the first model hangs: 25 December 2026 (open PR)
+## Library cards say which studies answer questions: 26 December 2026 (open PR)
+
+Requested by the founder, from the wish that readers find "Ask this study" easily. A card in the library now carries an "Ask this study" link to the study's question panel, only where the same permission check as the ask route passes (one call per listed study, at most 20 a page). The founder approved opening the PR from pictures. No migration, permission, provider or cost change.
+
+On 26 December the founder also approved setting `GEMINI_READER_MODEL` to `gemini-3.5-flash-lite` in Production (previous value `gemini-4-hydrogen`, which stopped answering on 25 December). Reader questions and comparisons have no second model while it equals `GEMINI_MODEL`. To undo, restore the previous value and redeploy.
+
+## Ask this study: answers when the first model hangs: 25 December 2026 (merged 25 December, PR 100)
 
 Found by asking the suggested questions on the live site after PR 99: six of eight requests failed after 25 seconds. The logs show `gemini-4-hydrogen` not answering at all; the fallback only covered an explicit overload reply. A reader's question now goes to the backup model (`GEMINI_MODEL`, already approved and in use for extraction) when the first gives nothing in 10 seconds, and a comparison after 20. Still at most two requests, same provider and data terms. The answers to the four suggested questions also move from one server's memory to Next's data cache, shared by all instances and kept for 7 days, so one good answer serves later readers without spending the free daily allowance. The key holds the abstract's hash and the permission check still runs first; a failed attempt stores nothing and typed questions are never stored. A withdrawn or deleted study's cached answer is never served, though it can remain in the cache until Vercel evicts it. No migration, permission, environment or cost change. Not verified against Google until deployed.
 
