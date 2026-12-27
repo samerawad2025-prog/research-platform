@@ -1,10 +1,14 @@
 # CURRENT_STATUS.md
 
+## Telling the sender their study is public: 27 December 2026 (open PR)
+
+Once a study's page is public, its Admin review shows "Tell the sender it is published": a ready message in Arabic or English to open in WhatsApp or mail, or to copy. It names the study, links the public page and invites them to pass the submission page to others. The platform sends nothing; the administrator does, from their own apps. The private confirmation link is never part of it. No migration and no new setting.
+
 ## One retry when Google is busy: 26 December 2026 (merged 27 December, PR 102)
 
 On 26 December the founder approved setting `GEMINI_READER_MODEL` to `gemini-3.5-flash-lite` in Production (previous value `gemini-4-hydrogen`, which stopped answering on 25 December). Live answers fell to about 3 seconds. With the reader model equal to `GEMINI_MODEL` there is no second model, and one of the first four questions got Google's overload reply. An overloaded model with no distinct fallback is now tried once more after 1.5 seconds, still at most two requests. A used-up quota is not retried. No migration, permission, environment or cost change. To undo the model change, restore the previous value and redeploy.
 
-## Library cards say which studies answer questions: 26 December 2026 (open PR)
+## Library cards say which studies answer questions: 26 December 2026 (merged 27 December, PR 101)
 
 Requested by the founder, from the wish that readers find "Ask this study" easily. A card in the library now carries an "Ask this study" link to the study's question panel, only where the same permission check as the ask route passes (one call per listed study, at most 20 a page). The founder approved opening the PR from pictures. No migration, permission, provider or cost change.
 
