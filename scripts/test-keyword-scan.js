@@ -1,7 +1,7 @@
 // Pass-2 text selection for documents with a text layer (DOCX).
 // No provider calls; pure string checks.
 const assert = require('node:assert/strict')
-const { findCandidateSections, buildPass2Text, MARKERS, PASS2_TEXT_BUDGET } = require('../lib/extraction/keywordScan')
+const { findCandidateSections, buildPass2Text, buildPass1Text, MARKERS, PASS2_TEXT_BUDGET, PASS1_FRONT_CHARS } = require('../lib/extraction/keywordScan')
 
 const filler = n => 'Lorem ipsum dolor sit amet. '.repeat(Math.ceil(n / 28)).slice(0, n)
 const cover = 'University of Khartoum\nA thesis\nMarch 2019\n'
@@ -37,3 +37,23 @@ assert.equal(buildPass2Text(null, ['year']), '')
 assert.equal(MARKERS.year.length, 0, 'year deliberately relies on the front of the document')
 
 console.log('PASS keyword scan: unmarked fields get the front of the document, within the 12,000-character budget')
+
+// 5. Pass 1 of a text document: an abstract past the first 6,000 characters
+// is added under its own heading; everything else is unchanged.
+const front = cover + filler(PASS1_FRONT_CHARS) + '\n'
+const arabic = 'المستخلص\n' + 'هدفت هذه الدراسة إلى قياس الأثر. '.repeat(20)
+const thesis = front + 'Abstract\nThis study measures the effect.\n' + filler(2000) + '\n' + arabic + '\n' + filler(40000)
+const first = buildPass1Text(thesis)
+assert.ok(first.startsWith(thesis.slice(0, PASS1_FRONT_CHARS)), 'the front is unchanged')
+assert.ok(first.includes('This study measures the effect.') && first.includes(arabic), 'both abstracts reach pass 1')
+assert.ok(first.length <= PASS1_FRONT_CHARS + 6000, 'at most the two sections are added')
+assert.equal(first.split('المستخلص').length, 2, 'no text is sent twice')
+
+const plain = cover + filler(30000)
+assert.equal(buildPass1Text(plain), plain.slice(0, PASS1_FRONT_CHARS), 'no heading: the first 6,000 characters as before')
+const contents = front + 'المستخلص ........ 4\nملخص النتائج والتوصيات\nThe abstract of this work is short.\n' + filler(9000)
+assert.equal(buildPass1Text(contents), contents.slice(0, PASS1_FRONT_CHARS), 'a contents entry or a sentence is not a heading')
+const late = cover + filler(40000) + '\nملخص الدراسة\n' + filler(100)
+assert.equal(buildPass1Text(late), late.slice(0, PASS1_FRONT_CHARS), 'a closing summary past the front matter is left alone')
+assert.equal(buildPass1Text(null), '')
+console.log('PASS keyword scan: pass 1 reaches an abstract that follows long front matter')
