@@ -1,5 +1,9 @@
 # CURRENT_STATUS.md
 
+## One retry when Google is busy: 26 December 2026 (merged 27 December, PR 102)
+
+On 26 December the founder approved setting `GEMINI_READER_MODEL` to `gemini-3.5-flash-lite` in Production (previous value `gemini-4-hydrogen`, which stopped answering on 25 December). Live answers fell to about 3 seconds. With the reader model equal to `GEMINI_MODEL` there is no second model, and one of the first four questions got Google's overload reply. An overloaded model with no distinct fallback is now tried once more after 1.5 seconds, still at most two requests. A used-up quota is not retried. No migration, permission, environment or cost change. To undo the model change, restore the previous value and redeploy.
+
 ## Library cards say which studies answer questions: 26 December 2026 (open PR)
 
 Requested by the founder, from the wish that readers find "Ask this study" easily. A card in the library now carries an "Ask this study" link to the study's question panel, only where the same permission check as the ask route passes (one call per listed study, at most 20 a page). The founder approved opening the PR from pictures. No migration, permission, provider or cost change.
@@ -14,7 +18,7 @@ Found by asking the suggested questions on the live site after PR 99: six of eig
 
 Requested by the founder for the study-page question box. A button under the title now jumps to it, and the panel sits straight after the abstracts instead of below the details and share block. It offers four suggested questions that are asked with one tap, takes a typed question with Enter to send, shows what it is doing while it waits, and says which of the failures happened (your daily limit, the site's daily limit, busy, no quotation to back an answer, timeout) with a retry where one can help. The server renders the panel only for studies whose permission check passes. Answers to the four suggested questions are kept in server memory for up to 24 hours, keyed to the abstract's hash and checked against permission before every use, so repeats spend none of the free daily allowance; typed questions are never kept. The Google data notice is shorter and states the same facts; the founder approved the wording from pictures. Anchor links on the study page now stop below the sticky header. No migration, permission, provider or cost change.
 
-## Admin screens on a phone, and files we could not read: 25 December 2026 (open PR)
+## Admin screens on a phone, and files we could not read: 25 December 2026 (merged 25 December, PR 98)
 
 The confirmation page tells the sender of an unread file that we will follow up by email, but the queue showed nothing different for it. Such submissions are now labelled "File could not be read", and the review screen says why with a button that opens an email to the sender (administrators only; volunteers never receive contact details). Password-protected files, files classed as not research and submissions whose sender moved to hand entry are not labelled. The flag is computed by the server after the database has decided which submissions the person may see, so there is no migration. On phones the queue filters fold behind a "Filters" button, and an unconfirmed submission is no longer headed "as confirmed by the submitter". No migration, permission, provider or cost change.
 
