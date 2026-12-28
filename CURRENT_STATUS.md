@@ -1,6 +1,10 @@
 # CURRENT_STATUS.md
 
-## Telling the sender their study is public: 27 December 2026 (open PR)
+## Arabic abstracts in Word theses: 27 December 2026 (merged 28 December, PR 104)
+
+Found by reading what the first pass is sent. For a Word file it was the first 6,000 characters. A bilingual thesis often puts one abstract after a dedication, acknowledgements and the other abstract, past that point, and because one language is enough the second pass never looked for the other. The section under an abstract heading (المستخلص, الملخص, Abstract) in the first 30,000 characters is now added to the first pass. No extra provider call and no prompt change. No production record is known to have lost an abstract this way: the two public theses have no Arabic abstract.
+
+## Telling the sender their study is public: 27 December 2026 (merged 28 December, PR 103)
 
 Once a study's page is public, its Admin review shows "Tell the sender it is published": a ready message in Arabic or English to open in WhatsApp or mail, or to copy. It names the study, links the public page and invites them to pass the submission page to others. The platform sends nothing; the administrator does, from their own apps. The private confirmation link is never part of it. No migration and no new setting.
 
