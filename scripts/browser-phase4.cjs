@@ -32,7 +32,7 @@ function detail(status = 'approved', revision = 'r1', enabled = true) {
     states: { confirmed: true, approval_recorded: approved, publication_approved: approved },
     eligibility: { record_public: approved, fulltext_public: false, reasons: approved ? [] : ['not_approved'], fulltext_reasons: ['setting_is_record_abstract'] },
     public_url: approved && enabled ? PUBLIC : null, public_site_enabled: enabled,
-    institution: {}, submitter: { claimed_role: 'author' },
+    institution: {}, submitter: { claimed_role: 'author', name: 'Synthetic Sender', email: 'sender@example.invalid', whatsapp_number: '+249900000000' },
     evidence: { setting: 'record_abstract', problems: [] }, acceptance: {},
     authors: [], issues: [], notes: [], events: [], approvals: [],
     metadata_check: { missing: [], advisory: [] }, duplicates: { items: [], hidden_count: 0 },
@@ -132,6 +132,16 @@ async function run() {
       await page.getByRole('button',{name:a.done,exact:true}).click()
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
       await page.screenshot({path:'artifacts/ui/admin-'+lang+'.png',fullPage:true})
+      // A public study offers a ready message for its sender: the public page
+      // and the submission page, never anything private.
+      const tell = page.locator('[data-section="tell-h"]')
+      for (const href of await tell.locator('a').evaluateAll((links) => links.map((l) => l.getAttribute('href')))) {
+        const sent = decodeURIComponent(href)
+        assert.match(sent, /^(https:\/\/wa\.me\/249900000000\?text=|mailto:sender@example\.invalid\?subject=)/)
+        assert.ok(sent.includes(APP + PUBLIC) && sent.includes(APP + '/submit'), 'message links the public and submission pages')
+        assert.ok(!sent.includes(TOKEN) && !sent.includes(PAPER) && !sent.includes('/confirm'), 'no private address in the message')
+      }
+      assert.equal(await tell.locator('a').count(), 2)
       // Removing an existing public approval requires confirmation.
       await page.getByRole('button',{name:a.archive,exact:true}).click()
       assert.equal(saves.length,0)
