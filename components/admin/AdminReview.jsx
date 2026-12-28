@@ -8,6 +8,7 @@ import { api } from '../../lib/admin/adminClient'
 import { useAdmin, errorText } from './AdminProvider'
 import { DeletePanel, DeletedNotice } from './AdminDeletion'
 import { DELETION } from '../../lib/i18nDeletion'
+import TellAuthor from './TellAuthor'
 import s from './admin.module.css'
 
 const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -106,6 +107,8 @@ export default function AdminReview({ paperId, knowledgeEnabled = false }) {
           )}
         </div>
       )}
+
+      {isAdmin && d.public_url && d.public_site_enabled && <TellAuthor {...{ r, locale }} paper={p} submitter={d.submitter} publicUrl={d.public_url} />}
 
       {isAdmin && <Decide key={`${paperId}:${d.revision}`} {...{ d, t, r, act, busy, paperId, msg, fullText, a }} onEdit={() => setEditing(x => !x)} editing={editing}
         deleteLabel={DELETION[locale].delete} deleteButton={deleteButton} deleting={deletion === 'confirm'}

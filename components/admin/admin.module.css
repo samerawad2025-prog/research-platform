@@ -98,3 +98,11 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .plainList ul { margin-block-start: var(--space-1); padding-inline-start: var(--space-4); }
 .recentWrap { margin-block-start: var(--space-6, 2rem); }
 .scoreSub { margin-block: var(--space-4) var(--space-2); font-size: var(--text-base); }
+.langPick { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line-control); border-radius: var(--radius-md); margin-block-end: var(--space-3); }
+.langPick button { font: inherit; font-size: var(--text-sm); font-weight: 600; min-height: 40px; min-width: 5.5rem; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink-muted); cursor: pointer; }
+.langPick button[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent); }
+.field textarea.message { min-height: 24rem; line-height: 1.6; }
+.tellActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); max-width: 28rem; margin-block-end: var(--space-2); }
+.tellActions > * { padding-inline: var(--space-2); display: flex; align-items: center; justify-content: center; margin: 0; text-align: center; text-decoration: none; }
+.tellActions > :first-child { grid-column: 1 / -1; }
+.preview summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: var(--text-sm); font-weight: 600; color: var(--accent); }

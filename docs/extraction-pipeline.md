@@ -6,7 +6,7 @@ Lives in `lib/extraction/orchestrator.js`. **Hard ceiling: exactly 2 provider ca
 
 | File type | What happens |
 |---|---|
-| DOCX | `mammoth.extractRawText()` for body text + header/footer text read separately via `jszip` (mammoth never reads these — `BUG_HISTORY.md` #16), prepended and labeled. First 6000 characters sent as text. |
+| DOCX | `mammoth.extractRawText()` for body text + header/footer text read separately via `jszip` (mammoth never reads these — `BUG_HISTORY.md` #16), prepended and labeled. First 6000 characters sent as text, plus the section under an abstract heading (المستخلص, الملخص, Abstract) that starts beyond them within the first 30,000 (`buildPass1Text`). |
 | PDF | First 10 pages sliced (`pdf-lib`), sent as **native document input** to Gemini. There is deliberately no PDF text-extraction step at all — `pdf-parse` was removed entirely after a confirmed runtime crash (`BUG_HISTORY.md` #2); Gemini reads the rendered page directly. |
 
 The actual prompt sent is `EXTRACTION_INSTRUCTIONS` from `lib/ai/schema.js` — mirrored for reference in `prompts/metadata-extraction.md`. It asks for document classification first, then title, researchers, supervisor, year, university, faculty, degree type, and abstract, each returned as one of four shapes: `found` (value + source), `not_found`, `ambiguous` (candidates), or `conflicting` (multiple candidate/source pairs) — never a bare value.
