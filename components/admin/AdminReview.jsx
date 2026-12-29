@@ -1,11 +1,13 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { REVIEW_ACTIONS } from '../../lib/i18nReviewActions'
 import { KNOWLEDGE_MESSAGES } from '../../lib/i18nKnowledge'
 import { api } from '../../lib/admin/adminClient'
 import { useAdmin, errorText } from './AdminProvider'
+import { DeletePanel, DeletedNotice } from './AdminDeletion'
+import { DELETION } from '../../lib/i18nDeletion'
 import TellAuthor from './TellAuthor'
 import HiddenContentNotice from './HiddenContentNotice'
 import s from './admin.module.css'
@@ -35,6 +37,10 @@ export default function AdminReview({ paperId, knowledgeEnabled = false }) {
   const [msg, setMsg] = useState({})
   const [busy, setBusy] = useState('')
   const [editing, setEditing] = useState(false)
+  // null | 'confirm' | { purgeAfter, title } once deleted
+  const [deletion, setDeletion] = useState(null)
+  const [notice, setNotice] = useState('')
+  const deleteButton = useRef(null)
   const a = REVIEW_ACTIONS[locale]
   const fmt = (x) => (x ? new Date(x).toLocaleString(locale === 'ar' ? 'ar-SD-u-nu-latn' : 'en-GB') : '')
   const instName = (i) => (locale === 'ar' && i?.name_ar) || i?.name_en
@@ -65,6 +71,10 @@ export default function AdminReview({ paperId, knowledgeEnabled = false }) {
     return res
   }
 
+  if (deletion && deletion !== 'confirm') {
+    return <DeletedNotice paperId={paperId} t={t} locale={locale} info={deletion}
+      onRestored={async () => { await load(); setDeletion(null); setNotice(DELETION[locale].restoredBody) }} />
+  }
   if (err) return <div><Link href="/admin">{t.back}</Link><p role="alert" className={s.error}>{errorText(t, err)}</p></div>
   if (!d) return <p className={s.muted} role="status">{t.loading}</p>
 
@@ -86,6 +96,7 @@ export default function AdminReview({ paperId, knowledgeEnabled = false }) {
         </nav>
       </div>
 
+      {notice && <p role="status" className={s.ok}>{notice}</p>}
       {d.follow_up && (
         <div className={s.banner}>
           <p style={{ margin: 0 }}>{r.followUp}</p>
@@ -101,7 +112,12 @@ export default function AdminReview({ paperId, knowledgeEnabled = false }) {
       {isAdmin && fullText && <HiddenContentNotice key={paperId} r={r} paperId={paperId} />}
       {isAdmin && d.public_url && d.public_site_enabled && <TellAuthor {...{ r, locale }} paper={p} submitter={d.submitter} publicUrl={d.public_url} />}
 
-      {isAdmin && <Decide key={`${paperId}:${d.revision}`} {...{ d, t, r, act, busy, paperId, msg, fullText, a }} onEdit={() => setEditing(x => !x)} editing={editing} />}
+      {isAdmin && <Decide key={`${paperId}:${d.revision}`} {...{ d, t, r, act, busy, paperId, msg, fullText, a }} onEdit={() => setEditing(x => !x)} editing={editing}
+        deleteLabel={DELETION[locale].delete} deleteButton={deleteButton} deleting={deletion === 'confirm'}
+        onDelete={() => { setNotice(''); setDeletion('confirm') }} />}
+      {isAdmin && deletion === 'confirm' && <DeletePanel paperId={paperId} t={t} locale={locale}
+        onCancel={() => { setDeletion(null); deleteButton.current?.focus() }}
+        onDeleted={(info) => setDeletion(info)} />}
       {!editing && <>
         <Section id="summary-h" title={d.states.confirmed ? r.metadataHeading : r.unconfirmedHeading}>
           <Dl rows={[[r.labels.title_ar,p.title_ar],[r.labels.year,p.year],[r.labels.university,p.university],[r.labels.faculty,p.faculty],[r.labels.supervisor_name,p.supervisor_name]]} />
@@ -266,7 +282,7 @@ function Recommend({ t, r, act, busy, paperId, msg }) {
   )
 }
 
-function Decide({ d, t, r, act, busy, paperId, msg, fullText, a, onEdit, editing }) {
+function Decide({ d, t, r, act, busy, paperId, msg, fullText, a, onEdit, editing, onDelete, deleteLabel, deleteButton, deleting }) {
   const [pending, setPending] = useState('')
   const [version, setVersion] = useState('')
   const [authorityNote,setAuthorityNote]=useState('')
@@ -289,6 +305,9 @@ function Decide({ d, t, r, act, busy, paperId, msg, fullText, a, onEdit, editing
       <button type="button" className={s.secondary} disabled={!!busy} onClick={()=>decide('declined')}>{a.decline}</button>
       <button type="button" className={s.secondary} disabled={!!busy} onClick={()=>decide('withdrawn')}>{a.archive}</button>
       <button type="button" className={s.secondary} aria-expanded={editing} aria-controls="review-edit" onClick={onEdit}>{editing ? a.done : a.edit}</button>
+      <span className={s.actionsEnd}>
+        <button type="button" ref={deleteButton} className={s.dangerLink} disabled={!!busy} aria-expanded={deleting} onClick={onDelete}>{deleteLabel}</button>
+      </span>
     </div>
     {pending === 'approved' && <div className={s.form}>
       {versions.length === 0 ? <><p>{a.reviewOriginal}</p><button type="button" className={s.secondary} disabled={!!busy} onClick={()=>act('des',()=>api('POST',`reviews/${paperId}/documents`,{origin:'original_reviewed'}))}>{a.useOriginal}</button><Msg m={msg.des}/></> : <>

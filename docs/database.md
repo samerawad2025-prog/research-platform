@@ -39,7 +39,7 @@ The central table.
 Many-to-many join, `(paper_id, researcher_id)` composite key, plus `author_order int`. Order is positional (as the paper lists them) — there is no "primary author" concept anywhere in this system.
 
 ## `ai_generations`
-The permanent, append-only extraction history. **Never overwritten, never deleted.** `result_data` (jsonb) holds the full structured result, or `{_diagnostics, _failure_code}` on a failed attempt. A single run typically writes 2–3 rows: pass 1, pass 2 (if triggered), and a merged row (only when there's an actual merge — a `partial` outcome has no merged row, since pass 1's own row already is the current best result).
+The permanent, append-only extraction history. **Never overwritten, never deleted**, with one exception (founder decision, 22 December 2026): `admin_purge_paper` erases a deleted submission's runs together with the rest of its record after the 30-day restore window. `result_data` (jsonb) holds the full structured result, or `{_diagnostics, _failure_code}` on a failed attempt. A single run typically writes 2–3 rows: pass 1, pass 2 (if triggered), and a merged row (only when there's an actual merge — a `partial` outcome has no merged row, since pass 1's own row already is the current best result).
 
 ## `articles`, `article_versions`
 Both exist, both empty. Reserved for a future step (turning confirmed metadata into a public article) — not implemented. See `prompts/article-generation.md`.
@@ -77,3 +77,7 @@ Individual function bodies are mirrored in `supabase/functions/` for easier revi
 ## Activity counts (migration 0017, Phase 3 M6, not applied)
 
 `activity_counts` (paper, event kind, total) and `activity_dedup` (one-way daily keys with a creation time, eligible for deletion after 2 days and removed in bounded batches during later requests, or all at once by the owner-only `activity_purge_expired()`). Written only through `public_record_event`, read only through `public_activity`; both service-role, both re-applying `publication_eligibility()`. No address, browser string or reading history is stored; dedup and limiter rows carry timestamps. Details: `docs/public-research.md` §7a.
+
+## Deleting a submission (migration 0023, not applied)
+
+`papers` gains `deleted_at`, `deleted_by`, `deletion_reason` (a fixed code), `deleted_token_hash` (the private-link hash, moved aside while deleted) and `purge_started_at`. A deleted paper is refused by `admin_require_access` and `publication_eligibility` (reason `deleted`) and left out of the queue and duplicate checks. After 30 days, or earlier on an administrator's explicit request, `admin_purge_paper` removes the paper and every row that refers to it; `admin_audit_events.paper_id` no longer has a foreign key so the log outlives it. Details: `docs/admin-review.md`, "Deleting a submission".

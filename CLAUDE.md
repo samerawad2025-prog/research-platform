@@ -63,7 +63,7 @@ Full methodology: `docs/troubleshooting.md`. If using Claude Code's command syst
 - **Publication restrictions apply on every path** — page, file, API response, search result, sitemap, citation export, activity count. Hiding a link is not access control.
 - **No acceptance is ever backdated or synthesized**, and no migration expands an existing permission. Legacy consent columns are evidence; keep them unchanged.
 - **At most two provider calls per extraction, enforced by the orchestrator's own control flow.** A complete first pass needs no second call; never add a third.
-- **`ai_generations` is append-only.** Never overwritten, never deleted — that's how several of the bugs in `BUG_HISTORY.md` were actually diagnosable after the fact.
+- **`ai_generations` is append-only.** Never overwritten, never deleted — that's how several of the bugs in `BUG_HISTORY.md` were actually diagnosable after the fact. **One exception, approved by the founder on 22 December 2026:** when an administrator deletes a submission, its runs are erased with the rest of the record 30 days later, by `admin_purge_paper` only (migration 0023). Nothing else may delete them.
 - **A pass-2 failure must never discard a successful pass-1 result.** (`BUG_HISTORY.md` #10 — this already happened once.)
 - **A field's JSON key must be stated explicitly in the prompt if you add one**, not left for the model to infer from a section header. (`BUG_HISTORY.md` #15 — this already happened once too.)
 - **Distinct failure types get distinct messages.** Don't collapse them back into one generic error. (`BUG_HISTORY.md` #7.)
