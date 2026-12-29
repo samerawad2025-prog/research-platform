@@ -1,5 +1,9 @@
 # CURRENT_STATUS.md
 
+## Study page: the links under the article: 29 December 2026 (PR 109)
+
+Reported by the founder from a phone. "Read the original research", under a study's plain-language article, linked to the page it sat on, so tapping it did nothing. It now opens the published file (PDF inline, Word as a download) and is left out when a study has no public file. The "View the source abstract" line under the article is replaced by an "Explained | Original abstract" switch at the top, and each "Ask this study" answer shows its supporting sentence from a small quote mark instead of a line of text under every point. The founder approved opening the PR from before and after pictures. No migration, permission, provider or cost change.
+
 ## Comments and tracked changes are flagged before full text is published: 29 December 2026 (merged 29 December, PR 105)
 
 A full-text file is published exactly as sent, so a supervisor's comments or tracked changes would go public with it unnoticed. When a submission allows full text, the Admin review now reads the original file and warns with a count of Word comments, tracked changes or PDF notes. Only counts leave the server, the read is logged as a file access, and a file that cannot be checked is reported as such, never as clean. It warns; it does not block approval or change the file. The three public files on 28 December had none. No migration.
