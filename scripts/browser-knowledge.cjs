@@ -421,7 +421,9 @@ async function main(){
       await page.getByLabel(t.question,{exact:true}).press('Enter')
       await page.getByText('How many farms?',{exact:true}).last().waitFor()
       await page.getByText(t.askCaution,{exact:true}).waitFor()
-      await page.getByText(t.askBacked,{exact:true}).click()
+      // The supporting sentence opens from the mark at the end of the point.
+      assert.equal(await page.getByRole('link',{name:t.askSee,exact:true}).isVisible(),false)
+      await page.getByRole('button',{name:t.askBacked,exact:true}).click()
       await page.getByRole('link',{name:t.askSee,exact:true}).click()
       assert.equal(new URL(page.url()).hash,locale==='ar'?'#abstract-ar':'#abstract-en')
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
@@ -497,10 +499,22 @@ async function main(){
       await page.goto(APP+'/research/'+PID)
       await page.getByRole('heading',{name:locale==='ar'?'مقال تجريبي':'Synthetic article',exact:true}).waitFor()
       await page.getByText(t.contribute,{exact:true}).waitFor()
-      assert.equal(await page.getByRole('link',{name:t.originalResearch,exact:true}).getAttribute('href'),'/research/'+PID)
       assert.equal(await page.getByRole('link',{name:t.submitResearch,exact:true}).getAttribute('href'),'/submit')
+      // Without a published file there is nothing to open, so no button that leads back to this page.
+      assert.equal(await page.getByRole('link',{name:t.originalResearch}).count(),0)
+      // The article and its source abstract share one place; switching stays put.
+      const explainer=page.getByRole('region',{name:t.article,exact:true}),source=locale==='ar'?rec.abstract_ar:rec.abstract
+      await explainer.getByRole('button',{name:t.source,exact:true}).click()
+      await explainer.getByText(source,{exact:true}).waitFor()
+      assert.equal(await explainer.getByRole('heading',{level:2}).count(),0)
+      await explainer.getByRole('button',{name:t.viewPlain,exact:true}).click()
+      await explainer.getByRole('heading',{name:locale==='ar'?'مقال تجريبي':'Synthetic article',exact:true}).waitFor()
+      rec.fulltext={format:'pdf',size:1887436}
+      await page.reload()
+      assert.equal(await page.getByRole('link',{name:t.originalResearch}).getAttribute('href'),'/research/'+PID+'/file?mode=read')
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
       await page.screenshot({path:'artifacts/ui/article-ending-'+locale+'.png',fullPage:true})
+      rec.fulltext=null
       await page.goto(APP+'/confirm/'+'a'.repeat(64)+'/preview')
       await page.getByRole('heading',{name:'Private synthetic submission',exact:true}).waitFor()
       await page.getByRole('heading',{name:locale==='ar'?rec.title_ar:rec.title,exact:true}).waitFor()
