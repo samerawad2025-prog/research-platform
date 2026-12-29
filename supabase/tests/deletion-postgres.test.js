@@ -192,8 +192,11 @@ async function main() {
   if (preState) {
     await check('applying 0023 (twice) changes no existing record; the new columns start empty', () => {
       const after = json(`select to_jsonb(p) from papers p where id = ${lit(preState.pre)}`)
-      for (const c of NEW_COLUMNS) { assert.strictEqual(after[c], null, c); delete after[c] }
-      assert.deepStrictEqual(after, JSON.parse(preState.before))
+      // The base branch's schema.sql carries 0023 once it is merged, so the
+      // row may already have the columns before the migration runs.
+      const before = JSON.parse(preState.before)
+      for (const c of NEW_COLUMNS) { assert.strictEqual(after[c], null, c); assert.ok(before[c] == null, c); delete after[c]; delete before[c] }
+      assert.deepStrictEqual(after, before)
     })
   }
 

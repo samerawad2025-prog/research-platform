@@ -1,6 +1,6 @@
 # CURRENT_STATUS.md
 
-## Comments and tracked changes are flagged before full text is published: 29 December 2026 (open PR)
+## Comments and tracked changes are flagged before full text is published: 29 December 2026 (merged 29 December, PR 105)
 
 A full-text file is published exactly as sent, so a supervisor's comments or tracked changes would go public with it unnoticed. When a submission allows full text, the Admin review now reads the original file and warns with a count of Word comments, tracked changes or PDF notes. Only counts leave the server, the read is logged as a file access, and a file that cannot be checked is reported as such, never as clean. It warns; it does not block approval or change the file. The three public files on 28 December had none. No migration.
 
@@ -177,9 +177,9 @@ Each record page has a "Share this research" row: WhatsApp, Telegram, Facebook, 
 
 Public paper pages carried only Open Graph text, so Google Scholar had no bibliographic metadata to index. Each public record page now emits Highwire `citation_*` tags (title, every confirmed author in order, year, awarding institution for theses, language, abstract) and a schema.org `Thesis`/`ScholarlyArticle` JSON-LD block, built only from the allowlisted `public_record()` fields by `lib/public/scholarMeta.js`. Nothing is invented (no journal, publisher, DOI or pages). The values are the same in every interface language. There is no `citation_pdf_url`: the public file route answers with a 60-second signed link on another host and is marked noindex, which does not meet Scholar's same-site full-text rule, so Scholar indexes from the complete abstract on the page. Sitemap and robots were already correct (all three public records listed). Unit checks: `scripts/test-scholar-meta.js`; a local production build rendered the tags for the real records in English and Arabic. Indexing itself is Google's and can take weeks.
 
-## Administrators can delete a submission: 12 December 2026 (open PR, not applied)
+## Administrators can delete a submission: 12 December 2026 (merged 29 December, PR 64; migration 0023 applied)
 
-Delete on the review page hides a submission at once from the queue, staff pages, every public path, the AI reader and the researcher's private link; it can be restored for 30 days from Recently deleted, then its files and rows are removed for good, leaving one audit event without title, names or contacts. The founder approved on 22 December 2026 that the purge also erases the paper's AI extraction runs (`ai_generations`). Migration 0023 (not applied to production; apply before deploying). Tested on local Postgres 16 and in English/Arabic browser checks with synthetic data. See `docs/admin-review.md`, "Deleting a submission". The pilot scorecard leaves a deleted submission out from the moment it is deleted (it reads `papers.deleted_at`, so it also needs 0023 first).
+Delete on the review page hides a submission at once from the queue, staff pages, every public path, the AI reader and the researcher's private link; it can be restored for 30 days from Recently deleted, then its files and rows are removed for good, leaving one audit event without title, names or contacts. The founder approved on 22 December 2026 that the purge also erases the paper's AI extraction runs (`ai_generations`). Migration 0023 was applied to production on 29 December 2026 before the merge. Tested on local Postgres 16 and in English/Arabic browser checks with synthetic data. See `docs/admin-review.md`, "Deleting a submission". The pilot scorecard leaves a deleted submission out from the moment it is deleted (it reads `papers.deleted_at`, so it also needs 0023 first).
 
 ## Two-study comparison with prepared questions: 12 December 2026
 
