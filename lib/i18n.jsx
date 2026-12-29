@@ -85,13 +85,14 @@ export const MESSAGES = {
     research: PUBLIC_MESSAGES.en,
     meta: {
       title: OFFICIAL_NAME.en,
-      description: 'A free, bilingual public library of research from Sudan. Find and cite studies, or submit your thesis or paper.',
+      homeTitle: `${OFFICIAL_NAME.en} | Theses and papers from Sudan`,
+      description: 'Search and cite theses and research papers from Sudan, free of charge. Submit your own thesis or paper; each record is checked before it appears.',
     },
     shell: {
       skipLink: 'Skip to main content',
       wordmark: OFFICIAL_NAME.en,
       navSubmit: 'Submit research',
-      footerLead: 'Questions about a submission? Contact the platform team.',
+      footerLead: 'Questions about the platform or a submission? Contact the platform team.',
       emailLabel: 'Email:',
       whatsappLabel: 'WhatsApp:',
       // The toggle always offers the OTHER language, in that language.
@@ -106,19 +107,13 @@ export const MESSAGES = {
       cta: 'Submit your research',
       howHeading: 'How it works',
       steps: [
-        { heading: 'Upload', text: 'Upload your research as a PDF or DOCX document.' },
-        {
-          heading: 'Review',
-          text: 'The platform reads details such as the title, abstract and research team from your document.',
-        },
-        {
-          heading: 'Confirm',
-          text: 'Check the extracted details and correct anything that needs changing before you confirm.',
-        },
+        { heading: 'Upload', text: 'Upload a PDF or DOCX. The platform can read the details from it.' },
+        { heading: 'Check', text: 'Look over every detail and correct anything that is wrong.' },
+        { heading: 'Confirm', text: 'Confirm the details. Keep your private link to follow the review.' },
       ],
       whatHeading: 'What you can submit',
       whatText:
-        'Academic work such as theses, dissertations, journal articles, conference papers and other academic papers.',
+        'Final-year projects, theses, dissertations, journal articles, conference papers and other academic work.',
       formatsLabel: 'Accepted formats',
       formatsValue: 'PDF or DOCX',
       sizeLabel: 'Maximum file size',
@@ -380,7 +375,8 @@ export const MESSAGES = {
       needsAttention: 'Needs your attention',
       edit: 'Edit',
       emptyHint: 'Not found in your paper. Tap to add it.',
-      pairEmptyHint: 'Your paper doesn’t appear to have this in this language. You can leave it empty.',
+      pairEmptyHint: 'Your paper doesn’t appear to have this in this language. You can leave it empty, or add your own wording so people searching in that language can find your study.',
+      neededToPublish: 'Needed before publication',
       conflicting: 'Your paper gives two different values here. Choose the correct one.',
       ambiguous: 'We could not confirm this value. Please check it.',
       sourcePrefix: 'Found on ',
@@ -414,7 +410,7 @@ export const MESSAGES = {
       manual: {
         heading: 'Add your research details',
         subtitle:
-          'Please enter the details of your research below, then confirm them. Only the title and the research team are required.',
+          'Please enter your research details below, then confirm them. The title and research team are needed to confirm.',
         fallbackNote:
           'We couldn’t fill these in from your document this time, so please enter them yourself. What you enter here is what will be saved.',
         // The researcher chose manual entry before submitting.
@@ -448,13 +444,14 @@ export const MESSAGES = {
     research: PUBLIC_MESSAGES.ar,
     meta: {
       title: OFFICIAL_NAME.ar,
-      description: 'مكتبة عامة مجانية ثنائية اللغة للبحوث القادمة من السودان. ابحث عن الدراسات واستشهد بها، أو قدّم رسالتك أو ورقتك البحثية.',
+      homeTitle: `${OFFICIAL_NAME.ar} | رسائل وأوراق بحثية من السودان`,
+      description: 'ابحث في رسائل جامعية وأوراق بحثية من السودان واستشهد بها مجاناً. قدّم رسالتك أو ورقتك، ويُراجَع كل سجل قبل ظهوره.',
     },
     shell: {
       skipLink: 'انتقل إلى المحتوى الرئيسي',
       wordmark: OFFICIAL_NAME.ar,
       navSubmit: 'تقديم بحث',
-      footerLead: 'هل لديك سؤال حول تقديم بحث؟ تواصل مع فريق المنصة.',
+      footerLead: 'هل لديك سؤال عن المنصة أو عن تقديم بحث؟ تواصل مع فريق المنصة.',
       emailLabel: 'البريد الإلكتروني:',
       whatsappLabel: 'واتساب:',
       switchTo: 'en',
@@ -472,16 +469,16 @@ export const MESSAGES = {
           heading: 'الرفع',
           text: (
             <>
-              ارفع بحثك بصيغة <Ltr>PDF</Ltr> أو <Ltr>DOCX</Ltr>.
+              ارفع ملف <Ltr>PDF</Ltr> أو <Ltr>DOCX</Ltr>، ويمكن للمنصة أن تقرأ منه البيانات.
             </>
           ),
         },
-        { heading: 'المراجعة', text: 'تقرأ المنصة تفاصيل مثل العنوان والملخص وفريق البحث من مستندك.' },
-        { heading: 'التأكيد', text: 'راجع التفاصيل المستخرجة وصحح ما يحتاج إلى تعديل قبل التأكيد.' },
+        { heading: 'التحقق', text: 'راجع كل بيان وصحّح ما يلزم.' },
+        { heading: 'التأكيد', text: 'أكّد البيانات، واحتفظ برابطك الخاص لمتابعة المراجعة.' },
       ],
       whatHeading: 'ما الذي يمكنك تقديمه',
       whatText:
-        'أعمال أكاديمية مثل رسائل الماجستير وأطروحات الدكتوراه والمقالات العلمية وأوراق المؤتمرات وغيرها من البحوث الأكاديمية.',
+        'بحوث التخرج ورسائل الماجستير وأطروحات الدكتوراه والمقالات العلمية وأوراق المؤتمرات وغيرها من الأعمال الأكاديمية.',
       formatsLabel: 'الصيغ المقبولة',
       formatsValue: (
         <>
@@ -698,7 +695,7 @@ export const MESSAGES = {
         body1:
           'لا يبدو أن الملف الذي رفعته بحث أكاديمي أو رسالة ماجستير أو أطروحة دكتوراه أو ورقة مؤتمر أو مقالاً علمياً.',
         body2:
-          'إذا رفعت الملف الخطأ عن طريق الخطأ، يمكنك بدء تقديم جديد باستخدام الملف الصحيح. وإذا كنت تعتقد أن هذه النتيجة غير صحيحة، فتواصل معنا وسنراجعها.',
+          'إذا كنت قد رفعت ملفاً غير المقصود، فيمكنك بدء تقديم جديد بالملف الصحيح. وإن رأيت أن هذه النتيجة غير صحيحة، فتواصل معنا وسنراجعها.',
       },
       encrypted: {
         heading: 'هذا المستند محمي بكلمة مرور',
@@ -760,7 +757,8 @@ export const MESSAGES = {
       needsAttention: 'يحتاج إلى انتباهك',
       edit: 'تعديل',
       emptyHint: 'لم نعثر عليه في بحثك. اضغط لإضافته.',
-      pairEmptyHint: 'لا يبدو أن بحثك يتضمن هذا المحتوى بهذه اللغة. يمكنك ترك الحقل فارغاً.',
+      pairEmptyHint: 'لا يبدو أن بحثك يتضمن هذا المحتوى بهذه اللغة. يمكنك ترك الحقل فارغاً، أو إضافته بصياغتك ليعثر عليه من يبحث بهذه اللغة.',
+      neededToPublish: 'مطلوب قبل النشر',
       conflicting: 'يذكر بحثك قيمتين مختلفتين هنا. اختر الصحيحة.',
       ambiguous: 'تعذّر علينا التأكد من هذه القيمة. يرجى التحقق منها.',
       sourcePrefix: 'المصدر: ',
@@ -794,7 +792,7 @@ export const MESSAGES = {
       timeoutRestarting: 'جارٍ إعادة المحاولة…',
       manual: {
         heading: 'أضف تفاصيل بحثك',
-        subtitle: 'يرجى إدخال تفاصيل بحثك أدناه ثم تأكيدها. العنوان وفريق البحث فقط مطلوبان.',
+        subtitle: 'يرجى إدخال تفاصيل بحثك أدناه ثم تأكيدها. يلزم العنوان وفريق البحث للتأكيد.',
         fallbackNote:
           'لم نتمكن هذه المرة من تعبئة هذه التفاصيل من مستندك، لذا يرجى إدخالها بنفسك. ما تُدخله هنا هو ما سيُحفظ.',
         chosenNote: 'اخترت إدخال هذه التفاصيل بنفسك، لذا لم يُرسل مستندك للقراءة الآلية.',

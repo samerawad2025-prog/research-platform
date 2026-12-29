@@ -229,6 +229,12 @@
   background: var(--accent-soft);
 }
 
+.requiredNote {
+  font-size: var(--text-2xs);
+  color: var(--ink-muted);
+  margin: 0 0 var(--space-1);
+}
+
 .value {
   line-height: var(--leading-body);
   color: var(--ink);

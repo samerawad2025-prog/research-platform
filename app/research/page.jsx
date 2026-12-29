@@ -3,6 +3,7 @@ import Catalogue from '../../components/research/Catalogue'
 import { isPublicEnabled, siteOrigin, parseFilters } from '../../lib/public/server'
 import { loadCatalogue, loadReaderAvailable, pageLocale } from '../../lib/public/pageData'
 import { messagesFor } from '../../lib/i18n'
+import { siteOpenGraph } from '../../lib/seo'
 
 // Rendered per request from the database: a withdrawn record disappears
 // from the next page load, with no page cache in between.
@@ -10,16 +11,21 @@ export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({ searchParams }) {
   if (!isPublicEnabled()) return {}
-  const t = messagesFor(await pageLocale()).research.catalogue
+  const locale = await pageLocale()
+  const t = messagesFor(locale).research.catalogue
   const origin = siteOrigin()
-  const filtered = Object.keys(parseFilters(await searchParams)).length > 0
+  const { page = 1, ...filters } = parseFilters(await searchParams)
+  // Indexed only once a permanent origin is configured, and only the
+  // unfiltered catalogue: search result pages are not. Each later page of
+  // the catalogue is its own address.
+  const url = origin && Object.keys(filters).length === 0
+    ? `${origin}/research${page > 1 ? `?page=${page}` : ''}`
+    : null
   return {
-    title: t.title,
-    description: t.intro,
-    // Indexed only once a permanent origin is configured, and only the
-    // unfiltered catalogue (search result pages are not indexed).
-    robots: origin && !filtered ? { index: true, follow: true } : { index: false, follow: !!origin },
-    ...(origin ? { alternates: { canonical: `${origin}/research` } } : {}),
+    title: t.metaTitle,
+    description: t.metaDescription,
+    robots: url ? { index: true, follow: true } : { index: false, follow: !!origin },
+    ...(url ? { alternates: { canonical: url }, openGraph: siteOpenGraph(locale, url) } : {}),
   }
 }
 

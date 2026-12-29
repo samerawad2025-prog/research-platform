@@ -7,6 +7,7 @@
 import Link from 'next/link'
 import { isPublicEnabled, siteOrigin } from '../../lib/public/server'
 import { pageLocale } from '../../lib/public/pageData'
+import { siteOpenGraph } from '../../lib/seo'
 import { CONTACT_EMAIL, CONTACT_PHONE } from '../../lib/i18n'
 import { DEPARTMENTS_MESSAGES } from '../../lib/i18nDepartments'
 import s from '../../components/research/research.module.css'
@@ -16,13 +17,15 @@ import a from '../about/about.module.css'
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata() {
-  const t = DEPARTMENTS_MESSAGES[await pageLocale()]
+  const locale = await pageLocale()
+  const t = DEPARTMENTS_MESSAGES[locale]
   const origin = siteOrigin()
+  const url = origin ? `${origin}/departments` : null
   return {
     title: t.title,
-    description: t.lead,
+    description: t.description,
     robots: origin ? { index: true, follow: true } : { index: false, follow: false },
-    ...(origin ? { alternates: { canonical: `${origin}/departments` } } : {}),
+    ...(url ? { alternates: { canonical: url }, openGraph: siteOpenGraph(locale, url) } : {}),
   }
 }
 

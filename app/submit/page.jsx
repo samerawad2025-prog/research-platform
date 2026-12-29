@@ -1,6 +1,7 @@
 import { pageLocale } from "../../lib/public/pageData";
 import { SUBMISSION_UX } from "../../lib/i18nSubmissionUX";
 import { siteOrigin } from "../../lib/public/server";
+import { siteOpenGraph } from "../../lib/seo";
 import LegacySubmissionForm from "../../components/LegacySubmissionForm";
 import AcceptanceSubmissionForm from "../../components/AcceptanceSubmissionForm";
 
@@ -12,12 +13,14 @@ export const dynamic = "force-dynamic";
 // Its own title and summary, so a shared link to this page says what it is
 // for instead of repeating the site's name.
 export async function generateMetadata() {
-  const t = SUBMISSION_UX[await pageLocale()];
+  const locale = await pageLocale();
+  const t = SUBMISSION_UX[locale];
   const origin = siteOrigin();
+  const url = origin ? `${origin}/submit` : null;
   return {
-    title: t.pageTitle,
+    title: t.metaTitle,
     description: t.shareDescription,
-    ...(origin ? { alternates: { canonical: `${origin}/submit` } } : {}),
+    ...(url ? { alternates: { canonical: url }, openGraph: siteOpenGraph(locale, url) } : {}),
   };
 }
 

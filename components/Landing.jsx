@@ -128,6 +128,9 @@ export default function Landing({ publicEnabled = false, stats = null }) {
             </li>
           ))}
         </ol>
+        <p className={styles.departments}>
+          {w.departmentsLead} <Link href="/departments" className={styles.textLink}>{w.departmentsLink}</Link>
+        </p>
       </section>
 
       <section className={styles.section}>
