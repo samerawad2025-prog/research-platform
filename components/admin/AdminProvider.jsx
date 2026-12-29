@@ -7,7 +7,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useLocale } from '../LocaleProvider'
-import { messagesFor } from '../../lib/i18n'
+import { ADMIN_MESSAGES } from '../../lib/i18nAdmin'
 import { api, authClient } from '../../lib/admin/adminClient'
 import s from './admin.module.css'
 
@@ -108,7 +108,7 @@ function Gate({ t, locale, onDone, signOut }) {
 
 export default function AdminProvider({ children }) {
   const { locale } = useLocale()
-  const t = messagesFor(locale).admin
+  const t = ADMIN_MESSAGES[locale === 'ar' ? 'ar' : 'en']
   const [phase, setPhase] = useState('loading')
   const [me, setMe] = useState(null)
 
