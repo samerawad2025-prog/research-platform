@@ -6,7 +6,6 @@
 // (LocaleProvider and its consumers), so nothing here may use hooks or
 // browser APIs.
 
-import { ADMIN_MESSAGES } from './i18nAdmin'
 import { PUBLIC_MESSAGES } from './i18nPublic'
 
 export const LOCALES = ['en', 'ar']
@@ -83,7 +82,6 @@ const AR_CONFIRM_ERRORS = {
 
 export const MESSAGES = {
   en: {
-    admin: ADMIN_MESSAGES.en,
     research: PUBLIC_MESSAGES.en,
     meta: {
       title: OFFICIAL_NAME.en,
@@ -447,7 +445,6 @@ export const MESSAGES = {
     },
   },
   ar: {
-    admin: ADMIN_MESSAGES.ar,
     research: PUBLIC_MESSAGES.ar,
     meta: {
       title: OFFICIAL_NAME.ar,
