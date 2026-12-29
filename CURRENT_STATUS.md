@@ -1,5 +1,9 @@
 # CURRENT_STATUS.md
 
+## Say what is public today, and the search basics: 29 December 2026 (PR 108)
+
+Requested by the founder (the copy and SEO mission; audit first, then "Yes, build both"). The home, About, departments, library, confirmation and footer wording now says what is public today (University of Khartoum first, independent platform), drops "permanent page" (the submission agreement does not promise it), and says submitting includes the "Ask this study" and reviewed articles permission. Year and abstract show "Needed before publication" while empty. Each page has its own tab title, the home page has a canonical address and `WebSite` data, `/` and `/submit` are in the sitemap, and filtered library views no longer canonical to `/research`. Fixed on the way: switching to Arabic left About, For departments and the data page in English. The agreement and consent wording are unchanged. Arabic still has no address of its own, so search engines read English only. No migration, permission, environment or provider change. After merge, the call-for-research flyer PDF needs reprinting.
+
 ## Comments and tracked changes are flagged before full text is published: 29 December 2026 (merged 29 December, PR 105)
 
 A full-text file is published exactly as sent, so a supervisor's comments or tracked changes would go public with it unnoticed. When a submission allows full text, the Admin review now reads the original file and warns with a count of Word comments, tracked changes or PDF notes. Only counts leave the server, the read is logged as a file access, and a file that cannot be checked is reported as such, never as clean. It warns; it does not block approval or change the file. The three public files on 28 December had none. No migration.
