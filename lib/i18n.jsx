@@ -135,7 +135,7 @@ export const MESSAGES = {
         'We’ll read the title, authors and other details from your document, so you don’t need to retype them.',
       consent: 'Consent',
       consentText:
-        'I agree to let this platform, including an external AI service, process my research to extract details like the title, authors, and abstract.',
+        'I agree to let this platform, including an external artificial intelligence service, process my research to extract details like the title, authors, and abstract.',
       scopeQuestion: 'What are you comfortable with us publishing? Select all that apply.',
       scope: {
         full_paper: 'Publish the complete paper',
@@ -214,9 +214,9 @@ export const MESSAGES = {
         // Keyed by the arrangement the server attests (GEMINI_DATA_TERMS).
         automaticBy: {
           gemini_api_unpaid:
-            'By default, the first pages of your document (or text from a Word file) are sent to Google’s Gemini AI service (free tier) to suggest its title, authors, supervisor and other details. Google may use what it receives, and its answers, to improve its products and AI models, and people at Google may review them. Suggestions can be wrong: you check and correct every detail before confirming. Choose manual entry if you do not want your document sent.',
+            'By default, the first pages of your document (or text from a Word file) are sent to Google’s Gemini artificial intelligence service (free tier) to suggest its title, authors, supervisor and other details. Google may use what it receives, and its answers, to improve its products and artificial intelligence models, and people at Google may review them. Suggestions can be wrong: you check and correct every detail before confirming. Choose manual entry if you do not want your document sent.',
           gemini_api_paid:
-            'By default, the first pages of your document (or text from a Word file) are sent to Google’s Gemini AI service to suggest its title, authors and other details. Google does not use them to improve its products, but keeps them for up to 55 days to check for misuse. Suggestions can be wrong: you check and correct every detail before confirming.',
+            'By default, the first pages of your document (or text from a Word file) are sent to Google’s Gemini artificial intelligence service to suggest its title, authors and other details. Google does not use them to improve its products, but keeps them for up to 55 days to check for misuse. Suggestions can be wrong: you check and correct every detail before confirming.',
         },
         manual: 'Your document will not be read automatically. After upload, you will enter its details yourself.',
       },
