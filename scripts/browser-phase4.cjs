@@ -88,6 +88,7 @@ async function run() {
           return json(route, scorecard(u.searchParams.get('since')))
         }
         if (u.pathname === '/api/admin/reviews/' + PAPER) return json(route, d)
+        if (u.pathname === '/api/admin/reviews/' + PAPER + '/files/check') return json(route, { checked: true, comments: 3, tracked: true })
         if (u.pathname === '/api/admin/queue') return json(route, { total: 1, items: [{ paper_id: PAPER, submitted_at: '2026-01-01', title: null, status: 'pending', states: { confirmed: false }, institution: {}, follow_up: true }] })
         if (u.pathname.endsWith('/decision')) {
           saves.push(req.postDataJSON())
@@ -142,6 +143,16 @@ async function run() {
         assert.ok(!sent.includes(TOKEN) && !sent.includes(PAPER) && !sent.includes('/confirm'), 'no private address in the message')
       }
       assert.equal(await tell.locator('a').count(), 2)
+      // Notes inside a full-text file are flagged above the decision.
+      const notes = page.locator('[data-hidden-content]')
+      assert.equal(await notes.count(), 0, 'no file check unless full text may be published')
+      d.evidence.setting = 'record_abstract_fulltext'
+      await page.reload()
+      await notes.waitFor()
+      assert.ok((await notes.textContent()).includes(t.review.hiddenComments(3)))
+      d.evidence.setting = 'record_abstract'
+      await page.reload()
+      await approve.or(page.getByRole('button', { name: a.archive, exact: true })).first().waitFor()
       // Removing an existing public approval requires confirmation.
       await page.getByRole('button',{name:a.archive,exact:true}).click()
       assert.equal(saves.length,0)
