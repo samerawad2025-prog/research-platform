@@ -384,6 +384,14 @@
   color: var(--accent);
 }
 
+/* Set apart from the numbered steps above it. */
+.departments {
+  margin: var(--space-6) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+}
+
 /* ---------- how it works: stations along the river ---------- */
 
 .steps {

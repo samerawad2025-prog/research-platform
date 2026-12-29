@@ -34,8 +34,9 @@ export async function generateMetadata({ params }) {
   const t = messagesFor(locale).research.record
   if (r.error || !r.data) return { title: t.unavailableTitle, robots: { index: false, follow: false } }
   const { main } = titles(r.data, locale)
-  // The research page is the one to index; this is a printable copy of it.
-  return { title: t.deposit.pageTitle(main?.text || ''), robots: { index: false, follow: true } }
+  // The research page is the one to index; this is a printable copy of it. The
+  // title is also the file name of a saved PDF, so the site name is not added.
+  return { title: { absolute: t.deposit.pageTitle(main?.text || '') }, robots: { index: false, follow: true } }
 }
 
 export default async function DepositPage({ params }) {

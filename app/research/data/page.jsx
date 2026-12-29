@@ -8,6 +8,7 @@ import { isPublicEnabled, siteOrigin } from '../../../lib/public/server'
 import { loadCatalogue, pageLocale } from '../../../lib/public/pageData'
 import { CSV_COLUMNS } from '../../../lib/public/exportCatalogue'
 import { DATA_MESSAGES } from '../../../lib/i18nData'
+import { siteOpenGraph } from '../../../lib/seo'
 import s from '../../../components/research/research.module.css'
 import d from '../../../components/research/data.module.css'
 
@@ -15,13 +16,15 @@ export const dynamic = 'force-dynamic'
 
 export async function generateMetadata() {
   if (!isPublicEnabled()) return {}
-  const t = DATA_MESSAGES[await pageLocale()]
+  const locale = await pageLocale()
+  const t = DATA_MESSAGES[locale]
   const origin = siteOrigin()
+  const url = origin ? `${origin}/research/data` : null
   return {
     title: t.title,
     description: t.intro,
     robots: origin ? { index: true, follow: true } : { index: false, follow: false },
-    ...(origin ? { alternates: { canonical: `${origin}/research/data` } } : {}),
+    ...(url ? { alternates: { canonical: url }, openGraph: siteOpenGraph(locale, url) } : {}),
   }
 }
 

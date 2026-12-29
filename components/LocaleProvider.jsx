@@ -1,16 +1,19 @@
 'use client'
 
 // Holds the interface language on the client. The server renders the
-// first paint from the cookie (see app/layout.js), so this only has to
-// keep the choice in state and apply a change in place.
+// first paint from the cookie (see app/layout.js), so this keeps the
+// choice in state and applies a change in place.
 //
-// Switching is deliberately non-destructive: no reload, no remount, no
-// router refresh. Someone halfway through the submission form keeps
-// every value, checkbox and selected file when they change language.
+// Switching is non-destructive: no reload and no remount. The router is
+// then refreshed, so text written on the server (page titles, About, For
+// departments, the data page) follows the new language. A refresh keeps
+// client state, so someone halfway through the submission form keeps every
+// value, checkbox and selected file.
 
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { LOCALE_COOKIE, dirFor, messagesFor, normalizeLocale } from '../lib/i18n'
+import { useRouter } from 'next/navigation'
+import { LOCALE_COOKIE, dirFor, normalizeLocale } from '../lib/i18n'
 
 const LocaleContext = createContext(null)
 
@@ -18,20 +21,21 @@ const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365
 
 export default function LocaleProvider({ initialLocale, children }) {
   const [locale, setLocaleState] = useState(() => normalizeLocale(initialLocale))
+  const router = useRouter()
 
   const setLocale = useCallback((next) => {
     const value = normalizeLocale(next)
+    // Written first, so the server renders the refreshed page in the new language.
+    const secure = window.location.protocol === 'https:' ? '; secure' : ''
+    document.cookie = `${LOCALE_COOKIE}=${value}; path=/; max-age=${ONE_YEAR_SECONDS}; samesite=lax${secure}`
+
     const apply = () => {
       setLocaleState(value)
-
-      const secure = window.location.protocol === 'https:' ? '; secure' : ''
-      document.cookie = `${LOCALE_COOKIE}=${value}; path=/; max-age=${ONE_YEAR_SECONDS}; samesite=lax${secure}`
 
       // <html> is rendered by the server layout, so it is updated here
       // directly rather than by re-rendering the document.
       document.documentElement.lang = value
       document.documentElement.dir = dirFor(value)
-      document.title = messagesFor(value).meta.title
     }
 
     // The page mirrors when the language changes, so the two states are
@@ -40,7 +44,8 @@ export default function LocaleProvider({ initialLocale, children }) {
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (animate) document.startViewTransition(() => flushSync(apply))
     else apply()
-  }, [])
+    router.refresh()
+  }, [router])
 
   const value = useMemo(() => ({ locale, setLocale }), [locale, setLocale])
 

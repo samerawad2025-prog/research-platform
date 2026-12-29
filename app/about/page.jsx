@@ -7,6 +7,7 @@
 import Link from 'next/link'
 import { isPublicEnabled, siteOrigin } from '../../lib/public/server'
 import { pageLocale } from '../../lib/public/pageData'
+import { siteOpenGraph } from '../../lib/seo'
 import { CONTACT_EMAIL, CONTACT_PHONE } from '../../lib/i18n'
 import { ABOUT_MESSAGES } from '../../lib/i18nAbout'
 import { INVITE_MESSAGES } from '../../lib/i18nInvite'
@@ -18,13 +19,15 @@ import a from './about.module.css'
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata() {
-  const t = ABOUT_MESSAGES[await pageLocale()]
+  const locale = await pageLocale()
+  const t = ABOUT_MESSAGES[locale]
   const origin = siteOrigin()
+  const url = origin ? `${origin}/about` : null
   return {
     title: t.title,
-    description: t.lead,
+    description: t.description,
     robots: origin ? { index: true, follow: true } : { index: false, follow: false },
-    ...(origin ? { alternates: { canonical: `${origin}/about` } } : {}),
+    ...(url ? { alternates: { canonical: url }, openGraph: siteOpenGraph(locale, url) } : {}),
   }
 }
 
@@ -51,6 +54,7 @@ export default async function AboutPage() {
         </div>
 
         {section('about-why', t.whyTitle, t.why.map((p) => <p key={p}>{p}</p>))}
+        {section('about-covers', t.coversTitle, <p>{t.covers}</p>)}
         {section('about-how', t.howTitle, <ol className={a.steps}>{t.how.map((x) => <li key={x}>{x}</li>)}</ol>)}
         {section('about-who', t.whoTitle, <p>{t.who}</p>)}
         {section('about-ai', t.aiTitle, <ul className={a.points}>{t.ai.map((x) => <li key={x}>{x}</li>)}</ul>)}
