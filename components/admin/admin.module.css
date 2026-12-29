@@ -106,3 +106,5 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .tellActions > * { padding-inline: var(--space-2); display: flex; align-items: center; justify-content: center; margin: 0; text-align: center; text-decoration: none; }
 .tellActions > :first-child { grid-column: 1 / -1; }
 .preview summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: var(--text-sm); font-weight: 600; color: var(--accent); }
+.bannerTitle { margin: 0; font-weight: 700; }
+.bannerText { margin: var(--space-1) 0 0; }

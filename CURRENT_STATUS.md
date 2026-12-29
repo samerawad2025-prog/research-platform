@@ -1,5 +1,9 @@
 # CURRENT_STATUS.md
 
+## Comments and tracked changes are flagged before full text is published: 29 December 2026 (open PR)
+
+A full-text file is published exactly as sent, so a supervisor's comments or tracked changes would go public with it unnoticed. When a submission allows full text, the Admin review now reads the original file and warns with a count of Word comments, tracked changes or PDF notes. Only counts leave the server, the read is logged as a file access, and a file that cannot be checked is reported as such, never as clean. It warns; it does not block approval or change the file. The three public files on 28 December had none. No migration.
+
 ## Arabic abstracts in Word theses: 27 December 2026 (merged 28 December, PR 104)
 
 Found by reading what the first pass is sent. For a Word file it was the first 6,000 characters. A bilingual thesis often puts one abstract after a dedication, acknowledgements and the other abstract, past that point, and because one language is enough the second pass never looked for the other. The section under an abstract heading (المستخلص, الملخص, Abstract) in the first 30,000 characters is now added to the first pass. No extra provider call and no prompt change. No production record is known to have lost an abstract this way: the two public theses have no Arabic abstract.

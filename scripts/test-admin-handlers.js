@@ -279,6 +279,17 @@ async function main() {
     assert.deepStrictEqual(evil.calls.storage.map((c) => c[1]), ['intents/abc/ok.pdf'])
   })
 
+  await check('file check: counts only, after the database allows the file access; a refusal never reaches storage', async () => {
+    const h = harness({ rpc: (name) => (name === 'admin_document_access' ? { data: { ok: true, storage_path: 'intents/abc/secret-path.pdf' } } : { data: { ok: true } }) })
+    const r = await h.call('GET', ['reviews', PAPER, 'files', 'check'])
+    assert.strictEqual(r.status, 200)
+    assert.deepStrictEqual(r.body, { checked: false }, 'an unreadable file is never reported as clean')
+    assert.ok(h.calls.rpc.some(([n, a]) => n === 'admin_document_access' && a.p_version === null))
+    const refused = harness({ rpc: () => ({ error: { message: 'admin:forbidden', code: 'P0001' } }) })
+    assert.strictEqual((await refused.call('GET', ['reviews', PAPER, 'files', 'check'])).status, 403)
+    assert.deepStrictEqual(refused.calls.storage, [])
+  })
+
   await check('nothing secret is logged: no token, note, reason, signed URL or upload credential', async () => {
     const secretNote = 'PRIVATE-NOTE-TEXT-123'
     const h = harness({ rpc: (name) => (name === 'admin_document_access' ? { data: { ok: true, storage_path: 'p/x.pdf' } } : { error: { message: 'boom', code: 'XX000' } }) })
