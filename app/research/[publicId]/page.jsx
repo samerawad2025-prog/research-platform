@@ -12,6 +12,7 @@ import { loadRecord, loadReaderAvailable, pageLocale } from '../../../lib/public
 import { messagesFor } from '../../../lib/i18n'
 import { createHash } from 'node:crypto'
 import { cardFingerprint } from '../../../lib/public/shareCard'
+import { OG_LOCALE } from '../../../lib/seo'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,7 +26,8 @@ export async function generateMetadata({ params }) {
   const t = messagesFor(await pageLocale())
   if (r.error || !r.data) return { title: t.research.record.unavailableTitle, robots: { index: false, follow: false } }
   const rec = r.data
-  const ar = (await pageLocale()) === 'ar'
+  const locale = await pageLocale()
+  const ar = locale === 'ar'
   const title = (ar ? rec.title_ar || rec.title : rec.title || rec.title_ar) || t.research.record.unavailableTitle
   const abs = (ar ? rec.abstract_ar || rec.abstract : rec.abstract || rec.abstract_ar) || ''
   const description = abs.length > 200 ? `${abs.slice(0, 197).trimEnd()}…` : abs
@@ -40,7 +42,7 @@ export async function generateMetadata({ params }) {
     description,
     robots: origin ? { index: true, follow: true } : { index: false, follow: false },
     ...(url ? { alternates: { canonical: url } } : {}),
-    openGraph: { type: 'article', title, description, ...(url ? { url } : {}), siteName: t.shell?.wordmark, ...(images ? { images } : {}) },
+    openGraph: { type: 'article', title, description, ...(url ? { url } : {}), siteName: t.shell?.wordmark, locale: OG_LOCALE[locale], ...(images ? { images } : {}) },
     twitter: images ? { card: 'summary_large_image', title, description, images } : { card: 'summary', title, description },
     // Google Scholar reads these; the same values in every interface language.
     other: scholarTags(rec),

@@ -144,7 +144,17 @@ function needsAttention(entry) {
   return !entry || entry.status !== 'found'
 }
 
-function InlineField({ label, value, entry, multiline, dir, onChange, disabled, emptyHint, manual }) {
+// Approval needs a year and an abstract in either language (migration 0015,
+// review_metadata_check), although confirming does not. Said beside the
+// empty field, so nobody learns it only when the record is held back.
+function neededToPublish(key, values) {
+  const empty = (k) => !String(values[k] || '').trim()
+  if (key === 'year') return empty('year')
+  if (key === 'abstract' || key === 'abstract_ar') return empty('abstract') && empty('abstract_ar')
+  return false
+}
+
+function InlineField({ label, value, entry, multiline, dir, onChange, disabled, emptyHint, manual, requiredNote }) {
   const { locale } = useLocale()
   const t = messagesFor(locale).confirmation
   const [editing, setEditing] = useState(false)
@@ -153,6 +163,7 @@ function InlineField({ label, value, entry, multiline, dir, onChange, disabled, 
   const attention = !manual && needsAttention(entry)
   const labelId = useId()
   const buttonId = useId()
+  const noteId = useId()
 
   if (disabled) {
     return (
@@ -170,6 +181,7 @@ function InlineField({ label, value, entry, multiline, dir, onChange, disabled, 
         {label}
         {attention && <span className={styles.attentionDot} role="img" aria-label={t.needsAttention} />}
       </h3>
+      {requiredNote && <p id={noteId} className={styles.requiredNote}>{requiredNote}</p>}
 
       {editing ? (
         multiline ? (
@@ -180,6 +192,7 @@ function InlineField({ label, value, entry, multiline, dir, onChange, disabled, 
             dir={dir}
             autoFocus
             aria-labelledby={labelId}
+            aria-describedby={requiredNote ? noteId : undefined}
             onChange={(e) => onChange(e.target.value)}
             onBlur={() => setEditing(false)}
           />
@@ -190,12 +203,13 @@ function InlineField({ label, value, entry, multiline, dir, onChange, disabled, 
             dir={dir}
             autoFocus
             aria-labelledby={labelId}
+            aria-describedby={requiredNote ? noteId : undefined}
             onChange={(e) => onChange(e.target.value)}
             onBlur={() => setEditing(false)}
           />
         )
       ) : (
-        <button type="button" id={buttonId} className={styles.valueButton} aria-labelledby={`${labelId} ${buttonId}`} onClick={() => setEditing(true)}>
+        <button type="button" id={buttonId} className={styles.valueButton} aria-labelledby={`${labelId} ${buttonId}`} aria-describedby={requiredNote ? noteId : undefined} onClick={() => setEditing(true)}>
           {value ? (
             <span className={styles.value} dir={dir}>{value}</span>
           ) : (
@@ -1014,6 +1028,7 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
         {METADATA_FIELDS.filter((f) => isFieldVisible(f, values)).map((f) => (
           <InlineField
             key={f.key}
+            requiredNote={neededToPublish(f.key, values) ? t.neededToPublish : undefined}
             // Only qualify by language when BOTH halves of a pair are
             // on screen. A lone box saying "Title (English)" invites
             // the same "where do I put my Arabic title?" confusion

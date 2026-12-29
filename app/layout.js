@@ -5,7 +5,7 @@ import LocaleProvider from "../components/LocaleProvider";
 import SiteShell from "../components/SiteShell";
 import { LOCALE_COOKIE, dirFor, messagesFor, normalizeLocale } from "../lib/i18n";
 import { siteOrigin } from "../lib/public/server";
-import { INVITE_MESSAGES } from "../lib/i18nInvite";
+import { siteOpenGraph } from "../lib/seo";
 import styles from "../components/SiteShell.module.css";
 
 // Arabic interface and research text. Limited to the Arabic ranges and not
@@ -30,25 +30,22 @@ async function currentLocale() {
   return normalizeLocale(store.get(LOCALE_COOKIE)?.value);
 }
 
-// The site's link preview (app/share.png/route.js) for every page without
-// an image of its own; a research record page replaces it with its own
-// card. Announced only with a permanent site address, like the record
-// cards, because link previews need an absolute image URL. Bump v= when
-// the drawn wording changes, so services that cached the old image refetch.
-const SITE_IMAGE = { url: "/share.png?v=1", width: 1200, height: 630 };
-
+// Link previews are announced only with a permanent site address, because
+// they need an absolute image URL.
 export async function generateMetadata() {
   const locale = await currentLocale();
-  const { meta, shell } = messagesFor(locale);
+  const { meta } = messagesFor(locale);
   const origin = siteOrigin();
-  if (!origin) return { title: meta.title, description: meta.description };
-  const image = { ...SITE_IMAGE, alt: INVITE_MESSAGES[locale].imageAlt };
+  // Each page names itself; the template adds the platform's name.
+  const title = { default: meta.title, template: `%s | ${meta.title}` };
+  if (!origin) return { title, description: meta.description };
+  const openGraph = siteOpenGraph(locale);
   return {
-    title: meta.title,
+    title,
     description: meta.description,
     metadataBase: new URL(origin),
-    openGraph: { type: "website", siteName: shell?.wordmark, images: [image] },
-    twitter: { card: "summary_large_image", images: [image] },
+    openGraph,
+    twitter: { card: "summary_large_image", images: openGraph.images },
   };
 }
 
