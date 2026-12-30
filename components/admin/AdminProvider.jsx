@@ -10,6 +10,7 @@ import { useLocale } from '../LocaleProvider'
 import { ADMIN_MESSAGES } from '../../lib/i18nAdmin'
 import { api, authClient } from '../../lib/admin/adminClient'
 import s from './admin.module.css'
+import ChangePassword from './ChangePassword'
 
 const Ctx = createContext(null)
 export function useAdmin() { return useContext(Ctx) }
@@ -111,12 +112,15 @@ export default function AdminProvider({ children }) {
   const t = ADMIN_MESSAGES[locale === 'ar' ? 'ar' : 'en']
   const [phase, setPhase] = useState('loading')
   const [me, setMe] = useState(null)
+  const [account, setAccount] = useState(null)
+  const [changing, setChanging] = useState(false)
 
   const load = useCallback(async () => {
     const c = authClient()
     if (!c) { setPhase('unavailable'); return }
     const { data } = await c.auth.getSession()
     if (!data?.session) { setPhase('signedout'); return }
+    setAccount(data.session.user?.email || null)
     const r = await api('GET', 'me')
     if (r.status === 401) { await c.auth.signOut(); setPhase('signedout'); return }
     if (r.status === 404) { setPhase('unavailable'); return }
@@ -133,7 +137,7 @@ export default function AdminProvider({ children }) {
   const signOut = useCallback(async () => {
     const c = authClient()
     if (c) await c.auth.signOut()
-    setMe(null); setPhase('signedout')
+    setMe(null); setChanging(false); setPhase('signedout')
   }, [])
 
   const value = useMemo(() => ({ me, t, locale, signOut, reload: load }), [me, t, locale, signOut, load])
@@ -157,9 +161,11 @@ export default function AdminProvider({ children }) {
             {me.role === 'administrator' && <Link href="/admin/settings" aria-current={pathname === '/admin/settings' ? 'page' : undefined}>{t.nav.settings}</Link>}
             <span className={s.spacer} />
             <span className={s.muted}>{t.nav.signedInAs(t.roles[me.role])}</span>
+            {account && <button className={s.link} aria-expanded={changing} onClick={() => setChanging(!changing)}>{t.password.heading}</button>}
             <button className={s.link} onClick={signOut}>{t.nav.signOut}</button>
           </nav>
         )}
+        {phase === 'ready' && changing && <ChangePassword t={t} email={account} onClose={() => setChanging(false)} />}
         {body}
       </div>
     </Ctx.Provider>
