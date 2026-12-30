@@ -259,3 +259,5 @@ jobs:
         run: node supabase/tests/deletion-postgres.test.js
       - name: Deleting a submission, fresh install from schema.sql, real Postgres
         run: DELETION_FRESH=1 node supabase/tests/deletion-postgres.test.js
+      - name: Public research pages and search, real Postgres
+        run: node supabase/tests/public-postgres.test.js
