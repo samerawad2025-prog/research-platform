@@ -75,6 +75,11 @@ check('each chosen photograph has both sizes, a small weight, a credit and a sou
       assert.ok(fs.existsSync(file), `missing ${file}`)
       assert.ok(fs.statSync(file).size < limit, `${file} is too heavy for a slow connection`)
     }
+    // The link preview reads a JPEG copy (it cannot read WebP).
+    const share = path.join(__dirname, '..', 'public', `${photo.file}-share.jpg`)
+    assert.ok(fs.existsSync(share), `missing ${share}`)
+    assert.ok(fs.statSync(share).size < 150_000, `${share} is too heavy`)
+    assert.ok(photo.focus >= 0 && photo.focus <= 1, `${id} needs a focus between 0 and 1`)
     assert.ok(photo.credit.en && photo.credit.ar, `${id} needs a credit in both languages`)
     assert.match(photo.source, /^https:\/\//)
   }

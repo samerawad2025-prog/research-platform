@@ -3,7 +3,7 @@ import Catalogue from '../../components/research/Catalogue'
 import { isPublicEnabled, siteOrigin, parseFilters } from '../../lib/public/server'
 import { loadCatalogue, loadReaderAvailable, pageLocale } from '../../lib/public/pageData'
 import { messagesFor } from '../../lib/i18n'
-import { siteOpenGraph } from '../../lib/seo'
+import { sharePreview } from '../../lib/seo'
 
 // Rendered per request from the database: a withdrawn record disappears
 // from the next page load, with no page cache in between.
@@ -25,7 +25,7 @@ export async function generateMetadata({ searchParams }) {
     title: t.metaTitle,
     description: t.metaDescription,
     robots: url ? { index: true, follow: true } : { index: false, follow: !!origin },
-    ...(url ? { alternates: { canonical: url }, openGraph: siteOpenGraph(locale, url) } : {}),
+    ...(url ? { alternates: { canonical: url }, ...sharePreview(locale, url, 'library') } : {}),
   }
 }
 

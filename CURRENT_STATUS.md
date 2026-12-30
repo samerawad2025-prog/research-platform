@@ -1,5 +1,9 @@
 # CURRENT_STATUS.md
 
+## Shared links look like the site: 30 December 2026
+
+The founder sent a WhatsApp screenshot of the home link and asked for more attractive previews. The old card split two languages into small halves, and its title repeated the platform name over three lines (WhatsApp's own guidance: no branding, two lines, about 80 characters of text). Now the home, submission and library links each show their own picture with one large line in Arabic and English (`public/share/*.jpg`, drawn by `scripts/share-art/render.cjs`), a short title and a short line of text. A study's card carries its photograph or subject drawing over the title and authors, and its text is cut to about 90 characters. The WhatsApp message from the share buttons puts the title in bold on its own line. `/share.png` redirects to the new home picture. The wording promises nothing new and names no endorsement. No migration, permission, environment, provider or cost change. A service that already holds an old preview may keep it for a while.
+
 ## About says who runs the platform today: 30 December 2026
 
 The founder confirmed that nobody else works on the platform yet; volunteers are part of the operating plan. About said it is run "by its founder and volunteers". It now says it is run by its founder and that volunteers are part of the plan, in English and Arabic. It invites no one and changes no volunteer role or onboarding.

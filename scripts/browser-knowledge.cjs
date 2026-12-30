@@ -15,7 +15,7 @@ const {LANDING_MESSAGES}=require('../lib/i18nLanding')
 const {DATA_MESSAGES}=require('../lib/i18nData')
 const {ABOUT_MESSAGES}=require('../lib/i18nAbout')
 const {DEPARTMENTS_MESSAGES}=require('../lib/i18nDepartments')
-const {FLYER,INVITE_MESSAGES}=require('../lib/i18nInvite')
+const {FLYER,INVITE_MESSAGES,SHARE_META}=require('../lib/i18nInvite')
 const {PUBLIC_MESSAGES}=require('../lib/i18nPublic')
 const APP='http://127.0.0.1:3101',PID='abcdefghjkmn',PAPER='22222222-2222-4222-8222-222222222222'
 const rec={public_id:PID,title:'Synthetic water study',title_ar:'دراسة تجريبية للمياه',abstract:'The study surveyed 40 farms.',abstract_ar:'شملت الدراسة 40 مزرعة.',authors:[{name:'Synthetic Author'}],year:2026,setting:'record_abstract',fulltext:null,institution:{name_en:'University of Khartoum'},document_type:'article'}
@@ -295,7 +295,7 @@ async function main(){
       const inv=INVITE_MESSAGES[locale],invite=page.locator('section[aria-labelledby="about-invite"]')
       const callWa=new URL(await invite.locator('a[data-share="whatsapp"]').getAttribute('href'))
       assert.equal(callWa.origin,'https://wa.me')
-      assert.equal(callWa.searchParams.get('text'),inv.shareText+' '+APP+'/submit')
+      assert.equal(callWa.searchParams.get('text'),inv.whatsappText+'\n'+APP+'/submit')
       await invite.getByRole('link',{name:inv.flyerLink,exact:true}).click()
       await page.getByRole('heading',{name:inv.heading,exact:true,level:1}).waitFor()
       for(const lang of ['ar','en']){
@@ -321,11 +321,18 @@ async function main(){
       await page.emulateMedia({media:'screen'})
       // The site's own link preview: announced on pages without a card of their own.
       await page.goto(APP+'/submit')
-      assert.equal(await page.locator('meta[property="og:image"]').getAttribute('content'),APP+'/share.png?v=1')
+      const submitPicture=await page.locator('meta[property="og:image"]').getAttribute('content')
+      assert.ok(submitPicture.startsWith(APP+'/share/submit.jpg?v='),submitPicture)
+      assert.equal(await page.locator('meta[name="twitter:image"]').getAttribute('content'),submitPicture)
       assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'),'summary_large_image')
-      const siteCard=await page.request.get(APP+'/share.png')
+      assert.equal(await page.locator('meta[property="og:title"]').getAttribute('content'),SHARE_META[locale].submit.title)
+      const siteCard=await page.request.get(submitPicture)
       assert.equal(siteCard.status(),200)
-      assert.equal(siteCard.headers()['content-type'],'image/png')
+      assert.equal(siteCard.headers()['content-type'],'image/jpeg')
+      // Addresses announced before the pictures moved still resolve.
+      const old=await page.request.get(APP+'/share.png?v=1')
+      assert.equal(old.status(),200)
+      assert.equal(old.headers()['content-type'],'image/jpeg')
       // "For departments and supervisors": from the footer, static text, the
       // permission rules and the same not-endorsed note as the data page.
       const dp=DEPARTMENTS_MESSAGES[locale]
@@ -400,8 +407,8 @@ async function main(){
       await page.getByRole('heading',{name:share.title,exact:true}).waitFor()
       const wa=new URL(await page.locator('a[data-share="whatsapp"]').getAttribute('href'))
       assert.equal(wa.origin,'https://wa.me')
-      assert.ok(wa.searchParams.get('text').endsWith(' '+APP+'/research/'+PID))
-      assert.ok(wa.searchParams.get('text').includes(locale==='ar'?'«دراسة تجريبية للمياه»':'“Synthetic water study”'))
+      assert.ok(wa.searchParams.get('text').endsWith('\n'+APP+'/research/'+PID))
+      assert.ok(wa.searchParams.get('text').startsWith(locale==='ar'?'*دراسة تجريبية للمياه*\n':'*Synthetic water study*\n'))
       assert.equal(new URL(await page.locator('a[data-share="linkedin"]').getAttribute('href')).searchParams.get('url'),APP+'/research/'+PID)
       const ogImage=await page.locator('meta[property="og:image"]').getAttribute('content')
       assert.ok(ogImage.startsWith(APP+'/research/'+PID+'/share.png?v='),ogImage)

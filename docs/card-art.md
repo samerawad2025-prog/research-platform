@@ -27,7 +27,21 @@ A new study gets a drawing on its own. A photograph is only added by a person, a
 - Do not take pictures out of a study's file without the author's written permission. The
   submission agreement covers publishing the document, not reusing its pictures elsewhere.
 - Run `python3 scripts/card-art/grade.py SOURCE public/research-art/NAME`, add the entry to
-  `studyPhotos.js` with a credit in both languages, and run `node scripts/test-topic-art.js`.
+  `studyPhotos.js` with a credit in both languages and a `focus` (where a link preview crops
+  it, 0 the top to 1 the bottom), and run `node scripts/test-topic-art.js`.
+
+## Link previews
+
+What WhatsApp and other services show for a shared link:
+
+- A study: drawn on request at `/research/<id>/share.png` with the same photograph or drawing
+  as its card, its title and authors (`lib/public/shareCard.js`, `lib/public/ogDraw.jsx`).
+  Raise `CARD_DESIGN` there when the drawing changes.
+- The home, submission and library pages, and every other page (the home picture):
+  `public/share/*.jpg`, drawn from `SHARE_CARDS` in `lib/i18nInvite.js` by
+  `NODE_PATH=... node scripts/share-art/render.cjs` (needs Playwright). Then put the printed
+  `SHARE_VERSION` in `lib/seo.js`; `node scripts/test-share-card.js` checks it. They are
+  JPEG because WhatsApp ignores a preview picture over 600 KB.
 
 ## Sources in use
 

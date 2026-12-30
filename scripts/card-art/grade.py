@@ -3,7 +3,7 @@
 
 Crops to 12:5, maps light and shade onto the platform's own inks (navy, river
 teal, sand gold, paper) while keeping a little of the true colour, and writes
-<out>-1200.webp and <out>-720.webp. Needs Pillow and numpy.
+<out>-1200.webp, <out>-720.webp and <out>-share.jpg. Needs Pillow and numpy.
 
   python3 scripts/card-art/grade.py SOURCE public/research-art/NAME \
       [--x 0.5] [--y 0.5] [--zoom 1.0] [--keep 0.18]
@@ -48,6 +48,8 @@ def grade(im, keep):
 def save(im, out):
     im.save(f'{out}-1200.webp', quality=78, method=6)
     im.resize((720, 300), Image.LANCZOS).save(f'{out}-720.webp', quality=76, method=6)
+    # The link preview of the study is drawn by a library that cannot read WebP.
+    im.save(f'{out}-share.jpg', quality=82, optimize=True)
 
 
 def main():

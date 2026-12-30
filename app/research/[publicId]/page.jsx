@@ -11,7 +11,7 @@ import { publicClient } from '../../../lib/public/pageData'
 import { loadRecord, loadReaderAvailable, pageLocale } from '../../../lib/public/pageData'
 import { messagesFor } from '../../../lib/i18n'
 import { createHash } from 'node:crypto'
-import { cardFingerprint } from '../../../lib/public/shareCard'
+import { cardFingerprint, shorten } from '../../../lib/public/shareCard'
 import { OG_LOCALE } from '../../../lib/seo'
 
 export const dynamic = 'force-dynamic'
@@ -31,6 +31,8 @@ export async function generateMetadata({ params }) {
   const title = (ar ? rec.title_ar || rec.title : rec.title || rec.title_ar) || t.research.record.unavailableTitle
   const abs = (ar ? rec.abstract_ar || rec.abstract : rec.abstract || rec.abstract_ar) || ''
   const description = abs.length > 200 ? `${abs.slice(0, 197).trimEnd()}…` : abs
+  // Search results take the longer text; a link preview shows a line or two.
+  const teaser = shorten(abs, 90)
   const origin = siteOrigin()
   const url = origin ? `${origin}/research/${rec.public_id}` : undefined
   // The share image needs an absolute address, so it is announced only when
@@ -42,8 +44,8 @@ export async function generateMetadata({ params }) {
     description,
     robots: origin ? { index: true, follow: true } : { index: false, follow: false },
     ...(url ? { alternates: { canonical: url } } : {}),
-    openGraph: { type: 'article', title, description, ...(url ? { url } : {}), siteName: t.shell?.wordmark, locale: OG_LOCALE[locale], ...(images ? { images } : {}) },
-    twitter: images ? { card: 'summary_large_image', title, description, images } : { card: 'summary', title, description },
+    openGraph: { type: 'article', title, description: teaser, ...(url ? { url } : {}), siteName: t.shell?.wordmark, locale: OG_LOCALE[locale], ...(images ? { images } : {}) },
+    twitter: images ? { card: 'summary_large_image', title, description: teaser, images } : { card: 'summary', title, description: teaser },
     // Google Scholar reads these; the same values in every interface language.
     other: scholarTags(rec),
   }

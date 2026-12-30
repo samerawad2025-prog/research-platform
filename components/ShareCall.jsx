@@ -38,7 +38,7 @@ export default function ShareCall({ origin: permanentOrigin, headingId = 'share-
   const base = permanentOrigin || origin
   if (!base) return null
   const url = `${base}/submit`
-  const links = shareLinks(t.shareText, url)
+  const links = shareLinks(t.shareText, url, t.whatsappText)
 
   async function nativeShare() {
     try { await navigator.share({ title: t.heading, text: t.shareText, url }) } catch { /* closed by the reader */ }

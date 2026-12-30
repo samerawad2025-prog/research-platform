@@ -8,7 +8,7 @@ import { isPublicEnabled, siteOrigin } from '../../../lib/public/server'
 import { loadCatalogue, pageLocale } from '../../../lib/public/pageData'
 import { CSV_COLUMNS } from '../../../lib/public/exportCatalogue'
 import { DATA_MESSAGES } from '../../../lib/i18nData'
-import { siteOpenGraph } from '../../../lib/seo'
+import { sharePreview } from '../../../lib/seo'
 import s from '../../../components/research/research.module.css'
 import d from '../../../components/research/data.module.css'
 
@@ -24,7 +24,7 @@ export async function generateMetadata() {
     title: t.title,
     description: t.intro,
     robots: origin ? { index: true, follow: true } : { index: false, follow: false },
-    ...(url ? { alternates: { canonical: url }, openGraph: siteOpenGraph(locale, url) } : {}),
+    ...(url ? { alternates: { canonical: url }, ...sharePreview(locale, url) } : {}),
   }
 }
 
