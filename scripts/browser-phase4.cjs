@@ -65,6 +65,7 @@ async function run() {
       const scorecardQueries = []
       let d = detail(), saves = [], publication = 'published', publicationCalls = 0
       const failures = []
+      const passwordChanges = []
       const page = await ctx.newPage()
       page.on('pageerror', e => failures.push(e.message))
       await page.route('**/*', async route => {
@@ -76,6 +77,15 @@ async function run() {
             extraction_detail: {}, automatic_processing: false,
           })
           if (u.pathname.endsWith('/confirm_researcher_metadata')) return json(route, { ok: true })
+          if (u.pathname === '/auth/v1/token') {
+            const sent = req.postDataJSON()
+            if (sent.password !== 'first-password-1') return json(route, { code: 'invalid_credentials', msg: 'Invalid login credentials' }, 400)
+            return json(route, { access_token: 'synthetic-access-token-for-ui-only', refresh_token: 'synthetic', expires_in: 3600, token_type: 'bearer', user: { id: '11111111-1111-4111-8111-111111111111', email: sent.email } })
+          }
+          if (u.pathname === '/auth/v1/user') {
+            passwordChanges.push(req.postDataJSON()?.password)
+            return json(route, { id: '11111111-1111-4111-8111-111111111111', email: 'synthetic@example.invalid' })
+          }
           failures.push('unexpected database request: ' + u.pathname)
           return route.abort()
         }
@@ -133,6 +143,22 @@ async function run() {
       await page.getByRole('button',{name:a.done,exact:true}).click()
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
       await page.screenshot({path:'artifacts/ui/admin-'+lang+'.png',fullPage:true})
+      // Staff replace the first password an administrator gave them.
+      const pw = t.password
+      await page.getByRole('button', { name: pw.heading, exact: true }).click()
+      const current = page.getByLabel(pw.current, { exact: true }), next = page.getByLabel(pw.next(10), { exact: true }), again = page.getByLabel(pw.again, { exact: true })
+      const save = page.getByRole('button', { name: pw.submit, exact: true })
+      await current.fill('wrong-password-1'); await next.fill('second-password-2'); await again.fill('second-password-3'); await save.click()
+      await page.getByText(pw.mismatch, { exact: true }).waitFor()
+      await again.fill('second-password-2'); await save.click()
+      await page.getByText(pw.wrongCurrent, { exact: true }).waitFor()
+      assert.equal(passwordChanges.length, 0, 'nothing changes without the current password')
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'password panel fits viewport')
+      await page.screenshot({ path: 'artifacts/ui/admin-password-' + lang + '.png' })
+      await current.fill('first-password-1'); await save.click()
+      await page.getByText(pw.done, { exact: true }).waitFor()
+      assert.deepEqual(passwordChanges, ['second-password-2'])
+      await page.getByRole('button', { name: pw.close, exact: true }).click()
       // A public study offers a ready message for its sender: the public page
       // and the submission page, never anything private.
       const tell = page.locator('[data-section="tell-h"]')
