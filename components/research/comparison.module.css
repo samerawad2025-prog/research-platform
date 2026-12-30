@@ -25,7 +25,7 @@
 .studyTitle a { color: #fff; text-decoration: none; }
 .studyTitle a:hover { text-decoration: underline; text-underline-offset: .2em; }
 .studyMeta { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); margin: var(--space-2) 0 0; font-size: var(--text-sm); color: #cfdde5; }
-.studyMeta span + span::before { content: "·"; margin-inline-end: var(--space-2); color: var(--identity-light); }
+.studyMeta span:not(:last-child)::after { content: "·"; margin-inline-start: var(--space-2); color: var(--identity-light); }
 .toolbar { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: baseline; justify-content: space-between; margin-block-end: var(--space-5); }
 .scope { margin: 0; max-width: 62ch; font-size: var(--text-sm); line-height: 1.6; color: var(--ink-muted); }
 
