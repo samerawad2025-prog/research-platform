@@ -1,5 +1,9 @@
 # CURRENT_STATUS.md
 
+## About says who runs the platform today: 30 December 2026
+
+The founder confirmed that nobody else works on the platform yet; volunteers are part of the operating plan. About said it is run "by its founder and volunteers". It now says it is run by its founder and that volunteers are part of the plan, in English and Arabic. It invites no one and changes no volunteer role or onboarding.
+
 ## Study page: the links under the article: 29 December 2026 (PR 109)
 
 Reported by the founder from a phone. "Read the original research", under a study's plain-language article, linked to the page it sat on, so tapping it did nothing. It now opens the published file (PDF inline, Word as a download) and is left out when a study has no public file. The "View the source abstract" line under the article is replaced by an "Explained | Original abstract" switch at the top, and each "Ask this study" answer shows its supporting sentence from a small quote mark instead of a line of text under every point. The founder approved opening the PR from before and after pictures. No migration, permission, provider or cost change.
