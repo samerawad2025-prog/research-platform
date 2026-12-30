@@ -4097,8 +4097,15 @@ begin
     select pub.public_id, pub.e, p.id, p.year, nullif(btrim(p.degree_type), '') as degree,
            case when p.document_type in ('thesis', 'article') then p.document_type end as dtype,
            r.academic_unit_id as unit_id,
-           public_fold(concat_ws(' ', p.title, p.title_ar, p.abstract, p.abstract_ar,
-             (select string_agg(rr.full_name, ' ') from paper_researchers x join researchers rr on rr.id = x.researcher_id where x.paper_id = p.id))) as hay,
+           -- Only what the public record itself shows (public_record_fields),
+           -- so search can never reveal a private value by matching it.
+           case when v_q is not null then (
+             select public_fold(concat_ws(' ', f->>'title', f->>'title_ar', f->>'abstract', f->>'abstract_ar',
+               (select string_agg(x->>'name', ' ') from jsonb_array_elements(f->'authors') x),
+               f->>'supervisor_name', f->>'degree_type', f->>'year',
+               f#>>'{institution,name_en}', f#>>'{institution,name_ar}',
+               f#>>'{unit,name_en}', f#>>'{unit,name_ar}', f#>>'{unit,text}'))
+             from public_record_fields(p.id, pub.public_id, pub.e) f) end as hay,
            coalesce(nullif(btrim(p.title), ''), p.title_ar) as sort_title
     from pub join papers p on p.id = pub.id join paper_reviews r on r.paper_id = p.id
   ), matched as (

@@ -32,7 +32,10 @@ function setup() {
   const tmp = path.join(os.tmpdir(), 'm5-pre-schema.sql')
   fs.writeFileSync(tmp, execFileSync('git', ['show', `${BASE_REF}:supabase/schema.sql`], { cwd: ROOT, encoding: 'utf8' }))
   run(tmp)
-  for (const m of ['0011_manual_entry', '0012_submission_acceptance', '0013_linkedin_visibility_declared_authors', '0015_admin_review', '0016_public_research', '0016_public_research', '0017_activity_metrics', '0017_activity_metrics', '0018_ai_processing_agreement', '0019_gemini_free_tier_agreement', '0020_free_tier_full_document_agreement']) {
+  // The base schema already holds every earlier migration (older ones cannot
+  // be replayed over it: 0018 rejects the agreement row 0020 adds). Apply the
+  // new one twice to show it is idempotent.
+  for (const m of ['0024_search_public_fields', '0024_search_public_fields']) {
     run(path.join(ROOT, 'supabase/migrations', `${m}.sql`))
   }
 }
@@ -247,14 +250,26 @@ async function main() {
     approveLegacy(p1)
     const pid = pidOf(p1)
     const hit = (qq) => cat({ q: qq }).items.map((i) => i.public_id).includes(pid)
-    assert.ok(hit('malaria')); assert.ok(hit('MALARIA kassala')); assert.ok(!hit('malaria khartoum'))
+    assert.ok(hit('malaria')); assert.ok(hit('MALARIA kassala')); assert.ok(!hit('malaria gezira'))
     assert.ok(hit('الملاريا')); assert.ok(hit('الوقايه'), 'taa marbuta')
     assert.ok(hit('استراتيجيات'), 'hamza on alef folded'); assert.ok(hit('الْمَلَارِيَا'), 'harakat ignored')
     assert.ok(hit('Amna'), 'author names are searched')
-    assert.ok(!hit('private'), 'private contact details are not searched')
+    for (const secret of ['example.invalid', '900000', 'facebook', 'secret-token']) assert.ok(!hit(secret), `private value searched: ${secret}`)
+    assert.ok(!hit('private supervisor'), 'an article shows no supervisor, so it is not searched')
     const r = record(pid)
     assert.strictEqual(r.title_ar, 'الوقاية من الملاريا في كسلا', 'display text unchanged')
     assert.ok(hit('kassala ٢٠١٩'), 'Arabic-Indic digits in a query are folded')
+  })
+
+  await check('search: unit, supervisor, degree, year and university, only as the public record shows them', async () => {
+    const id = paper({ title: 'Sorghum Yields', faculty: 'Faculty of Agriculture', degree: 'MSc', year: 2018 })
+    approveLegacy(id)
+    const pid = pidOf(id), r = record(pid)
+    const hit = (qq) => cat({ q: qq }).items.map((i) => i.public_id).includes(pid)
+    const unit = r.unit.name_en || r.unit.text
+    for (const qq of [unit, 'private supervisor', 'msc 2018', 'sorghum agriculture']) assert.ok(hit(qq), qq)
+    if (r.institution) { assert.ok(hit(r.institution.name_en), 'university'); if (r.institution.name_ar) assert.ok(hit(r.institution.name_ar), 'university in Arabic') }
+    else assert.ok(!hit('university of khartoum'), 'an unverified university text is not shown, so not searched')
   })
 
   await check('filters, combined filters, counts and pagination are consistent and bounded', async () => {
