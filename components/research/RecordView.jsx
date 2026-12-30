@@ -85,7 +85,7 @@ export default function RecordView({ canAsk, record: r, citation, hasUrl, shareU
           </section>
         ))}
 
-        <KnowledgeReader publicId={r.public_id} canAsk={canAsk} />
+        <KnowledgeReader publicId={r.public_id} canAsk={canAsk} abstracts={{ en: r.abstract, ar: r.abstract_ar }} fulltext={r.fulltext || null} />
 
         {details.length > 0 && (
           <section id="research-details">
