@@ -1,5 +1,12 @@
 # CURRENT_STATUS.md
 
+## 2026-12-30: library search covers more of each record (open PR)
+
+Searching the university, a school or department, a supervisor, a degree or a
+year found nothing. Migration 0024 searches every one of those as the public
+page shows it. The code needs no change; the migration still has to be applied
+to production, with the founder's approval.
+
 ## About says who runs the platform today: 30 December 2026
 
 The founder confirmed that nobody else works on the platform yet; volunteers are part of the operating plan. About said it is run "by its founder and volunteers". It now says it is run by its founder and that volunteers are part of the plan, in English and Arabic. It invites no one and changes no volunteer role or onboarding.
