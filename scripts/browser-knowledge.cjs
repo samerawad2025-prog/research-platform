@@ -280,7 +280,7 @@ async function main(){
       const ab=ABOUT_MESSAGES[locale]
       await page.getByRole('contentinfo').getByRole('link',{name:ab.footerLink,exact:true}).click()
       await page.getByRole('heading',{name:ab.title,exact:true,level:1}).waitFor()
-      assert.deepEqual(await page.locator('h2').allTextContents(),[ab.whyTitle,ab.coversTitle,ab.howTitle,ab.whoTitle,ab.aiTitle,ab.meansTitle,ab.costTitle,INVITE_MESSAGES[locale].aboutTitle,ab.contactTitle])
+      assert.deepEqual(await page.locator('h2').allTextContents(),[ab.whyTitle,ab.coversTitle,ab.howTitle,ab.whoTitle,ab.aiTitle,ab.meansTitle,ab.costTitle,INVITE_MESSAGES[locale].aboutTitle,ab.visitsTitle,ab.contactTitle])
       assert.deepEqual(await page.locator('section[aria-labelledby="about-how"] li').allTextContents(),ab.how)
       const aboutMain=page.getByRole('main')
       assert.equal(await aboutMain.getByRole('link',{name:ab.submit,exact:true}).getAttribute('href'),'/submit')
