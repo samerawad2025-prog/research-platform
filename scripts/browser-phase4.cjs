@@ -52,7 +52,9 @@ async function run() {
     browser = await chromium.launch()
     mkdirSync('artifacts/ui', { recursive: true })
     for (const [lang, width] of [['en', 1280], ['ar', 390]]) {
-      const ctx = await browser.newContext({ viewport: { width, height: 900 } })
+      // The narrow run is a phone, so it gets the phone's email link.
+      const touch = width < 600
+      const ctx = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: touch, isMobile: touch })
       await ctx.addCookies([{ name: 'sarp_lang', value: lang, url: APP }])
       await ctx.addInitScript(() => {
         localStorage.setItem('sarp-admin-auth', JSON.stringify({
@@ -169,11 +171,24 @@ async function run() {
       const tell = page.locator('[data-section="tell-h"]')
       for (const href of await tell.locator('a').evaluateAll((links) => links.map((l) => l.getAttribute('href')))) {
         const sent = decodeURIComponent(href)
-        assert.match(sent, /^(https:\/\/wa\.me\/249900000000\?text=|mailto:sender@example\.invalid\?subject=)/)
+        assert.match(sent, /^(https:\/\/wa\.me\/249900000000\?text=|https:\/\/mail\.google\.com\/mail\/\?view=cm&fs=1&tf=cm&to=sender@example\.invalid&su=|mailto:sender@example\.invalid\?subject=)/)
         assert.ok(sent.includes(APP + PUBLIC) && sent.includes(APP + '/submit'), 'message links the public and submission pages')
         assert.ok(!sent.includes(TOKEN) && !sent.includes(PAPER) && !sent.includes('/confirm'), 'no private address in the message')
       }
-      assert.equal(await tell.locator('a').count(), 2)
+      // A computer gets Gmail and the mail program, a phone just its mail app.
+      assert.equal(await tell.locator('a').count(), touch ? 2 : 3)
+      await page.screenshot({ path: 'artifacts/ui/admin-tell-' + lang + '.png' })
+      if (!touch) {
+        // A message too long for a computer's mail link is copied instead.
+        await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: APP })
+        await tell.getByRole('button', { name: 'العربية', exact: true }).click()
+        const other = tell.getByRole('link', { name: t.review.tellOtherMail, exact: true })
+        assert.ok(!decodeURIComponent(await other.getAttribute('href')).includes('body='))
+        await other.click()
+        await tell.getByText(t.review.tellPaste, { exact: true }).waitFor()
+        assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await tell.locator('textarea').inputValue())
+        await tell.getByRole('button', { name: 'English', exact: true }).click()
+      }
       // Notes inside a full-text file are flagged above the decision.
       const notes = page.locator('[data-hidden-content]')
       assert.equal(await notes.count(), 0, 'no file check unless full text may be published')
@@ -252,7 +267,12 @@ async function run() {
       await page.getByRole('link', { name: t.queue.untitled, exact: true }).click()
       await page.getByText(t.review.followUp, { exact: true }).waitFor()
       const mail = await page.getByRole('link', { name: t.review.followUpEmail, exact: true }).getAttribute('href')
-      assert.equal(mail, 'mailto:synthetic.sender@example.invalid?subject=' + encodeURIComponent(t.review.followUpSubject))
+      const mailto = 'mailto:synthetic.sender@example.invalid?subject=' + encodeURIComponent(t.review.followUpSubject)
+      if (touch) assert.equal(mail, mailto)
+      else {
+        assert.equal(mail, 'https://mail.google.com/mail/?view=cm&fs=1&tf=cm&to=synthetic.sender%40example.invalid&su=' + encodeURIComponent(t.review.followUpSubject))
+        assert.equal(await page.getByRole('link', { name: t.review.tellOtherMail, exact: true }).getAttribute('href'), mailto)
+      }
       assert.equal(await page.getByRole('heading', { name: t.review.unconfirmedHeading, exact: true }).count(), 1)
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'follow-up notice fits viewport')
 

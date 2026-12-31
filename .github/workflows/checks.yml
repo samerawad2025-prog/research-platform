@@ -95,6 +95,9 @@ jobs:
       - name: Pilot scorecard (Phase 4 M2)
         run: node scripts/test-admin-scorecard.js
 
+      - name: Message to the sender of a published study (wording, Gmail and mail app links)
+        run: node scripts/test-author-message.js
+
       - name: Public research pages and files (Phase 3 M5)
         run: node scripts/test-public.js
 
