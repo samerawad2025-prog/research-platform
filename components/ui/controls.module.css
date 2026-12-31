@@ -150,7 +150,10 @@
 
 /* A request is in flight: a spinner beside the label. */
 .primary[data-busy="true"]::before,
-.secondary[data-busy="true"]::before {
+.secondary[data-busy="true"]::before,
+.ghost[data-busy="true"]::before,
+.danger[data-busy="true"]::before,
+.dangerSolid[data-busy="true"]::before {
   content: "";
   flex: none;
   inline-size: 1rem;
@@ -169,7 +172,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .primary[data-busy="true"]::before,
-  .secondary[data-busy="true"]::before {
+  .secondary[data-busy="true"]::before,
+  .ghost[data-busy="true"]::before,
+  .danger[data-busy="true"]::before,
+  .dangerSolid[data-busy="true"]::before {
     animation: none;
   }
 }

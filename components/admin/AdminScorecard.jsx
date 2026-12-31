@@ -4,10 +4,12 @@
 // (docs/pilot-kit.md). Administrators only; the server refuses anyone else.
 // Counts only. Measures the platform cannot observe are named, not guessed.
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../../lib/admin/adminClient'
 import { useAdmin, errorText } from './AdminProvider'
+import { ActionButton, Skeleton } from './ui'
 import s from './admin.module.css'
+import f from './feedback.module.css'
 
 const REVIEW = ['pending', 'needs_changes', 'reviewed', 'approved', 'declined', 'withdrawn']
 const EXTRACTION = ['completed', 'partial', 'failed', 'pending', 'processing']
@@ -47,17 +49,23 @@ export default function AdminScorecard() {
   const { t, locale } = useAdmin()
   const sc = t.scorecard
   const [draft, setDraft] = useState('')
-  const [since, setSince] = useState('')
+  // A new object on every Apply, so pressing it always reads again.
+  const [query, setQuery] = useState({ since: '' })
   const [res, setRes] = useState(null)
   const [loading, setLoading] = useState(true)
   const [copy, setCopy] = useState(null)
 
+  const latest = useRef(0)
+
   const load = useCallback(async () => {
+    const turn = ++latest.current
     setLoading(true)
     setCopy(null)
-    setRes(await api('GET', since ? `scorecard?${new URLSearchParams({ since })}` : 'scorecard'))
+    const next = await api('GET', query.since ? `scorecard?${new URLSearchParams({ since: query.since })}` : 'scorecard')
+    if (turn !== latest.current) return
+    setRes(next)
     setLoading(false)
-  }, [since])
+  }, [query])
   // eslint-disable-next-line react-hooks/set-state-in-effect -- loads from the server on mount
   useEffect(() => { load() }, [load])
 
@@ -78,23 +86,23 @@ export default function AdminScorecard() {
     <div>
       <h1 className={s.h1}>{sc.heading}</h1>
       <p className={s.lead}>{sc.intro}</p>
-      <form className={s.section} onSubmit={(e) => { e.preventDefault(); setSince(draft) }}>
+      <form className={s.section} onSubmit={(e) => { e.preventDefault(); setQuery({ since: draft }) }}>
         <div className={s.filters}>
           <label className={s.field}><span>{sc.since}</span>
             <input type="date" value={draft} onChange={(e) => setDraft(e.target.value)} aria-describedby="scorecard-since-hint" />
           </label>
         </div>
         <p id="scorecard-since-hint" className={s.muted}>{sc.sinceHint}</p>
-        <div className={s.row}><button className={s.primary} type="submit">{sc.apply}</button></div>
+        <div className={s.row}><ActionButton type="submit" className={s.primary} pending={loading && !!res} pendingLabel={sc.apply}>{sc.apply}</ActionButton></div>
       </form>
 
       <div aria-live="polite">
-        {loading && <p className={s.muted} role="status">{t.loading}</p>}
-        {res && !res.ok && !loading && <p role="alert" className={s.error}>{errorText(t, res)} <button className={s.link} onClick={load}>{t.retry}</button></p>}
+        {res && !res.ok && !loading && <p role="alert" className={s.error}>{errorText(t, res)} <button type="button" className={s.link} onClick={load}>{t.retry}</button></p>}
       </div>
+      {loading && !c && <Skeleton label={t.loading} rows={3} />}
 
-      {c && !loading && (
-        <>
+      {c && (
+        <div className={loading ? f.stale : undefined} aria-busy={loading || undefined}>
           <p className={s.muted}>{c.since ? sc.cohortSince(c.since) : sc.cohortAll} · {sc.snapshot(fmtDate(c.snapshot_at))}</p>
           {c.truncated && <p className={s.banner} role="note">{sc.truncated}</p>}
 
@@ -148,7 +156,7 @@ export default function AdminScorecard() {
             {/* Scrolls on its own, so it can be reached by keyboard. */}
             <div className={s.legal} tabIndex={0} role="group" aria-labelledby="sc-text"><pre>{text}</pre></div>
           </section>
-        </>
+        </div>
       )}
     </div>
   )

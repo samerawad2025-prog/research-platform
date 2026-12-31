@@ -3,14 +3,17 @@
 // Session, role and the confidentiality gate for the whole review area.
 // Nothing here grants anything: the server re-checks every request.
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useLocale } from '../LocaleProvider'
 import { ADMIN_MESSAGES } from '../../lib/i18nAdmin'
-import { api, authClient } from '../../lib/admin/adminClient'
+import { api, authClient, onSessionEnded } from '../../lib/admin/adminClient'
+import { clearAdminCache } from '../../lib/admin/adminCache'
 import s from './admin.module.css'
 import ChangePassword from './ChangePassword'
+import { ToastProvider, useToast } from './Toasts'
+import { ActionButton, Skeleton } from './ui'
 
 const Ctx = createContext(null)
 export function useAdmin() { return useContext(Ctx) }
@@ -18,6 +21,16 @@ export function useAdmin() { return useContext(Ctx) }
 export function errorText(t, res) {
   const r = res?.data?.reason
   return t.errors[r] || t.errors.generic
+}
+
+// Says once that the server stopped accepting this session, with the way back.
+function SessionWatch({ t, active, onSignIn }) {
+  const toast = useToast()
+  useEffect(() => {
+    if (!active) { toast.dismiss('session'); return }
+    return onSessionEnded(() => toast.show({ id: 'session', tone: 'error', text: t.sessionEnded, action: { label: t.feedback.signInAgain, onClick: onSignIn } }))
+  }, [active, toast, t, onSignIn])
+  return null
 }
 
 function SignIn({ t, onDone }) {
@@ -48,7 +61,7 @@ function SignIn({ t, onDone }) {
           <input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} dir="ltr" />
         </label>
         {msg && <p role="alert" className={s.error}>{msg}</p>}
-        <button className={s.primary} type="submit" disabled={busy || !email || !password}>{busy ? t.signIn.working : t.signIn.submit}</button>
+        <ActionButton type="submit" className={s.primary} pending={busy} pendingLabel={t.signIn.working} disabled={!email || !password}>{t.signIn.submit}</ActionButton>
       </form>
     </section>
   )
@@ -64,7 +77,7 @@ function Gate({ t, locale, onDone, signOut }) {
     api('GET', 'confidentiality').then((r) => { if (live) setState({ loading: false, res: r }) })
     return () => { live = false }
   }, [])
-  if (state.loading) return <p className={s.muted} role="status">{t.loading}</p>
+  if (state.loading) return <Skeleton label={t.loading} rows={1} />
   const v = state.res?.data?.version
   if (!state.res.ok) return <section className={s.card}><p role="alert" className={s.error}>{errorText(t, state.res)}</p></section>
   if (!v) {
@@ -100,7 +113,7 @@ function Gate({ t, locale, onDone, signOut }) {
       </div>
       {msg && <p role="alert" className={s.error}>{msg}</p>}
       <div className={s.row}>
-        <button className={s.primary} onClick={agree} disabled={busy}>{busy ? t.confidentiality.working : t.confidentiality.submit}</button>
+        <ActionButton className={s.primary} pending={busy} pendingLabel={t.confidentiality.working} onClick={agree}>{t.confidentiality.submit}</ActionButton>
         <button className={s.secondary} onClick={signOut}>{t.confidentiality.signOut}</button>
       </div>
     </section>
@@ -114,13 +127,17 @@ export default function AdminProvider({ children }) {
   const [me, setMe] = useState(null)
   const [account, setAccount] = useState(null)
   const [changing, setChanging] = useState(false)
+  const owner = useRef(null)
 
   const load = useCallback(async () => {
     const c = authClient()
     if (!c) { setPhase('unavailable'); return }
     const { data } = await c.auth.getSession()
     if (!data?.session) { setPhase('signedout'); return }
-    setAccount(data.session.user?.email || null)
+    const email = data.session.user?.email || null
+    if (owner.current && owner.current !== email) clearAdminCache()
+    owner.current = email
+    setAccount(email)
     const r = await api('GET', 'me')
     if (r.status === 401) { await c.auth.signOut(); setPhase('signedout'); return }
     if (r.status === 404) { setPhase('unavailable'); return }
@@ -137,6 +154,7 @@ export default function AdminProvider({ children }) {
   const signOut = useCallback(async () => {
     const c = authClient()
     if (c) await c.auth.signOut()
+    clearAdminCache()
     setMe(null); setChanging(false); setPhase('signedout')
   }, [])
 
@@ -144,7 +162,7 @@ export default function AdminProvider({ children }) {
 
   const pathname = usePathname()
   let body
-  if (phase === 'loading') body = <p className={s.muted} role="status">{t.loading}</p>
+  if (phase === 'loading') body = <Skeleton label={t.loading} rows={2} />
   else if (phase === 'signedout') body = <SignIn t={t} onDone={load} />
   else if (phase === 'unavailable') body = <section className={s.card}><h1 className={s.h1}>{t.unavailable.heading}</h1><p>{t.unavailable.body}</p></section>
   else if (phase === 'forbidden') body = <section className={s.card}><h1 className={s.h1}>{t.forbidden.heading}</h1><p>{t.forbidden.body}</p><button className={s.secondary} onClick={signOut}>{t.nav.signOut}</button></section>
@@ -153,6 +171,8 @@ export default function AdminProvider({ children }) {
 
   return (
     <Ctx.Provider value={value}>
+      <ToastProvider t={t}>
+      <SessionWatch t={t} active={phase === 'ready'} onSignIn={signOut} />
       <div className={s.wrap} data-admin-area>
         {phase === 'ready' && me && (
           <nav className={s.nav} aria-label={t.areaName}>
@@ -168,6 +188,7 @@ export default function AdminProvider({ children }) {
         {phase === 'ready' && changing && <ChangePassword t={t} email={account} onClose={() => setChanging(false)} />}
         {body}
       </div>
+      </ToastProvider>
     </Ctx.Provider>
   )
 }
