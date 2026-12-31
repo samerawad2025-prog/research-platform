@@ -37,3 +37,54 @@ A new study gets a drawing on its own. A photograph is only added by a person, a
 | `africa-night` | Africa at night | [NASA Earth Observatory, Black Marble 2016](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps), NASA imagery, credit requested; drawn as a globe by `scripts/card-art/globe.py` |
 
 The drawings are original to this project.
+
+## Link previews
+
+What WhatsApp and other services show for a shared link. They do not use the pictures
+above: every preview is a real photograph of the subject, with its caption and credit, over
+white (the layout of a figure in a journal). Type: STIX Two and Noto Naskh Arabic for titles, Source Sans 3
+for details (all SIL Open Font License, `assets/fonts/OFL-*.txt`).
+
+- A study: drawn on request at `/research/<id>/share.jpg` with its type, year, institution,
+  title, authors and whether the full text is there (`lib/public/shareCard.js`,
+  `lib/public/ogDraw.jsx`). Raise `CARD_DESIGN` when the drawing changes. It is sent as
+  JPEG (through `sharp`) because a photograph in PNG passes WhatsApp's 600 KB limit.
+- The home, submission and library pages, and every other page (the home picture):
+  `public/share/*.jpg`, drawn from `SHARE_CARDS` in `lib/i18nInvite.js` by
+  `NODE_PATH=... node scripts/share-art/render.cjs` (needs Playwright). Then put the printed
+  `SHARE_VERSION` in `lib/seo.js`; `node scripts/test-invite.js` checks it.
+
+### Preview photographs
+
+A study's photograph follows its subject (`lib/public/sharePhotos.js`). The founder's rule
+(31 December 2026): pictures carry Sudan or research, never generic stock photography. A title
+no subject rule matches shows the bookshelf. The files are `assets/share-photos/*.jpg`, cut by
+`scripts/share-art/photos.py`. The only changes are the crop and, on hazy pictures, a little
+contrast. Each caption names the author and licence.
+
+The rules above apply (no recognisable people, no logos, no crest), with one addition: CC BY-SA
+photographs are allowed here. The credit and licence are drawn on the picture, and the cropped
+photograph stays under that licence for anyone who reuses it.
+
+| File | Picture | Source, author and licence |
+|---|---|---|
+| `books` | Bound volumes on a shelf (home page, and any other subject) | [Buchregal 18 jh italien](https://commons.wikimedia.org/wiki/File:Buchregal_18_jh_italien.jpg), Zintosch7, CC BY-SA 4.0 |
+| `office` | A research director’s office, Khartoum, about 1920 (submission page) | [Wellcome V0029339](https://commons.wikimedia.org/wiki/File:Wellcome_Tropical_Research_Laboratories,_Khartoum;_office_us_Wellcome_V0029339.jpg), Wellcome Collection, CC BY 4.0 |
+| `catalog` | A card catalogue, 2011 (library page) | [Commons file](https://commons.wikimedia.org/wiki/File:2011_Library_of_Congress_USA_5466194725_card_catalog.jpg), Ted Eytan, CC BY-SA 2.0 |
+| `finance` | The Bank of Sudan on a one-pound note, 1987 (insurance, finance) | [Sudan 1 pound 1987 reverse](https://commons.wikimedia.org/wiki/File:Sudan_1_pound_1987_reverse.jpg), Bank of Sudan, public domain |
+| `port` | Port Sudan harbour, 2008 (African economies) | [PortSudan center harbour](https://commons.wikimedia.org/wiki/File:PortSudan_center_harbour.jpg), Bertramz, CC BY 3.0 |
+| `lab` | A research laboratory in Khartoum, about 1920 (health) | [Wellcome V0029341](https://commons.wikimedia.org/wiki/File:Wellcome_Tropical_Research_Laboratories,_Khartoum;_main_labo_Wellcome_V0029341.jpg), Wellcome Collection, CC BY 4.0 |
+| `fields` | Irrigated crop basins in Sudan, 2026 (agriculture) | [Commons file](https://commons.wikimedia.org/wiki/File:Organized_green_crop_basins_under_sunlight_Sudan.jpg), Hosam Badraldin, CC BY-SA 4.0 |
+| `nile` | The two Niles at Khartoum, 7 April 2005 (environment) | [iss010e23451](https://images.nasa.gov/details/iss010e23451), NASA, International Space Station |
+| `dam` | Merowe Dam, 2008 (energy, engineering) | [Merowedam](https://commons.wikimedia.org/wiki/File:Merowedam.jpg), Sudani, public domain |
+| `night` | Khartoum at night from orbit, 2020 (computing) | [iss064e004061](https://images.nasa.gov/details/iss064e004061), NASA, International Space Station |
+| `palace` | The Palace from across the Blue Nile, 1936 (law) | [Commons file](https://commons.wikimedia.org/wiki/File:Sudan_Khartoum_Palace_from_across_Blue_Nile_1936.jpg), Matson Photo Service (Library of Congress), public domain |
+| `classroom` | A repaired classroom, Sudan, 2016 (education) | [Classroom, before and after](https://commons.wikimedia.org/wiki/File:Classroom,_before_and_after,_in_Sudan.jpg), Mohamed Elnourani, CC BY-SA 4.0 |
+| `brickyard` | Brickworks on Tuti Island, Khartoum, 2016 (industry) | [BrickMaking Tuti Island](https://commons.wikimedia.org/wiki/File:BrickMaking-TutiIslandKhartoumSudan_RomanDeckert07022016-02.jpg), Roman Deckert, CC BY-SA 4.0 |
+
+NASA's pictures are generally free of copyright and ask to be credited; they may not be
+used to suggest that NASA endorses anything, and its logo is not used here.
+
+The two Wellcome photographs are the CC BY 4.0 copies that Wellcome released to Wikimedia
+Commons. Wellcome's catalogue now marks the same pictures "in copyright"; a Creative Commons
+licence already granted cannot be withdrawn, and the pictures are about a century old.

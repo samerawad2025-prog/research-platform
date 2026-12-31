@@ -7,6 +7,7 @@
 
 import { siteOrigin } from '../../../lib/public/server'
 import { pageLocale } from '../../../lib/public/pageData'
+import { sharePreview } from '../../../lib/seo'
 import { qrPath } from '../../../lib/public/qr'
 import { CONTACT_EMAIL, CONTACT_PHONE } from '../../../lib/i18n'
 import { FLYER, INVITE_MESSAGES } from '../../../lib/i18nInvite'
@@ -17,9 +18,15 @@ import s from './flyer.module.css'
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata() {
-  const t = INVITE_MESSAGES[await pageLocale()]
+  const locale = await pageLocale()
+  const t = INVITE_MESSAGES[locale]
   // A print copy of the invitation; /submit and /about are the pages to index.
-  return { title: t.pageTitle, description: t.intro, robots: { index: false, follow: true } }
+  // Shared, it shows the submission picture under its own title.
+  const share = siteOrigin() ? sharePreview(locale, `${siteOrigin()}/submit/flyer`, 'submit') : null
+  return {
+    title: t.pageTitle, description: t.intro, robots: { index: false, follow: true },
+    ...(share ? { openGraph: { ...share.openGraph, title: t.pageTitle }, twitter: { ...share.twitter, title: t.pageTitle } } : {}),
+  }
 }
 
 function Column({ lang }) {
