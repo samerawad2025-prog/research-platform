@@ -1,43 +1,64 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { api } from '../../lib/admin/adminClient'
+import { queueView, saveQueueView, readQueue, writeQueue } from '../../lib/admin/adminCache'
 import { useAdmin, errorText } from './AdminProvider'
 import { RecentlyDeleted } from './AdminDeletion'
+import { ActionButton, Skeleton } from './ui'
 import s from './admin.module.css'
+import f from './feedback.module.css'
 
 const PAGE = 25
 const STATUSES = ['pending', 'needs_changes', 'reviewed', 'approved', 'declined', 'withdrawn']
+const EMPTY = { status: '', institution: '', confirmed: '', q: '' }
+// An archived submission is settled, not a problem: its chip stays neutral.
+const statusChip = (status) => ({ approved: s.chipOk, declined: s.chipBad, withdrawn: '' }[status] ?? s.chipWarn)
 
 export default function AdminQueue() {
   const { me, t, locale } = useAdmin()
   const q = t.queue
-  const [draft, setDraft] = useState({ status: '', institution: '', confirmed: '', q: '' })
-  const [applied, setApplied] = useState(draft)
-  const [offset, setOffset] = useState(0)
+  // Coming back to the list keeps the filters and shows the last answer at
+  // once; a fresh one is always fetched.
+  const [draft, setDraft] = useState(() => queueView().draft)
+  const [applied, setApplied] = useState(() => queueView().applied)
+  const [offset, setOffset] = useState(() => queueView().offset)
   const [institutions, setInstitutions] = useState([])
-  const [res, setRes] = useState(null)
+  const [answer, setAnswer] = useState(null) // { key, data }
+  const [failure, setFailure] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [pressed, setPressed] = useState('')
+  const latest = useRef(0)
+  const key = JSON.stringify([applied, offset])
   // On a phone the filters are folded away so the submissions come first.
   const [showFilters, setShowFilters] = useState(false)
 
   useEffect(() => { api('GET', 'institutions').then((r) => r.ok && setInstitutions(r.data)) }, [])
 
   const load = useCallback(async () => {
-    setLoading(true)
+    const turn = ++latest.current
+    setLoading(true); setFailure(null)
     const p = new URLSearchParams({ limit: String(PAGE), offset: String(offset) })
     for (const [k, v] of Object.entries(applied)) if (v) p.set(k, v)
-    setRes(await api('GET', `queue?${p}`))
+    const res = await api('GET', `queue?${p}`)
+    // A slower, older answer never replaces a newer one.
+    if (turn !== latest.current) return
+    if (res.ok) { writeQueue(key, res.data); setAnswer({ key, data: res.data }) } else setFailure(res)
     setLoading(false)
-  }, [applied, offset])
+  }, [applied, offset, key])
   // eslint-disable-next-line react-hooks/set-state-in-effect -- loads from the server on mount
   useEffect(() => { load() }, [load])
+  useEffect(() => { saveQueueView({ draft, applied, offset }) }, [draft, applied, offset])
 
   const fmt = (d) => (d ? new Date(d).toLocaleDateString(locale === 'ar' ? 'ar-SD-u-nu-latn' : 'en-GB') : '')
   const name = (i) => (locale === 'ar' && i.name_ar) || i.name_en
-  const items = res?.ok ? res.data.items : []
-  const total = res?.ok ? res.data.total : 0
+  const cached = readQueue(key)
+  const shown = answer?.key === key ? answer.data : cached || answer?.data || null
+  // The list on screen belongs to the previous filters until the new one arrives.
+  const stale = !!shown && loading && answer?.key !== key && !cached
+  const items = shown?.items || []
+  const total = shown?.total || 0
   const isVol = me.role === 'volunteer'
   const activeFilters = Object.values(applied).filter(Boolean).length
 
@@ -48,7 +69,7 @@ export default function AdminQueue() {
       <button type="button" className={s.filterToggle} aria-expanded={showFilters} aria-controls="queue-filters" onClick={() => setShowFilters((x) => !x)}>
         {q.filters}{activeFilters > 0 && ` (${activeFilters})`}
       </button>
-      <form id="queue-filters" className={`${s.section} ${showFilters ? '' : s.folded}`} aria-label={q.filters} onSubmit={(e) => { e.preventDefault(); setOffset(0); setApplied(draft); setShowFilters(false) }}>
+      <form id="queue-filters" className={`${s.section} ${showFilters ? '' : s.folded}`} aria-label={q.filters} onSubmit={(e) => { e.preventDefault(); setPressed('apply'); setOffset(0); setApplied({ ...draft }); setShowFilters(false) }}>
         <div className={s.filters}>
           <label className={s.field}><span>{q.status}</span>
             <select value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value })}>
@@ -74,19 +95,19 @@ export default function AdminQueue() {
           </label>
         </div>
         <div className={s.row}>
-          <button className={s.primary} type="submit">{q.apply}</button>
-          <button className={s.secondary} type="button" onClick={() => { const z = { status: '', institution: '', confirmed: '', q: '' }; setDraft(z); setApplied(z); setOffset(0) }}>{q.reset}</button>
+          <ActionButton type="submit" className={s.primary} pending={loading && pressed === 'apply'} pendingLabel={q.apply}>{q.apply}</ActionButton>
+          <ActionButton className={s.secondary} pending={loading && pressed === 'reset'} pendingLabel={q.reset} onClick={() => { setPressed('reset'); setDraft(EMPTY); setApplied({ ...EMPTY }); setOffset(0) }}>{q.reset}</ActionButton>
         </div>
       </form>
 
       <div aria-live="polite">
-        {loading && <p className={s.muted} role="status">{t.loading}</p>}
-        {res && !res.ok && <p role="alert" className={s.error}>{errorText(t, res)} <button className={s.link} onClick={load}>{t.retry}</button></p>}
-        {res?.ok && !loading && <p className={s.muted}>{q.count(items.length, total)}</p>}
-        {res?.ok && !loading && items.length === 0 && <p>{isVol ? q.emptyVolunteer : q.empty}</p>}
+        {failure && <p role="alert" className={s.error}>{errorText(t, failure)} <button type="button" className={s.link} onClick={load}>{t.retry}</button></p>}
+        {shown && !stale && <p className={s.muted}>{q.count(items.length, total)}</p>}
+        {shown && !stale && !loading && items.length === 0 && <p>{isVol ? q.emptyVolunteer : q.empty}</p>}
       </div>
+      {!shown && loading && <Skeleton label={t.loading} rows={4} />}
 
-      <ul className={s.list}>
+      <ul className={`${s.list} ${stale ? f.stale : ''}`} aria-busy={loading || undefined}>
         {items.map((it) => (
           <li key={it.paper_id} className={s.item}>
             <Link href={`/admin/review/${it.paper_id}`} className={s.bidi}>{it.title || it.title_ar || q.untitled}</Link>
@@ -96,11 +117,9 @@ export default function AdminQueue() {
               <span>{it.institution?.id ? name(it.institution) : q.institutionUnresolved}</span>
             </div>
             <div className={s.chips}>
-              <span className={`${s.chip} ${it.status === 'approved' ? s.chipOk : it.status === 'declined' || it.status === 'withdrawn' ? s.chipBad : s.chipWarn}`}>{t.status[it.status]}</span>
+              <span className={`${s.chip} ${statusChip(it.status)}`}>{t.status[it.status]}</span>
               <span className={s.chip}>{it.states.confirmed ? t.states.confirmed : q.confirmedNo}</span>
               {it.follow_up && <span className={`${s.chip} ${s.chipBad}`}>{q.notRead}</span>}
-              
-              {it.states.publication_approved && <span className={`${s.chip} ${s.chipOk}`}>{t.states.publication_approved}</span>}
               {it.status === 'approved' && !it.states.publication_approved && <span className={`${s.chip} ${s.chipBad}`}>{q.changedSinceApproval}</span>}
               {it.withdrawn && it.status !== 'withdrawn' && <span className={`${s.chip} ${s.chipBad}`}>{q.withdrawn}</span>}
               {it.embargo_until && <span className={s.chip}>{q.embargo(it.embargo_until)}</span>}
@@ -111,10 +130,10 @@ export default function AdminQueue() {
           </li>
         ))}
       </ul>
-      {res?.ok && total > PAGE && (
+      {shown && total > PAGE && (
         <div className={s.pager}>
-          <button className={s.secondary} disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE))}>{q.previous}</button>
-          <button className={s.secondary} disabled={offset + PAGE >= total} onClick={() => setOffset(offset + PAGE)}>{q.next}</button>
+          <ActionButton className={s.secondary} pending={loading && pressed === 'previous'} pendingLabel={q.previous} disabled={offset === 0 || loading} onClick={() => { setPressed('previous'); setOffset(Math.max(0, offset - PAGE)) }}>{q.previous}</ActionButton>
+          <ActionButton className={s.secondary} pending={loading && pressed === 'next'} pendingLabel={q.next} disabled={offset + PAGE >= total || loading} onClick={() => { setPressed('next'); setOffset(offset + PAGE) }}>{q.next}</ActionButton>
         </div>
       )}
       {me.role === 'administrator' && <div className={s.recentWrap}><RecentlyDeleted t={t} locale={locale} onChanged={load} /></div>}

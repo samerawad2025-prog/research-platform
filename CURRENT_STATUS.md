@@ -8,6 +8,22 @@ CC0 on /research/data; abstracts and documents are not. Vercel Web Analytics is
 enabled and loads in production only, never on /confirm or /admin, with query
 strings dropped (`lib/public/visits.js`). About says so in both languages.
 
+## Admin actions answer where you press: 31 December 2026
+
+Reported by the founder from a phone: pressing Approve seemed to do nothing. The
+approval had saved, but the only sign was a small line under the buttons, and
+new content pushed those buttons off screen. The pressed button now shows that
+it is saving, the status above it changes in place, and a short message
+confirms it. When no proper answer comes back from a decision, the record is
+read again before anything is claimed. Declining or archiving a public study,
+making an institution not eligible and removing a public article ask first. An
+archived study can be reopened (no button did that before), a refused approval
+says what is missing, and volunteers can open the details and reach the
+recommendation form. The review list reappears at once when you go back to it.
+Two labels changed: "Edit" is now "Show details", and the status "Withdrawn"
+reads "Archived". The founder approved opening the PR from before and after
+pictures. No migration, permission, provider or cost change.
+
 ## 2026-12-30: library search covers more of each record
 
 PR 114 is merged and migration 0024 is applied to production (founder approval,

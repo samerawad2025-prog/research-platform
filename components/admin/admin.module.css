@@ -33,6 +33,8 @@
 .tabOn { background: var(--identity-navy); border-color: var(--identity-navy); color: var(--on-navy); font-weight: 600; }
 .link { background: none; border: 0; color: var(--accent); font: inherit; font-size: var(--text-sm); text-decoration: underline; cursor: pointer; min-height: 44px; padding: 0 var(--space-1); }
 button:disabled { opacity: 0.55; cursor: not-allowed; }
+/* A button that is working stays fully visible: it is showing progress. */
+.wrap button[data-busy='true'] { opacity: 1; cursor: progress; }
 .wrap :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .error { color: var(--danger); background: var(--danger-surface); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); margin: 0; font-size: var(--text-sm); }
 .ok { color: var(--accent-strong); font-size: var(--text-sm); margin: 0; }

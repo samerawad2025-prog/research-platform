@@ -102,8 +102,10 @@ async function run() {
         if (u.pathname === '/api/admin/queue') return json(route, { total: 1, items: [{ paper_id: PAPER, submitted_at: '2026-01-01', title: null, status: 'pending', states: { confirmed: false }, institution: {}, follow_up: true }] })
         if (u.pathname.endsWith('/decision')) {
           saves.push(req.postDataJSON())
-          d = detail(saves.at(-1).decision, 'r' + (saves.length + 1))
-          return json(route, { ok: true })
+          const wanted = saves.at(-1).decision
+          d = detail(wanted === 'reopen' ? 'pending' : wanted, 'r' + (saves.length + 1))
+          await wait(700) // long enough to see the pressed button working
+          return json(route, { ok: true, status: d.review.status, revision: d.revision })
         }
         if (u.pathname === '/api/knowledge') {
           const b=req.postDataJSON()
@@ -129,8 +131,11 @@ async function run() {
       const t = ADMIN_MESSAGES[lang]
       await page.goto(APP + '/admin/review/' + PAPER)
       const a = REVIEW_ACTIONS[lang]
-      const approve = page.getByRole('button',{name:a.approve,exact:true})
-      await approve.waitFor()
+      // The phone bar repeats the forward step once the card has scrolled away.
+      const approve = page.getByRole('button',{name:a.approve,exact:true}).first()
+      const busy = page.locator('[data-section="decision"] button[aria-busy="true"]')
+      await page.getByRole('link',{name:t.review.publicLinkOpen,exact:true}).waitFor()
+      assert.equal(await approve.count(),0,'an approved record does not offer Approve again')
       assert.equal(await page.getByRole('combobox').count(),0,'default view has no dropdowns')
       assert.equal(await page.getByRole('textbox').count(),0,'default view has no text inputs')
       assert.equal(await page.getByText(t.review.notNotified,{exact:true}).count(),0)
@@ -186,27 +191,35 @@ async function run() {
       assert.equal(saves.length,0)
       await page.getByRole('button',{name:a.archive,exact:true}).click()
       await page.getByRole('button',{name:a.confirm,exact:true}).click()
+      await busy.first().waitFor() // the pressed button says it is working
       await page.getByText(a.saved.withdrawn,{exact:true}).waitFor()
       assert.equal(saves[0].decision,'withdrawn')
       assert.equal(saves[0].expectedRevision,'r1')
+      // Archived is not a dead end: it is reopened, then approved.
+      await page.getByRole('heading',{name:t.status.withdrawn,exact:true}).waitFor()
+      await page.getByRole('button',{name:a.reopen,exact:true}).first().click()
+      await page.getByText(a.saved.reopen,{exact:true}).waitFor()
+      assert.equal(saves[1].decision,'reopen')
       await approve.click()
+      await busy.first().waitFor()
       await page.getByText(a.saved.approved,{exact:true}).waitFor()
-      assert.equal(saves.length,2)
-      assert.equal(saves[1].decision,'approved')
+      await page.getByRole('heading',{name:t.status.approved,exact:true}).waitFor()
+      assert.equal(saves.length,3)
+      assert.equal(saves[2].decision,'approved')
       await page.getByRole('button',{name:a.decline,exact:true}).click()
       await page.getByRole('button',{name:a.confirm,exact:true}).click()
       await page.getByText(a.saved.declined,{exact:true}).waitFor()
-      assert.equal(saves[2].decision,'declined')
+      assert.equal(saves[3].decision,'declined')
       assert.equal(await page.getByText(t.review.notNotified,{exact:true}).count(),0)
       // Depositor authority and file selection appear only when approval needs them.
-      d=detail('submitted','r4');d.submitter.claimed_role='authorized_depositor'
+      d=detail('pending','r4');d.submitter.claimed_role='authorized_depositor'
       await page.reload();await approve.waitFor();await approve.click()
       await page.getByRole('textbox',{name:a.authorityPrompt,exact:true}).waitFor()
-      assert.equal(saves.length,3,'authority is never assumed by clicking Approve')
-      d=detail('submitted','r5');d.evidence.setting='record_abstract_fulltext'
+      assert.equal(saves.length,4,'authority is never assumed by clicking Approve')
+      d=detail('pending','r5');d.evidence.setting='record_abstract_fulltext'
       await page.reload();await approve.waitFor();await approve.click()
       await page.getByRole('button',{name:a.useOriginal,exact:true}).waitFor()
-      assert.equal(saves.length,3,'original file is never selected without review')
+      assert.equal(saves.length,4,'original file is never selected without review')
       // A disabled catalogue never claims an eligible record is public.
       d = detail('approved', 'r3', false)
       await page.reload()
@@ -216,7 +229,7 @@ async function run() {
       assert.equal(await page.getByText(t.review.publicLinkOff, { exact: true }).isVisible(), true)
 
       // A file we could not read: flagged in the queue, with a way to reach the sender.
-      d = detail('submitted', 'r7')
+      d = detail('pending', 'r7')
       d.follow_up = true
       d.states.confirmed = false
       d.submitter.email = 'synthetic.sender@example.invalid'
