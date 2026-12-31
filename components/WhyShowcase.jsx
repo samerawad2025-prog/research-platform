@@ -94,7 +94,7 @@ export default function WhyShowcase({ locale, reasons, words: d, label, siteUrl 
     <div
       ref={root}
       className={styles.showcase}
-      data-armed={motion || undefined}
+      data-armed={(motion && 'IntersectionObserver' in window) || undefined}
       data-seen={seen || undefined}
       data-running={running || undefined}
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(true)}
@@ -113,14 +113,13 @@ export default function WhyShowcase({ locale, reasons, words: d, label, siteUrl 
             id={`${id}-tab-${i}`}
             aria-controls={`${id}-panel-${i}`}
             aria-selected={i === active}
-            aria-labelledby={`${id}-name-${i}`}
-            aria-describedby={`${id}-text-${i}`}
+            aria-labelledby={`${id}-name-${i} ${id}-text-${i}`}
             tabIndex={i === active ? 0 : -1}
             className={styles.tab}
             onClick={() => choose(i)}
           >
             <TabIcon index={i} />
-            <span className={styles.tabName} id={`${id}-name-${i}`}>{r.heading}</span>
+            <span className={styles.tabName} id={`${id}-name-${i}`}>{r.heading}</span>{' '}
             <span className={styles.tabText} id={`${id}-text-${i}`}>{r.text}</span>
             {i === active && (
               motion && playing
@@ -130,6 +129,12 @@ export default function WhyShowcase({ locale, reasons, words: d, label, siteUrl 
           </button>
         ))}
       </div>
+
+      <noscript>
+        <ul className={styles.noScript}>
+          {reasons.map((r) => <li key={r.heading}><strong>{r.heading}.</strong> {r.text}</li>)}
+        </ul>
+      </noscript>
 
       <div className={styles.stage}>
         <Confluence className={styles.art} />
@@ -203,10 +208,10 @@ function CitedPicture({ d, siteUrl, year, format, onFormat }) {
     institution: { name_en: 'Your university' },
   }
   const url = siteUrl ? `${siteUrl}/research/…` : null
-  // The export files also carry the link and department; the preview keeps
-  // them short enough to read on a phone.
-  const short = { ...example, unit: null }
-  const text = { plain: citationText(example, url), bibtex: bibtex(short, null).trim(), ris: ris(short, null).replace(/\r/g, '').trim() }
+  // The export files show every field a real download has; only the link is
+  // shortened so the lines stay readable on a phone.
+  const fileUrl = url && 'https://…/research/…'
+  const text = { plain: citationText(example, url), bibtex: bibtex(example, fileUrl).trim(), ris: ris(example, fileUrl).replace(/\r/g, '').trim() }
   const names = { plain: d.plain, bibtex: 'BibTeX', ris: 'RIS' }
   return (
     <>

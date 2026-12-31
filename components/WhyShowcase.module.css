@@ -7,6 +7,7 @@
   flex-direction: column;
   gap: var(--space-3);
   margin-block: var(--space-5) var(--space-5);
+  container-type: inline-size;
 }
 
 /* ---------- the four reasons ---------- */
@@ -15,6 +16,13 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.375rem;
+}
+
+/* With large text settings four in a row would not fit: two by two. */
+@container (max-width: 17rem) {
+  .tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .tab {
@@ -119,6 +127,13 @@
 @keyframes fill {
   from { scale: 0 1; }
   to { scale: 1 1; }
+}
+
+.noScript {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--ink-muted);
+  line-height: var(--leading-body);
 }
 
 /* ---------- the stage ---------- */
@@ -350,8 +365,10 @@
 }
 
 .query {
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--ink);
   font-size: var(--text-sm);
 }
@@ -445,9 +462,9 @@
 }
 
 .segmented button {
-  min-height: 2.25rem;
+  min-height: 2.75rem;
   padding: 0 var(--space-4);
-  border: 0;
+  border: 1px solid transparent;
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--ink-muted);
@@ -459,6 +476,7 @@
 }
 
 .segmented button[aria-pressed="true"] {
+  border-color: var(--accent);
   background: var(--surface-raised);
   color: var(--identity-navy);
   box-shadow: var(--shadow-contact);
@@ -719,13 +737,19 @@
 
 .filled {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .filled.lines {
   flex: 1;
+}
+
+@container (max-width: 17rem) {
+  .fields div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-block: var(--space-2);
+  }
 }
 
 .tick {

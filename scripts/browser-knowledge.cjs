@@ -251,12 +251,12 @@ async function main(){
       // One tab per reason; choosing one shows its picture and keeps it.
       const why=page.locator('section[aria-labelledby="home-why"]')
       assert.equal(await why.getByRole('tab').count(),lm.reasons.length)
-      await why.getByRole('tab',{name:lm.reasons[1].heading,exact:true}).click()
-      assert.equal(await why.getByRole('tab',{name:lm.reasons[1].heading,exact:true}).getAttribute('aria-selected'),'true')
+      await why.getByRole('tab',{name:lm.reasons[1].heading}).click()
+      assert.equal(await why.getByRole('tab',{name:lm.reasons[1].heading}).getAttribute('aria-selected'),'true')
       await why.getByRole('button',{name:'BibTeX',exact:true}).click()
       await why.getByText('@mastersthesis').waitFor()
       await why.getByRole('button',{name:lm.demo.play,exact:true}).waitFor()
-      await why.getByRole('tab',{name:lm.reasons[2].heading,exact:true}).click()
+      await why.getByRole('tab',{name:lm.reasons[2].heading}).click()
       await why.getByRole('radio',{name:lm.demo.fullText,exact:true}).check()
       // The hero describes the public library, the newest public studies are
       // listed, and "How it works" goes on to the team check and the public page.
