@@ -1,5 +1,9 @@
 # Phase 3 release runbook
 
+## Volunteer confidentiality Version 1: 31 December 2026
+
+The founder approved the new wording on 31 December 2026. It is not switched on. Order: merge and deploy; apply `supabase/migrations/0025_volunteer_confidentiality_v1.sql` (one inactive row, so either order is safe); then, only on the founder's separate yes, switch it on with the statement in Stage F, step 5.
+
 ## Version 5 combined consent: 18 November 2026
 
 The founder requested one checkbox for submission and reader/article consent. [Version 5 release notes](legal/submission-v5-release.md) describe the prospective change. It supersedes the earlier two-checkbox presentation for new V5 submissions only.
@@ -307,7 +311,7 @@ Rollback: the emergency block at the bottom of 0014, only together with turning 
 2. Auth → Users → add the founder's account; confirm; copy its id.
 3. `select bootstrap_first_administrator('<id>');` (owner only; refuses if an admin exists).
 4. `ADMIN_REVIEW=enabled`, redeploy; sign in at `/admin`.
-5. Only after D3: `update confidentiality_versions set active = (id = 'volunteer-confidentiality-2026-09-29');` Until then volunteers cannot open submissions; administrators can work.
+5. Only when the founder wants volunteers to start (D3 wording approved 31 December 2026): `update confidentiality_versions set active = (id = 'volunteer-confidentiality-2026-12-31');` after migration 0025. Until then volunteers cannot open submissions; administrators can work.
 Rollback: unset `ADMIN_REVIEW`, redeploy (data kept, audited).
 
 ### Stage G — public site (UofK, metadata + abstract only)

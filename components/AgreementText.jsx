@@ -12,15 +12,17 @@ function Line({ parts }) {
   return parts.map((part, i) => (part.bold ? <strong key={i}>{part.text}</strong> : <span key={i}>{part.text}</span>))
 }
 
-export default function AgreementText({ text, className }) {
+// headingOffset: what is added to the file's heading level, so the headings
+// follow on from the ones around them.
+export default function AgreementText({ text, className, headingOffset = 2 }) {
   const blocks = useMemo(() => parseAgreement(text || ''), [text])
   return (
     <div className={className}>
       {blocks.map((b, i) => {
         if (b.type === 'h') {
           // The file's own # heading sits inside the form's section, so
-          // levels start at h3.
-          const Tag = `h${Math.min(b.level + 2, 6)}`
+          // levels start at h3 unless the caller says otherwise.
+          const Tag = `h${Math.min(b.level + headingOffset, 6)}`
           return <Tag key={i}>{b.text}</Tag>
         }
         if (b.type === 'ul') {

@@ -6,6 +6,16 @@ On phones the "years covered" figure broke after the dash once the range
 spanned two different years. It is now set on one line, left to right in both
 languages, slightly smaller than the single figures. Display only.
 
+## Volunteer confidentiality Version 1: 31 December 2026
+
+The founder approved a new, shorter wording of the volunteer confidentiality
+commitment in English and Arabic. It adds rules on artificial intelligence and
+translation tools, conflicts of interest, passwords and contact with authors.
+The volunteer screen now shows it as formatted text; before, it printed the
+raw file, including a "Draft, not in effect" line. Draft 1 is unchanged.
+Migration 0025 adds the new version as an inactive row. It is **not applied**
+and the commitment is **not switched on**, which is a separate decision.
+
 ## 2026-12-31: CC0 for catalogue details, and visitor counts
 
 Founder decisions, both approved to go live. The catalogue details (titles,
