@@ -1,5 +1,21 @@
 # CURRENT_STATUS.md
 
+## 2026-12-31: the submit form appears sooner on slow connections
+
+The submit page downloads about 50 KB less before the form can appear, and it
+asks for the agreement while its scripts are still arriving. On a throttled
+slow-3G phone profile the form appeared after 7.6 s instead of 9.0 s, and on
+slow 4G after 2.6 s instead of 3.1 s. These are local measurements with a
+stand-in database, not production figures. The form looks the same.
+
+The upload now uses the Supabase storage client on its own
+(`lib/submission/uploadStorage.mjs`), and `scripts/test-submit-loading.js`
+checks that it sends the same request as the full client did. Nothing is
+fetched at the moment of upload. The confirmation page now fetches the rest of
+the client when it opens (about 50 KB there, so the whole journey downloads the
+same total). `@supabase/storage-js` is listed in package.json at the version
+already installed. No migration, consent wording, provider or cost change.
+
 ## 2026-12-31: the year range on the home page stays on one line
 
 On phones the "years covered" figure broke after the dash once the range

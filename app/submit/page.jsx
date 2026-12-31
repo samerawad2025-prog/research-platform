@@ -4,6 +4,7 @@ import { siteOrigin } from "../../lib/public/server";
 import { siteOpenGraph } from "../../lib/seo";
 import LegacySubmissionForm from "../../components/LegacySubmissionForm";
 import AcceptanceSubmissionForm from "../../components/AcceptanceSubmissionForm";
+import { EARLY_TERMS_SCRIPT } from "../../lib/submission/earlyTerms";
 
 // This page talks to Supabase in the browser, not at build time — don't
 // let Next.js try to pre-render it during `next build`, which would
@@ -29,7 +30,14 @@ export default function SubmitPage() {
   // flow is then unavailable, the form says so; it never falls back to the
   // legacy anonymous path (docs/submission-flow.md, "Cutover").
   if (String(process.env.SUBMISSION_ACCEPTANCE_FLOW || "").trim().toLowerCase() === "enabled") {
-    return <AcceptanceSubmissionForm />;
+    return (
+      <>
+        <AcceptanceSubmissionForm />
+        {/* Asks for the agreement while the scripts are still downloading
+            (lib/submission/earlyTerms.js). */}
+        <script type="module" async dangerouslySetInnerHTML={{ __html: EARLY_TERMS_SCRIPT }} />
+      </>
+    );
   }
   // The legacy form, kept during the rollout. Its submissions carry no
   // acceptance of an agreement that allows automatic reading, so the
