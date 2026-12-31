@@ -1,5 +1,13 @@
 # CURRENT_STATUS.md
 
+## 2026-12-31: CC0 for catalogue details, and visitor counts
+
+Founder decisions, both approved to go live. The catalogue details (titles,
+authors, years, degrees, departments, institutions, links) are released under
+CC0 on /research/data; abstracts and documents are not. Vercel Web Analytics is
+enabled and loads in production only, never on /confirm or /admin, with query
+strings dropped (`lib/public/visits.js`). About says so in both languages.
+
 ## Admin actions answer where you press: 31 December 2026
 
 Reported by the founder from a phone: pressing Approve seemed to do nothing. The
@@ -15,6 +23,8 @@ recommendation form. The review list reappears at once when you go back to it.
 Two labels changed: "Edit" is now "Show details", and the status "Withdrawn"
 reads "Archived". The founder approved opening the PR from before and after
 pictures. No migration, permission, provider or cost change.
+
+## 2026-12-30: library search covers more of each record
 
 PR 114 is merged and migration 0024 is applied to production (founder approval,
 22:05 UTC). Search now also matches university, school or department,
