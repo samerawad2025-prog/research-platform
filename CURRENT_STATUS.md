@@ -1,11 +1,15 @@
 # CURRENT_STATUS.md
 
-## 2026-12-30: library search covers more of each record (open PR)
+## 2026-12-30: library search covers more of each record
 
-Searching the university, a school or department, a supervisor, a degree or a
-year found nothing. Migration 0024 searches every one of those as the public
-page shows it. The code needs no change; the migration still has to be applied
-to production, with the founder's approval.
+PR 114 is merged and migration 0024 is applied to production (founder approval,
+22:05 UTC). Search now also matches university, school or department,
+supervisor, degree and year, checked on the live database.
+
+The same day, one published abstract that held only its first paragraph (the
+file breaks the page after it) was replaced with the file's full text, with the
+founder's approval, and re-approved in Admin. The extraction instructions now
+ask for every paragraph across page breaks; not yet tried against the live model.
 
 ## About says who runs the platform today: 30 December 2026
 
