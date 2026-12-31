@@ -464,6 +464,15 @@ async function main() {
     for (const code of [...new Set([...m23.matchAll(/'error', '([a-z_]+)'/g)].map((x) => x[1]))]) assert.ok(new RegExp(`\\b${code}: 409`).test(src), code)
   })
 
+  await check('review action and feedback wording exists in both languages', () => {
+    const { REVIEW_ACTIONS } = require('../lib/i18nReviewActions')
+    const { ADMIN_MESSAGES } = require('../lib/i18nAdmin')
+    const shape = (o, at = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' ? shape(v, `${at}${k}.`) : [`${at}${k}:${typeof v}`])).sort()
+    assert.deepStrictEqual(shape(REVIEW_ACTIONS.ar), shape(REVIEW_ACTIONS.en))
+    assert.deepStrictEqual(shape(ADMIN_MESSAGES.ar.feedback), shape(ADMIN_MESSAGES.en.feedback))
+    for (const x of Object.values(REVIEW_ACTIONS)) assert.ok(x.saved.approved && x.saved.declined && x.saved.withdrawn && x.saved.reopen)
+  })
+
   if (failed) {
     console.error(`\n${failed} check(s) failed.`)
     process.exit(1)

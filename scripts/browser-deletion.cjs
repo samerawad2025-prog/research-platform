@@ -92,7 +92,7 @@ async function run() {
       await page.goto(APP + '/admin/review/' + PAPER)
       const del = page.getByRole('button', { name: D.delete, exact: true })
       await del.waitFor()
-      await page.getByRole('button', { name: a.approve, exact: true }).waitFor()
+      await page.getByRole('button', { name: a.archive, exact: true }).waitFor()
       assert.equal(await page.getByRole('combobox').count(), 0, 'no dropdown until Delete is chosen')
       await del.click()
       const heading = page.getByRole('heading', { name: D.heading })
@@ -120,11 +120,11 @@ async function run() {
       await confirm.click()
       await page.getByRole('heading', { name: D.deletedHeading }).waitFor()
       assert.deepEqual(calls.find((c) => c[1].endsWith('/delete'))[2], { reason: 'test_or_duplicate' })
-      assert.equal(await page.getByRole('button', { name: a.approve, exact: true }).count(), 0, 'the review actions are gone')
+      assert.equal(await page.getByRole('button', { name: a.archive, exact: true }).count(), 0, 'the review actions are gone')
       await page.screenshot({ path: `artifacts/ui/delete-done-${lang}.png`, fullPage: true })
       await page.getByRole('button', { name: D.undoAction, exact: true }).click()
       await page.getByText(D.restoredBody, { exact: true }).waitFor()
-      await page.getByRole('button', { name: a.approve, exact: true }).waitFor()
+      await page.getByRole('button', { name: a.archive, exact: true }).waitFor()
       assert.ok(calls.some((c) => c[1] === `reviews/${PAPER}/restore`))
 
       // ---- Review list: Recently deleted, restore and delete for good.

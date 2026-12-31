@@ -1,16 +1,22 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import Link from 'next/link'
-import { REVIEW_ACTIONS } from '../../lib/i18nReviewActions'
-import { KNOWLEDGE_MESSAGES } from '../../lib/i18nKnowledge'
 import { api } from '../../lib/admin/adminClient'
+import { forgetQueue, patchQueueItem, peekQueueItem } from '../../lib/admin/adminCache'
 import { useAdmin, errorText } from './AdminProvider'
+import { useToast } from './Toasts'
+import { ActionButton, Skeleton } from './ui'
 import { DeletePanel, DeletedNotice } from './AdminDeletion'
 import { DELETION } from '../../lib/i18nDeletion'
+import DecisionCard from './DecisionCard'
 import TellAuthor from './TellAuthor'
 import HiddenContentNotice from './HiddenContentNotice'
+import useOpenFile from './useOpenFile'
+import { blockerText } from './blockers'
 import s from './admin.module.css'
+import fb from './feedback.module.css'
 
 const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -28,6 +34,7 @@ function Dl({ rows }) {
 
 export default function AdminReview({ paperId, knowledgeEnabled = false }) {
   const { me, t, locale } = useAdmin()
+  const toast = useToast()
   const r = t.review
   const isAdmin = me.role === 'administrator'
   const [d, setD] = useState(null)
@@ -39,16 +46,26 @@ export default function AdminReview({ paperId, knowledgeEnabled = false }) {
   const [editing, setEditing] = useState(false)
   // null | 'confirm' | { purgeAfter, title } once deleted
   const [deletion, setDeletion] = useState(null)
-  const [notice, setNotice] = useState('')
   const deleteButton = useRef(null)
-  const a = REVIEW_ACTIONS[locale]
+  const latest = useRef(0)
+  const loaded = useRef(false)
   const fmt = (x) => (x ? new Date(x).toLocaleString(locale === 'ar' ? 'ar-SD-u-nu-latn' : 'en-GB') : '')
   const instName = (i) => (locale === 'ar' && i?.name_ar) || i?.name_en
 
+  // Returns the record, or null if it could not be read. Only the newest
+  // answer is shown, and a failed refresh keeps what is on screen.
   const load = useCallback(async () => {
+    const turn = ++latest.current
     const res = await api('GET', `reviews/${paperId}`)
-    if (!res.ok) { setErr(res); return }
+    if (turn !== latest.current) return res.ok ? res.data : null
+    if (!res.ok) {
+      if (loaded.current) setD((prev) => prev && { ...prev, refreshing: false })
+      else setErr(res)
+      return null
+    }
+    loaded.current = true
     setErr(null); setD(res.data)
+    return res.data
   }, [paperId])
   // eslint-disable-next-line react-hooks/set-state-in-effect -- loads from the server on mount
   useEffect(() => { load() }, [load])
@@ -57,46 +74,88 @@ export default function AdminReview({ paperId, knowledgeEnabled = false }) {
     if (isAdmin) api('GET', 'staff').then((x) => x.ok && setStaff(x.data))
   }, [isAdmin])
 
+  // Show a saved decision straight away; the full record follows.
+  const apply = useCallback(({ status, revision }) => {
+    const approved = status === 'approved'
+    setD((prev) => prev && ({
+      ...prev,
+      revision: revision || prev.revision,
+      refreshing: true,
+      review: { ...prev.review, status, status_changed_at: new Date().toISOString() },
+      states: { ...prev.states, reviewed: status !== 'pending', approval_recorded: approved, publication_approved: approved },
+      eligibility: { ...prev.eligibility, record_public: false, reasons: [] },
+      public_url: null,
+    }))
+    patchQueueItem(paperId, (x) => ({ ...x, status, states: { ...x.states, publication_approved: approved } }))
+  }, [paperId])
+
   const say = (k, m) => setMsg((p) => ({ ...p, [k]: m }))
-  // One action: run, show the result under its own section, reload.
+  // One action: run, reload, then confirm. Errors stay under their section.
   const act = async (key, fn, okText) => {
     setBusy(key); say(key, null)
     const res = await fn()
-    setBusy('')
-    if (res.ok) { await load(); say(key, { ok: true, text: okText || t.saved }) }
-    else {
+    if (res.ok) {
+      const fresh = await load()
+      toast.show({ text: okText || t.saved })
+      if (!fresh) toast.show({ id: 'refresh', tone: 'error', text: t.feedback.refreshFailed, action: { label: t.feedback.reload, onClick: load } })
+    } else {
       say(key, { ok: false, text: errorText(t, res) })
       if (res.data?.reason === 'stale_revision') { await load(); say(key, { ok: false, text: t.errors.stale_revision }) }
+      // No answer: show what the record says now.
+      else if (res.status === 0) await load()
     }
+    setBusy('')
     return res
+  }
+
+  // Open the details and move to the section that answers a requirement.
+  function openSection(id) {
+    flushSync(() => setEditing(true))
+    const el = document.getElementById(id)
+    if (!el) return
+    const box = el.closest('details')
+    if (box) box.open = true
+    el.setAttribute('tabindex', '-1')
+    el.focus({ preventScroll: true })
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+  function showTell() {
+    const el = document.getElementById('tell-h')
+    if (!el) return
+    el.setAttribute('tabindex', '-1')
+    el.focus({ preventScroll: true })
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   if (deletion && deletion !== 'confirm') {
     return <DeletedNotice paperId={paperId} t={t} locale={locale} info={deletion}
-      onRestored={async () => { await load(); setDeletion(null); setNotice(DELETION[locale].restoredBody) }} />
+      onRestored={async () => { forgetQueue(); await load(); setDeletion(null); toast.show({ text: DELETION[locale].restoredBody }) }} />
   }
-  if (err) return <div><Link href="/admin">{t.back}</Link><p role="alert" className={s.error}>{errorText(t, err)}</p></div>
-  if (!d) return <p className={s.muted} role="status">{t.loading}</p>
+  if (err) return <div><Link href="/admin">{t.back}</Link><p role="alert" className={s.error}>{errorText(t, err)} <button type="button" className={s.link} onClick={load}>{t.retry}</button></p></div>
+  if (!d) {
+    const known = peekQueueItem(paperId)
+    return (
+      <div>
+        <p><Link href="/admin" className={s.back}>{t.back}</Link></p>
+        {known
+          ? <h1 className={`${s.h1} ${s.bidi}`}>{known.title || known.title_ar || t.queue.untitled}</h1>
+          : <div className={`${fb.skeleton} ${fb.skeletonTitle}`} style={{ inlineSize: '80%' }} />}
+        <Skeleton label={t.loading} rows={2} />
+      </div>
+    )
+  }
 
   const p = d.paper
   const openIssues = d.issues.filter((i) => i.state === 'open')
   const isLegacy = !!d.acceptance?.legacy
   const fullText = d.evidence?.setting === 'record_abstract_fulltext'
+  const tellShown = isAdmin && !!d.public_url && d.public_site_enabled
 
   return (
     <div>
       <p><Link href="/admin" className={s.back}>{t.back}</Link></p>
       <h1 className={`${s.h1} ${s.bidi}`}>{p.title || p.title_ar || t.queue.untitled}</h1>
-      <div className={s.reviewOverview}>
-        <p className={s.statusLine}>{d.public_site_enabled && d.eligibility?.record_public ? r.isPublic : r.notPublic}</p>
-        <p className={s.muted}>{t.status[d.review.status]}</p>
-        <nav className={s.quickLinks} aria-label={r.reviewNavigation}>
-          {isAdmin && knowledgeEnabled && <Link href={`/admin/review/${paperId}/article`}>{KNOWLEDGE_MESSAGES[locale].link}</Link>}
-          {d.public_url && <a href={d.public_url} target="_blank" rel="noopener noreferrer">{r.publicLinkOpen}</a>}
-        </nav>
-      </div>
 
-      {notice && <p role="status" className={s.ok}>{notice}</p>}
       {d.follow_up && (
         <div className={s.banner}>
           <p style={{ margin: 0 }}>{r.followUp}</p>
@@ -109,23 +168,21 @@ export default function AdminReview({ paperId, knowledgeEnabled = false }) {
         </div>
       )}
 
-      {isAdmin && fullText && <HiddenContentNotice key={paperId} r={r} paperId={paperId} />}
-      {isAdmin && d.public_url && d.public_site_enabled && <TellAuthor {...{ r, locale }} paper={p} submitter={d.submitter} publicUrl={d.public_url} />}
-
-      {isAdmin && <Decide key={`${paperId}:${d.revision}`} {...{ d, t, r, act, busy, paperId, msg, fullText, a }} onEdit={() => setEditing(x => !x)} editing={editing}
-        deleteLabel={DELETION[locale].delete} deleteButton={deleteButton} deleting={deletion === 'confirm'}
-        onDelete={() => { setNotice(''); setDeletion('confirm') }} />}
+      <DecisionCard key={paperId} {...{ d, t, locale, paperId, isAdmin, apply, busy, setBusy, deleteButton, knowledgeEnabled }}
+        reload={load} detailsOpen={editing} onToggleDetails={() => setEditing((x) => !x)} onOpenSection={openSection}
+        deleting={deletion === 'confirm'} onDelete={() => setDeletion('confirm')} onTell={tellShown ? showTell : null}
+        fileNotice={isAdmin && fullText ? <HiddenContentNotice key={paperId} t={t} paperId={paperId} /> : null} />
       {isAdmin && deletion === 'confirm' && <DeletePanel paperId={paperId} t={t} locale={locale}
         onCancel={() => { setDeletion(null); deleteButton.current?.focus() }}
-        onDeleted={(info) => setDeletion(info)} />}
+        onDeleted={(info) => { forgetQueue(); setDeletion(info) }} />}
+      {tellShown && <TellAuthor {...{ r, locale }} paper={p} submitter={d.submitter} publicUrl={d.public_url} />}
       {!editing && <>
         <Section id="summary-h" title={d.states.confirmed ? r.metadataHeading : r.unconfirmedHeading}>
           <Dl rows={[[r.labels.title_ar,p.title_ar],[r.labels.year,p.year],[r.labels.university,p.university],[r.labels.faculty,p.faculty],[r.labels.supervisor_name,p.supervisor_name]]} />
           {d.authors.length > 0 && <p className={s.bidi}>{d.authors.map(x=>x.name).join(locale==='ar'?'، ':', ')}</p>}
           <p className={s.bidi} style={{whiteSpace:'pre-wrap'}}>{locale==='ar' ? p.abstract_ar || p.abstract : p.abstract || p.abstract_ar}</p>
         </Section>
-        <Documents {...{ d, t, r, isAdmin, act, busy, msg, say, paperId, fullText, fmt }} compact />
-        {!d.preconditions.ok && <p className={s.banner}>{a.blocked}</p>}
+        <Documents t={t} r={r} paperId={paperId} />
       </>}
       {editing && <div id="review-edit">
       <Section collapsible id="st-h" title={r.statesHeading}>
@@ -190,11 +247,10 @@ export default function AdminReview({ paperId, knowledgeEnabled = false }) {
             {d.duplicates.hidden_count > 0 && <p className={s.muted}>{r.duplicatesHidden(d.duplicates.hidden_count)}</p>}
           </Section>
 
-          <Documents {...{ d, t, r, isAdmin, act, busy, msg, say, paperId, fullText, fmt }} compact />
+          <Documents t={t} r={r} paperId={paperId} />
 
-          {openIssues.length > 0 && <div role="status">
-            <ul className={s.list}>{openIssues.map(i=><IssueItem key={i.id} i={i} t={t} r={r} act={act} paperId={paperId} busy={busy}/>)}</ul>
-            <Msg m={msg.issue}/>
+          {openIssues.length > 0 && <div id="issues-h">
+            <ul className={s.list}>{openIssues.map((i) => <IssueItem key={i.id} i={i} {...{ t, r, act, paperId, busy, msg }} />)}</ul>
           </div>}
 
           {!isAdmin && <Recommend {...{ t, r, act, busy, paperId, msg }} />}
@@ -203,15 +259,7 @@ export default function AdminReview({ paperId, knowledgeEnabled = false }) {
         <aside>
           <Section id="bl-h" title={r.blockersHeading}>
             {d.preconditions.ok ? <p className={s.ok}>{r.blockersNone}</p> : (
-              <ul>{d.preconditions.failures.map((f, i) => {
-                const fn = r.blockers[f.code]
-                let text = f.code
-                if (typeof fn === 'function') {
-                  const dt = f.detail
-                  text = fn(f.code === 'institution_not_eligible' ? dt : f.code === 'blocking_issue_open' ? Number(dt) : Array.isArray(dt) ? dt.map((x) => r.missing[x] || r.problems[x] || x).join(', ').replace(/\.+$/, '') : dt)
-                } else if (fn) text = fn
-                return <li key={i}>{text}</li>
-              })}</ul>
+              <ul>{d.preconditions.failures.map((x, i) => <li key={i}>{blockerText(r, x, t.scorecard.sep)}</li>)}</ul>
             )}
           </Section>
 
@@ -244,8 +292,9 @@ export default function AdminReview({ paperId, knowledgeEnabled = false }) {
   )
 }
 
-function IssueItem({ i, t, r, act, paperId, busy }) {
+function IssueItem({ i, t, r, act, paperId, busy, msg }) {
   const [res, setRes] = useState('')
+  const key = `issue:${i.id}`
   return (
     <li className={s.item}>
       <span className={s.bidi}>{i.description}</span>
@@ -257,9 +306,10 @@ function IssueItem({ i, t, r, act, paperId, busy }) {
       {i.suspends_approval_id && <p className={s.muted}>{r.issueSuspends}</p>}
       {i.resolution && <p className={s.bidi}>{i.resolution}</p>}
       {i.state === 'open' && (
-        <form className={s.row} onSubmit={(e) => { e.preventDefault(); act('issue', () => api('POST', `reviews/${paperId}/issues/${i.id}/resolve`, { resolution: res })) }}>
+        <form className={s.row} onSubmit={(e) => { e.preventDefault(); act(key, () => api('POST', `reviews/${paperId}/issues/${i.id}/resolve`, { resolution: res }), t.feedback.issueResolved) }}>
           <label className={s.field}><span>{r.resolution}</span><input value={res} onChange={(e) => setRes(e.target.value)} /></label>
-          <button className={s.secondary} disabled={!res.trim() || busy === 'issue'}>{r.resolveIssue}</button>
+          <ActionButton type="submit" className={s.secondary} pending={busy === key} pendingLabel={t.feedback.saving} disabled={!res.trim() || !!busy}>{r.resolveIssue}</ActionButton>
+          <Msg m={msg[key]} />
         </form>
       )}
     </li>
@@ -271,68 +321,15 @@ function Recommend({ t, r, act, busy, paperId, msg }) {
   return (
     <Section id="rc-h" title={r.recommendHeading}>
       <p className={s.muted}>{r.recommendIntro}</p>
-      <form className={s.form} onSubmit={async (e) => { e.preventDefault(); const x = await act('rec', () => api('POST', `reviews/${paperId}/recommendation`, f)); if (x.ok) setF({ ...f, reason: '' }) }}>
+      <form className={s.form} onSubmit={async (e) => { e.preventDefault(); const x = await act('rec', () => api('POST', `reviews/${paperId}/recommendation`, f), t.feedback.recommended); if (x.ok) setF({ ...f, reason: '' }) }}>
         <label className={s.field}><span>{r.recommendChoose}</span>
           <select value={f.recommendation} onChange={(e) => setF({ ...f, recommendation: e.target.value })}>{Object.entries(r.recommendOptions).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
         <label className={s.field}><span>{r.recommendReason}</span><textarea value={f.reason} maxLength={2000} onChange={(e) => setF({ ...f, reason: e.target.value })} /></label>
-        <div><button className={s.secondary} disabled={!f.reason.trim() || busy === 'rec'}>{r.recommend}</button></div>
+        <div><ActionButton type="submit" className={s.secondary} pending={busy === 'rec'} pendingLabel={t.feedback.saving} disabled={!f.reason.trim() || !!busy}>{r.recommend}</ActionButton></div>
         <Msg m={msg.rec} />
       </form>
     </Section>
   )
-}
-
-function Decide({ d, t, r, act, busy, paperId, msg, fullText, a, onEdit, editing, onDelete, deleteLabel, deleteButton, deleting }) {
-  const [pending, setPending] = useState('')
-  const [version, setVersion] = useState('')
-  const [authorityNote,setAuthorityNote]=useState('')
-  const versions = d.documents.versions.filter(v => ['proposed','approved'].includes(v.state))
-  const chosen = version || (versions.length === 1 ? versions[0].id : '')
-  const needsVersion = fullText && !chosen
-  async function decide(decision, confirmed = false) {
-    if (busy) return
-    if (decision !== 'approved' && d.review.status === 'approved' && !confirmed) { setPending(decision); return }
-    if (decision === 'approved' && d.submitter.claimed_role==='authorized_depositor' && !d.review.authority_verified_at) { setPending('authority'); return }
-    if (decision === 'approved' && needsVersion) { setPending('approved'); return }
-    const body = { decision, reason: decision === 'declined' ? a.decline : decision === 'withdrawn' ? a.archive : null,
-      expectedRevision:d.revision, disseminationVersionId:decision === 'approved' && fullText ? chosen : null }
-    const result = await act('decide', () => api('POST', `reviews/${paperId}/decision`, body), a.saved[decision])
-    if (result.ok) setPending('')
-  }
-  return <section className={s.section} aria-label={a.actions}>
-    <div className={s.row}>
-      <button type="button" className={s.primary} disabled={!!busy} onClick={()=>decide('approved')}>{a.approve}</button>
-      <button type="button" className={s.secondary} disabled={!!busy} onClick={()=>decide('declined')}>{a.decline}</button>
-      <button type="button" className={s.secondary} disabled={!!busy} onClick={()=>decide('withdrawn')}>{a.archive}</button>
-      <button type="button" className={s.secondary} aria-expanded={editing} aria-controls="review-edit" onClick={onEdit}>{editing ? a.done : a.edit}</button>
-      <span className={s.actionsEnd}>
-        <button type="button" ref={deleteButton} className={s.dangerLink} disabled={!!busy} aria-expanded={deleting} onClick={onDelete}>{deleteLabel}</button>
-      </span>
-    </div>
-    {pending === 'approved' && <div className={s.form}>
-      {versions.length === 0 ? <><p>{a.reviewOriginal}</p><button type="button" className={s.secondary} disabled={!!busy} onClick={()=>act('des',()=>api('POST',`reviews/${paperId}/documents`,{origin:'original_reviewed'}))}>{a.useOriginal}</button><Msg m={msg.des}/></> : <>
-        <label className={s.field}><span>{r.decideDissemination}</span>
-          <select value={chosen} onChange={e=>setVersion(e.target.value)}>
-            <option value="">{r.decideDisseminationNone}</option>
-            {versions.map(v=><option key={v.id} value={v.id}>{r.versionOrigins[v.origin]} · {(v.sha256||'').slice(0,10)}</option>)}
-          </select>
-        </label>
-        <button type="button" className={s.primary} disabled={!!busy || !chosen} onClick={()=>decide('approved')}>{a.approve}</button>
-      </>}
-    </div>}
-    {pending==='authority' && <form className={s.form} onSubmit={e=>{e.preventDefault();act('auth',()=>api('POST',`reviews/${paperId}/authority`,{verified:true,note:authorityNote}))}}>
-      <label className={s.field}><span>{a.authorityPrompt}</span><input value={authorityNote} maxLength={2000} onChange={e=>setAuthorityNote(e.target.value)}/></label>
-      <button className={s.secondary} disabled={!!busy||!authorityNote.trim()}>{a.verifyAuthority}</button><Msg m={msg.auth}/>
-    </form>}
-    {pending && !['approved','authority'].includes(pending) && <div className={s.banner}>
-      <p>{a.removePublic}</p>
-      <div className={s.row}>
-        <button type="button" className={s.danger} disabled={!!busy} onClick={()=>decide(pending,true)}>{a.confirm}</button>
-        <button type="button" className={s.secondary} disabled={!!busy} onClick={()=>setPending('')}>{t.cancel}</button>
-      </div>
-    </div>}
-    <Msg m={msg.decide} />
-  </section>
 }
 
 function InstitutionBox({ d, t, r, institutions, act, busy, paperId, msg, isAdmin, instName, lang }) {
@@ -349,7 +346,7 @@ function InstitutionBox({ d, t, r, institutions, act, busy, paperId, msg, isAdmi
         : <p>{i.basis === 'reviewer_none' ? t.queue.institutionBasis.reviewer_none : r.institutionUnresolved}</p>}
       <p className={s.muted}>{r.unit}: {i.unit_id ? <span className={s.bidi}>{(lang === 'ar' && i.unit_name_ar) || i.unit_name_en}{i.unit_verification === 'verified' ? '' : ` (${r.unitUnverified})`}</span> : r.unitNone}</p>
       {isAdmin && (
-        <form className={s.form} onSubmit={(e) => { e.preventDefault(); act('inst', () => api('POST', `reviews/${paperId}/institution`, f.inst === 'none' ? { none: true } : { institutionId: f.inst || null, unitId: f.unit || null })) }}>
+        <form className={s.form} onSubmit={(e) => { e.preventDefault(); act('inst', () => api('POST', `reviews/${paperId}/institution`, f.inst === 'none' ? { none: true } : { institutionId: f.inst || null, unitId: f.unit || null }), t.feedback.institutionSaved) }}>
           <label className={s.field}><span>{r.chooseInstitution}</span>
             <select value={f.inst} onChange={(e) => setF({ inst: e.target.value, unit: '' })}>
               <option value="">{r.notSelected}</option><option value="none">{r.noInstitution}</option>
@@ -361,7 +358,7 @@ function InstitutionBox({ d, t, r, institutions, act, busy, paperId, msg, isAdmi
                 <option value="">{r.notSelected}</option>{chosen.units.map((u) => <option key={u.id} value={u.id}>{u.name_en || u.name_ar}</option>)}
               </select></label>
           )}
-          <div><button className={s.secondary} disabled={!f.inst || busy === 'inst'}>{r.saveInstitution}</button></div>
+          <div><ActionButton type="submit" className={s.secondary} pending={busy === 'inst'} pendingLabel={t.feedback.saving} disabled={!f.inst || !!busy}>{r.saveInstitution}</ActionButton></div>
           <Msg m={msg.inst} />
         </form>
       )}
@@ -374,11 +371,11 @@ function LegacyBox({ d, t, r, act, busy, paperId, msg }) {
   return (
     <Section id="lg-h" title={r.legacyHeading}>
       <p className={s.muted}>{r.legacyIntro}</p>
-      <form className={s.form} onSubmit={async (e) => { e.preventDefault(); const x = await act('legacy', () => api('POST', `reviews/${paperId}/legacy-setting`, f)); if (x.ok) setF({ ...f, note: '' }) }}>
+      <form className={s.form} onSubmit={async (e) => { e.preventDefault(); const x = await act('legacy', () => api('POST', `reviews/${paperId}/legacy-setting`, f), t.feedback.legacySaved); if (x.ok) setF({ ...f, note: '' }) }}>
         <label className={s.field}><span>{r.legacyChoose}</span>
           <select value={f.setting} onChange={(e) => setF({ ...f, setting: e.target.value })}>{Object.entries(r.legacyOptions).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
         <label className={s.field}><span>{r.legacyNote}</span><textarea value={f.note} maxLength={2000} onChange={(e) => setF({ ...f, note: e.target.value })} /></label>
-        <div><button className={s.secondary} disabled={!f.note.trim() || busy === 'legacy'}>{r.saveLegacy}</button></div>
+        <div><ActionButton type="submit" className={s.secondary} pending={busy === 'legacy'} pendingLabel={t.feedback.saving} disabled={!f.note.trim() || !!busy}>{r.saveLegacy}</ActionButton></div>
         <Msg m={msg.legacy} />
       </form>
     </Section>
@@ -390,14 +387,14 @@ function EmbargoBox({ d, t, r, act, busy, paperId, msg }) {
   return (
     <Section collapsible id="em-h" title={r.embargoHeading}>
       <p className={s.muted}>{r.embargoIntro}</p>
-      <form className={s.form} onSubmit={(e) => { e.preventDefault(); act('emb', () => api('POST', `reviews/${paperId}/embargo`, { until: f.until || null, note: f.note || null })) }}>
+      <form className={s.form} onSubmit={(e) => { e.preventDefault(); act('emb', () => api('POST', `reviews/${paperId}/embargo`, { until: f.until || null, note: f.note || null }), t.feedback.embargoSaved) }}>
         <label className={s.field}><span>{r.embargoUntil}</span><input type="date" value={f.until || ''} onChange={(e) => setF({ ...f, until: e.target.value })} /></label>
         <label className={s.field}><span>{r.embargoNote}</span><input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></label>
         <div className={s.row}>
-          <button className={s.secondary} disabled={!f.until || busy === 'emb'}>{r.saveEmbargo}</button>
-          {d.review.embargo_until && <button type="button" className={s.secondary} onClick={() => { setF({ until: '', note: '' }); act('emb', () => api('POST', `reviews/${paperId}/embargo`, { until: null, note: null })) }}>{r.clearEmbargo}</button>}
+          <ActionButton type="submit" className={s.secondary} pending={busy === 'emb'} pendingLabel={t.feedback.saving} disabled={!f.until || !!busy}>{r.saveEmbargo}</ActionButton>
+          {d.review.embargo_until && <ActionButton className={s.secondary} pending={busy === 'emb-clear'} pendingLabel={t.feedback.saving} disabled={!!busy} onClick={() => { setF({ until: '', note: '' }); act('emb-clear', () => api('POST', `reviews/${paperId}/embargo`, { until: null, note: null }), t.feedback.embargoCleared) }}>{r.clearEmbargo}</ActionButton>}
         </div>
-        <Msg m={msg.emb} />
+        <Msg m={msg.emb || msg['emb-clear']} />
       </form>
     </Section>
   )
@@ -428,26 +425,25 @@ function Assignments({ d, t, r, staff, act, busy, paperId, msg }) {
       {(d.assignments || []).length === 0 && <p>{r.assignmentsNone}</p>}
       <ul className={s.list}>{(d.assignments || []).map((a) => (
         <li key={a.volunteer_id} className={s.item}><span dir="ltr">{a.email}</span>{' '}
-          <button className={s.link} onClick={() => act('assign', () => api('POST', `reviews/${paperId}/assignments/${a.volunteer_id}/end`, {}))}>{r.endAssignment}</button></li>))}</ul>
-      <form className={s.form} onSubmit={async (e) => { e.preventDefault(); const x = await act('assign', () => api('POST', `reviews/${paperId}/assignments`, { volunteerId: v })); if (x.ok) setV('') }}>
+          <ActionButton className={s.link} pending={busy === `end:${a.volunteer_id}`} pendingLabel={t.feedback.saving} disabled={!!busy} onClick={() => act(`end:${a.volunteer_id}`, () => api('POST', `reviews/${paperId}/assignments/${a.volunteer_id}/end`, {}), t.feedback.unassigned)}>{r.endAssignment}</ActionButton>
+          <Msg m={msg[`end:${a.volunteer_id}`]} /></li>))}</ul>
+      <form className={s.form} onSubmit={async (e) => { e.preventDefault(); const x = await act('assign', () => api('POST', `reviews/${paperId}/assignments`, { volunteerId: v }), t.feedback.assigned); if (x.ok) setV('') }}>
         <label className={s.field}><span>{r.chooseVolunteer}</span>
           <select value={v} onChange={(e) => setV(e.target.value)}><option value="">{r.notSelected}</option>{options.map((u) => <option key={u.user_id} value={u.user_id}>{u.email}</option>)}</select></label>
-        <div><button className={s.secondary} disabled={!uuidRe.test(v) || busy === 'assign'}>{r.assign}</button></div>
+        <div><ActionButton type="submit" className={s.secondary} pending={busy === 'assign'} pendingLabel={t.feedback.saving} disabled={!uuidRe.test(v) || !!busy}>{r.assign}</ActionButton></div>
         <Msg m={msg.assign} />
       </form>
     </Section>
   )
 }
 
-function Documents({ t, r, msg, say, paperId }) {
-  async function openFile() {
-    say('open',null)
-    const x=await api('POST',`reviews/${paperId}/files/access`,{versionId:null})
-    if(!x.ok){say('open',{ok:false,text:errorText(t,x)});return}
-    window.open(x.data.url,'_blank','noopener,noreferrer')
-  }
-  return <Section id="dm-h" title={r.documentsHeading}>
-    <button type="button" className={s.secondary} onClick={openFile}>{r.openOriginal}</button>
-    <Msg m={msg.open}/>
-  </Section>
+function Documents({ t, r, paperId }) {
+  const file = useOpenFile(paperId, t)
+  return (
+    <Section id="dm-h" title={r.documentsHeading}>
+      <ActionButton className={s.secondary} pending={file.opening} pendingLabel={r.opening} onClick={file.open}>{r.openOriginal}</ActionButton>
+      {file.link && <p><a href={file.link} target="_blank" rel="noopener noreferrer">{t.feedback.openFile}</a></p>}
+      {file.error && <p role="alert" className={s.error}>{file.error}</p>}
+    </Section>
+  )
 }

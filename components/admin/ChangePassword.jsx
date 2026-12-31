@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { authClient } from '../../lib/admin/adminClient'
+import { ActionButton } from './ui'
 import s from './admin.module.css'
 
 const MIN = 10
@@ -49,7 +50,7 @@ export default function ChangePassword({ t, email, onClose }) {
         {field('again', p.again, 'new-password')}
         {msg && <p role={msg.ok ? 'status' : 'alert'} className={msg.ok ? s.ok : s.error}>{msg.text}</p>}
         <div className={s.row}>
-          <button className={s.primary} type="submit" disabled={busy || !form.current || !form.next || !form.again}>{busy ? p.working : p.submit}</button>
+          <ActionButton type="submit" className={s.primary} pending={busy} pendingLabel={p.working} disabled={!form.current || !form.next || !form.again}>{p.submit}</ActionButton>
           <button className={s.secondary} type="button" onClick={onClose}>{p.close}</button>
         </div>
       </form>
