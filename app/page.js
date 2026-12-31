@@ -38,6 +38,6 @@ export default async function HomePage() {
   const ld = siteJsonLd(siteOrigin());
   return <>
     {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld }} />}
-    <Landing publicEnabled={publicEnabled} stats={r.error ? null : r.data} />
+    <Landing publicEnabled={publicEnabled} stats={r.error ? null : r.data} siteUrl={siteOrigin()} year={new Date().getFullYear()} />
   </>;
 }

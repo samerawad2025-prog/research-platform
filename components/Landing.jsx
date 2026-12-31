@@ -4,6 +4,7 @@ import { ViewTransition } from 'react'
 import Link from 'next/link'
 import LinkPending from './ui/LinkPending'
 import Confluence from './Confluence'
+import WhyShowcase from './WhyShowcase'
 import CardArt from './research/CardArt'
 import { studyPhotoFor } from '../lib/public/studyPhotos'
 import { useLocale } from './LocaleProvider'
@@ -13,7 +14,7 @@ import { authorsLine } from '../lib/public/shareCard'
 import { titles, named } from './research/format'
 import styles from './Landing.module.css'
 
-export default function Landing({ publicEnabled = false, stats = null }) {
+export default function Landing({ publicEnabled = false, stats = null, siteUrl = null, year }) {
   const { locale } = useLocale()
   const t = messagesFor(locale).landing
   const w = LANDING_MESSAGES[locale]
@@ -102,20 +103,16 @@ export default function Landing({ publicEnabled = false, stats = null }) {
       <section className={styles.section} aria-labelledby="home-why">
         <h2 id="home-why" className={styles.sectionHeading}>{w.whyHeading}</h2>
         <p className={styles.sectionText}>{w.whyLead}</p>
-        <ul className={styles.reasons}>
-          {w.reasons.map((r) => (
-            <li key={r.heading} className={styles.reason}>
-              <h3 className={styles.reasonHeading}>{r.heading}</h3>
-              <p className={styles.stepText}>{r.text}</p>
-            </li>
-          ))}
-        </ul>
-        <p className={styles.note}>{w.aiNote}</p>
-        <p className={styles.note}>{w.whoCan}</p>
+        <WhyShowcase locale={locale} label={w.whyHeading} reasons={w.reasons} words={w.demo} siteUrl={siteUrl} year={year} />
         <div className={styles.whyActions}>
           <Link href="/submit" className={styles.cta}>{w.submit}</Link>
           {publicEnabled && <Link href="/research" className={styles.textLink}>{w.browse}</Link>}
         </div>
+        <p className={styles.note}>{w.whoCan}</p>
+        <details className={styles.permission}>
+          <summary>{w.permission}</summary>
+          <p>{w.permissionMore}</p>
+        </details>
       </section>
 
       <section className={styles.section}>
