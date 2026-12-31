@@ -1,7 +1,7 @@
 import { pageLocale } from "../../lib/public/pageData";
 import { SUBMISSION_UX } from "../../lib/i18nSubmissionUX";
 import { siteOrigin } from "../../lib/public/server";
-import { siteOpenGraph } from "../../lib/seo";
+import { sharePreview } from "../../lib/seo";
 import LegacySubmissionForm from "../../components/LegacySubmissionForm";
 import AcceptanceSubmissionForm from "../../components/AcceptanceSubmissionForm";
 import { EARLY_TERMS_SCRIPT } from "../../lib/submission/earlyTerms";
@@ -21,7 +21,7 @@ export async function generateMetadata() {
   return {
     title: t.metaTitle,
     description: t.shareDescription,
-    ...(url ? { alternates: { canonical: url }, openGraph: siteOpenGraph(locale, url) } : {}),
+    ...(url ? { alternates: { canonical: url }, ...sharePreview(locale, url, 'submit') } : {}),
   };
 }
 

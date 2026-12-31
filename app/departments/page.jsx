@@ -7,7 +7,7 @@
 import Link from 'next/link'
 import { isPublicEnabled, siteOrigin } from '../../lib/public/server'
 import { pageLocale } from '../../lib/public/pageData'
-import { siteOpenGraph } from '../../lib/seo'
+import { sharePreview } from '../../lib/seo'
 import { CONTACT_EMAIL, CONTACT_PHONE } from '../../lib/i18n'
 import { DEPARTMENTS_MESSAGES } from '../../lib/i18nDepartments'
 import s from '../../components/research/research.module.css'
@@ -25,7 +25,7 @@ export async function generateMetadata() {
     title: t.title,
     description: t.description,
     robots: origin ? { index: true, follow: true } : { index: false, follow: false },
-    ...(url ? { alternates: { canonical: url }, openGraph: siteOpenGraph(locale, url) } : {}),
+    ...(url ? { alternates: { canonical: url }, ...sharePreview(locale, url) } : {}),
   }
 }
 
