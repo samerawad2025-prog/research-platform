@@ -1,5 +1,11 @@
 # CURRENT_STATUS.md
 
+## 2026-12-31: the year range on the home page stays on one line
+
+On phones the "years covered" figure broke after the dash once the range
+spanned two different years. It is now set on one line, left to right in both
+languages, slightly smaller than the single figures. Display only.
+
 ## 2026-12-31: CC0 for catalogue details, and visitor counts
 
 Founder decisions, both approved to go live. The catalogue details (titles,

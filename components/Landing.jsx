@@ -24,7 +24,7 @@ export default function Landing({ publicEnabled = false, stats = null }) {
     [num(stats.studies), w.stats.studies(stats.studies)],
     stats.researchers > 0 && [num(stats.researchers), w.stats.researchers(stats.researchers)],
     stats.fullText > 0 && [num(stats.fullText), w.stats.fullText(stats.fullText)],
-    stats.yearFrom && [stats.yearFrom === stats.yearTo ? String(stats.yearFrom) : `${stats.yearFrom}-${stats.yearTo}`, w.stats.years(stats.yearFrom === stats.yearTo)],
+    stats.yearFrom && [stats.yearFrom === stats.yearTo ? String(stats.yearFrom) : <bdi dir="ltr" className={styles.range}>{`${stats.yearFrom}–${stats.yearTo}`}</bdi>, w.stats.years(stats.yearFrom === stats.yearTo)],
   ].filter(Boolean) : []
   const latest = facts.length > 0 && Array.isArray(stats.latest) ? stats.latest : []
   const pub = messagesFor(locale).research.catalogue
