@@ -1661,6 +1661,13 @@ values ('volunteer-confidentiality-2026-09-29', 'Draft 1', '2026-09-29',
         '32a2b2348fb2fcd7988acb959a3b1bcf194b1ba96c0b262edd18908da0731f8f', '02c7d379e6e49483799882a0fd60c302bba95dac7a255fb686e96fd662b89f33', false)
 on conflict (id) do nothing;
 
+-- Version 1, the wording the founder approved on 31 December 2026
+-- (migration 0025). Also seeded inactive.
+insert into confidentiality_versions (id, version_label, version_date, sha256_en, sha256_ar, active)
+values ('volunteer-confidentiality-2026-12-31', '1', '2026-12-31',
+        'e893f4fbca660778f332e64cf4d432edd4625e8c317c63ef5cf58a74a7f6d602', 'bd523b5721b9c7f4b251f7b41a315c4d479816f9698dd2f008494c411ca4c093', false)
+on conflict (id) do nothing;
+
 create table if not exists review_assignments (
   id uuid primary key default gen_random_uuid(),
   paper_id uuid not null references papers(id),

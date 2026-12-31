@@ -4,6 +4,16 @@
 
 The founder sent a WhatsApp screenshot of the home link and asked for better previews, then, after seeing a first version, for plain scholarly wording, real openly licensed photographs and no generic design, then for pictures closer to their subjects, and then for Sudan and scientific research with no generic stock pictures. Every preview is now a real photograph of Sudan or of research that fits the subject (a research office and laboratory in Khartoum about 1920, the Bank of Sudan on a banknote, Merowe Dam, Khartoum at night from orbit, Port Sudan harbour, a brickworks on Tuti Island and so on; old bound books and a card catalogue for the home and library pages), from Wikimedia Commons or NASA, with its caption, author and licence over white (`docs/card-art.md`), set in STIX Two, Noto Naskh Arabic and Source Sans 3. The home, submission and library pages have their own picture (`public/share/*.jpg`, `scripts/share-art/render.cjs`) with a title in Arabic and English that says what the page is; no slogans. A study's card shows type, year, institution, title, authors and whether the full text is available, with a photograph chosen by subject (`lib/public/sharePhotos.js`); it is served as JPEG at `/research/<id>/share.jpg` (the old `.png` address redirects), using `sharp`, already installed with Next.js and now a declared dependency. Titles and text under the pictures are short enough for WhatsApp, and the share and invitation messages use the wording of a call for papers. Arabic on study cards now draws correctly: numbers keep their order in Arabic and Western digits (before, "٢٠٢٥" was drawn backwards), and Arabic names inside an English card are joined and read right to left. No migration, permission, environment, provider or cost change. A service that already holds an old preview may keep it for a while.
 
+## Volunteer confidentiality Version 1: 31 December 2026
+
+The founder approved a new, shorter wording of the volunteer confidentiality
+commitment in English and Arabic. It adds rules on artificial intelligence and
+translation tools, conflicts of interest, passwords and contact with authors.
+The volunteer screen now shows it as formatted text; before, it printed the
+raw file, including a "Draft, not in effect" line. Draft 1 is unchanged.
+Migration 0025 adds the new version as an inactive row. It is **not applied**
+and the commitment is **not switched on**, which is a separate decision.
+
 ## 2026-12-31: CC0 for catalogue details, and visitor counts
 
 Founder decisions, both approved to go live. The catalogue details (titles,

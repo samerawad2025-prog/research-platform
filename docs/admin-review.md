@@ -68,10 +68,11 @@ records the user, the version id, the language read, the SHA-256 of the text
 (new row, new hashes), never an edit; the old acknowledgements stay as
 evidence and the new version must be acknowledged again.
 
-The texts are `docs/legal/volunteer-confidentiality.en.md` / `.ar.md`.
-**They are drafts for the founder to review.** The version row is seeded
-inactive; nobody can pass the gate until it is activated (below). The Arabic
-is not an official translation.
+The current texts are `docs/legal/volunteer-confidentiality.v1.en.md` /
+`.v1.ar.md` (**Version 1**, approved by the founder on 31 December 2026). The
+files without `.v1` are Draft 1, which was never in effect. Both version rows
+are seeded inactive; nobody can pass the gate until Version 1 is switched on
+(below). The screen shows the file as formatted text.
 
 ---
 
@@ -99,9 +100,10 @@ function. Steps, done by the project owner:
 5. Sign in at `/admin`. From `/admin/settings` the administrator adds other
    staff (create each account in the dashboard first; then enter the email
    or user id there).
-6. After the founder approves the confidentiality text, activate it:
+6. When the founder wants volunteers to start, switch Version 1 on. The
+   application carrying its files must be live and migration 0025 applied:
    ```sql
-   update confidentiality_versions set active = (id = 'volunteer-confidentiality-2026-09-29');
+   update confidentiality_versions set active = (id = 'volunteer-confidentiality-2026-12-31');
    ```
    (At most one version is active. A future wording is inserted as a new
    row with its hashes and the previous one deactivated.)
