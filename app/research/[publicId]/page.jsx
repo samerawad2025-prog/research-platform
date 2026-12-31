@@ -38,7 +38,7 @@ export async function generateMetadata({ params }) {
   // The share image needs an absolute address, so it is announced only when
   // the site has its permanent origin. The version changes with its text.
   const v = createHash('sha256').update(cardFingerprint(rec)).digest('hex').slice(0, 10)
-  const images = origin ? [{ url: `${origin}/research/${rec.public_id}/share.png?v=${v}`, width: 1200, height: 630, alt: title }] : undefined
+  const images = origin ? [{ url: `${origin}/research/${rec.public_id}/share.jpg?v=${v}`, width: 1200, height: 630, alt: title }] : undefined
   return {
     title,
     description,

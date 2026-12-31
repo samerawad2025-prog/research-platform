@@ -1,7 +1,10 @@
 // Launch plan day 2: share image text, Arabic drawing order and share links.
 // Run: node scripts/test-share-card.js
 const assert = require('node:assert/strict')
-const { cardModel, cardFingerprint, rtlPieces, shareText, whatsappText, shareLinks, shorten, authorsLine } = require('../lib/public/shareCard')
+const { readFileSync } = require('node:fs')
+const path = require('node:path')
+const { withoutRequiredLigatures } = require('../lib/public/drawFonts')
+const { cardModel, cardFingerprint, rtlPieces, ltrText, shareText, whatsappText, shareLinks, shorten, authorsLine } = require('../lib/public/shareCard')
 const { shapeArabic } = require('../lib/public/arabicShape')
 
 let passed = 0
@@ -33,18 +36,16 @@ check('an English-titled record gets an English card with its type, year, instit
   assert.equal(m.eyebrow, 'Thesis · 2026')
   assert.equal(m.institution, 'University of Khartoum')
   assert.equal(m.authors, 'Mohamed Arbab, Abubakr Abdelwahab, Abdelrahman Salah and 3 others')
-  assert.equal(m.titleSize, 42)
+  assert.equal(m.titleSize, 40)
   assert.ok(m.title.length <= 160)
-  // A long title takes the platform line's room.
-  assert.equal(m.platform, '')
-  assert.equal(cardModel({ ...en, title: 'A short title' }).platform, 'Sudanese Academic Research Platform')
-  // Abstract only: the picture invites reading the abstract, not the study.
-  assert.equal(m.action, 'Read the abstract')
-  assert.equal(cardModel({ ...en, fulltext: { pages: 10 } }).action, 'Read the study')
-  // The study's own picture from the site: its photograph, else its drawing.
-  assert.equal(m.photo.file, '/research-art/khartoum-nile')
-  assert.equal(cardModel({ ...en, public_id: 'abcdefghjkmn' }).photo, null)
-  assert.equal(cardModel({ ...en, public_id: 'abcdefghjkmn' }).topic, 'insurance')
+  assert.equal(cardModel({ ...en, title: 'A short title' }).titleSize, 56)
+  assert.equal(m.platform, 'Sudanese Academic Research Platform')
+  // Says what is behind the link: the abstract alone, or the full text too.
+  assert.equal(m.access, 'Abstract and citation')
+  assert.equal(cardModel({ ...en, fulltext: { pages: 10 } }).access, 'Full text available')
+  // A photograph chosen by the study's subject.
+  assert.equal(m.photo, 'finance')
+  assert.equal(cardModel({ ...en, title: 'Oral Poetry of the Butana Region' }).photo, 'books')
   assert.ok(!JSON.stringify(m).includes('PRIVATE-LOOKING'))
 })
 
@@ -56,7 +57,7 @@ check('an Arabic-only record gets an Arabic card; an unusable year is left out, 
   assert.equal(m.eyebrow, 'ورقة بحثية')
   assert.equal(m.institution, 'جامعة الخرطوم')
   assert.equal(m.authors, 'محمد أرباب وأبوبكر عبد الوهاب')
-  assert.equal(m.action, 'اقرأ الملخص')
+  assert.equal(m.access, 'الملخص وصيغة الاستشهاد')
 })
 
 check('authors that would not fit on one line are counted instead', () => {
@@ -104,6 +105,20 @@ check('an Arabic line is split into pieces in drawing order, keeping Latin runs 
   assert.equal(p[0], Array.from(shapeArabic('الفترة')).reverse().join(''))
 })
 
+check('numbers in either set of digits keep their order inside an Arabic line', () => {
+  const p = rtlPieces('خلال الفترة ٢٠١٥–٢٠٢٥ بنسبة ٤٥٫٧٪ كوفيد-19')
+  // Read from the right, as Arabic is: 2015 first, then 2025.
+  assert.equal(p[2], '٢٠٢٥–٢٠١٥')
+  assert.equal(p[4], '٪٤٥٫٧')
+  assert.ok(p[5].startsWith('19-'), p[5])
+})
+
+check('Arabic words inside an English line are joined and read right to left', () => {
+  const drawn = (w) => Array.from(shapeArabic(w)).reverse().join('')
+  assert.equal(ltrText('محمد أحمد and Sara Ali'), `${drawn('أحمد')} ${drawn('محمد')} and Sara Ali`)
+  assert.equal(ltrText('Thesis · 2026'), 'Thesis · 2026')
+})
+
 check('share text names the study, its first authors, institution and year in the reader’s language', () => {
   assert.equal(shareText(en, 'en'), `“${shorten(en.title, 160)}” by Mohamed Arbab et al. (University of Khartoum, 2026), on the Sudanese Academic Research Platform:`)
   assert.equal(shareText({ ...en, authors: en.authors.slice(0, 2) }, 'ar'), `«${shorten(en.title, 160)}»، تأليف Mohamed Arbab وAbubakr Abdelwahab (جامعة الخرطوم، 2026)، على المنصة السودانية للبحث الأكاديمي:`)
@@ -135,4 +150,21 @@ check('share links go only to each service’s own share page, fully encoded', (
   for (const href of Object.values(l)) assert.equal(new URL(href).protocol, 'https:')
 })
 
-console.log(`\nAll ${passed} checks passed.`)
+// The one check that draws: the Arabic comma and question mark once stopped the
+// image library on this font.
+async function drawsArabicPunctuation() {
+  const { ImageResponse } = await import('next/og.js')
+  const data = withoutRequiredLigatures(readFileSync(path.join(__dirname, '../assets/fonts/noto-naskh-arabic-arabic-700-normal.woff')))
+  const line = { type: 'div', props: { style: { display: 'flex', fontFamily: 'Naskh' }, children: 'الجزيرة، 2009 ؟ ٪ ؛' } }
+  const image = new ImageResponse(line, { width: 400, height: 80, fonts: [{ name: 'Naskh', weight: 700, style: 'normal', data }] })
+  assert.ok((await image.arrayBuffer()).byteLength > 1000)
+}
+
+drawsArabicPunctuation().then(() => {
+  passed++
+  console.log('ok     the image library draws Arabic punctuation with the Arabic font')
+  console.log(`\nAll ${passed} checks passed.`)
+}, (e) => {
+  console.error(e)
+  process.exit(1)
+})

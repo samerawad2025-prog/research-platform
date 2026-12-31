@@ -77,8 +77,8 @@ check('The flyer QR code encodes a short, scannable submission address', () => {
 check('Preview pictures carry one short line in each language; titles and text stay short', () => {
   for (const [key, card] of Object.entries(SHARE_CARDS)) {
     assert.ok(ARABIC.test(card.ar) && !ARABIC.test(card.en), key)
-    assert.ok(card.ar.length <= 34 && card.en.length <= 40, `${key}: the line must be drawn large`)
-    if (card.chip) assert.ok(ARABIC.test(card.chip.ar) && !ARABIC.test(card.chip.en), key)
+    assert.ok(card.ar.length <= 42 && card.en.length <= 42, `${key}: the line must be drawn large`)
+    if (card.foot) assert.ok(ARABIC.test(card.foot.ar) && !ARABIC.test(card.foot.en), key)
   }
   // WhatsApp shows the title in at most two lines, then about 80 characters.
   for (const locale of ['en', 'ar']) for (const [key, m] of Object.entries(SHARE_META[locale])) {
