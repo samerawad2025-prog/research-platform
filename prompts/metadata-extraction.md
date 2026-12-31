@@ -51,7 +51,7 @@ FACULTY: the faculty, school, college, or department named on the document.
 
 DEGREE_TYPE: for a thesis, the degree it was submitted for (for example "BSc", "Bachelor of Business Administration", "MSc", "PhD"), exactly as the document states it. Not applicable to most journal articles.
 
-ABSTRACT / ABSTRACT_AR: the document's own abstract, only where one clearly exists under that heading (or "ملخص"). Never write a summary of your own and present it as the abstract. Report an English-language abstract under the JSON key "abstract" and an Arabic-language abstract under the JSON key "abstract_ar", by the same rule as title/title_ar above - one, both, or neither, never translated to fill the other. If there is no abstract section in a given language, mark that key not_found.
+ABSTRACT / ABSTRACT_AR: the document's own abstract, only where one clearly exists under that heading (or "ملخص"). Copy the whole abstract, every paragraph, from the heading to where the next section begins (keywords, table of contents, introduction or another heading). An abstract often runs over a page break onto the next page: keep reading past it. Never return only the first paragraph. Never write a summary of your own and present it as the abstract. Report an English-language abstract under the JSON key "abstract" and an Arabic-language abstract under the JSON key "abstract_ar", by the same rule as title/title_ar above - one, both, or neither, never translated to fill the other. If there is no abstract section in a given language, mark that key not_found.
 
 Rules that matter more than completeness:
 - Only report what the document actually states. Never invent, guess, or fill in something plausible.

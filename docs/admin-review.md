@@ -113,6 +113,24 @@ hand in SQL (recorded as `database:<role>`).
 
 ---
 
+### Adding a volunteer
+
+1. Supabase dashboard, live project: Authentication, Users, **Add user**,
+   **Create new user**. Enter their email and a temporary password of at
+   least 10 characters and leave **Auto Confirm User** ticked. Public
+   sign-up stays off.
+2. `/admin`, **Staff and institutions**: add that email as **Volunteer**.
+3. Send them the `/admin` address and the temporary password privately.
+   They sign in, choose **Change password**, then read and acknowledge the
+   confidentiality commitment. It must be active (step 6 above), or they
+   cannot open anything.
+4. Open a submission and assign them under the volunteers section. They see
+   only what is assigned to them.
+
+To end access, deactivate them on the same settings page.
+
+---
+
 ## 3. Institutions and units
 
 Tables: `institutions`, `institution_aliases`, `academic_units`,

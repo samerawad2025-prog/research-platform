@@ -98,6 +98,9 @@ jobs:
       - name: Public research pages and files (Phase 3 M5)
         run: node scripts/test-public.js
 
+      - name: Visitor counts skip private pages
+        run: node scripts/test-visits.js
+
       - name: Citations and activity counts (Phase 3 M6)
         run: node scripts/test-citations-activity.js
 
@@ -259,3 +262,5 @@ jobs:
         run: node supabase/tests/deletion-postgres.test.js
       - name: Deleting a submission, fresh install from schema.sql, real Postgres
         run: DELETION_FRESH=1 node supabase/tests/deletion-postgres.test.js
+      - name: Public research pages and search, real Postgres
+        run: node supabase/tests/public-postgres.test.js

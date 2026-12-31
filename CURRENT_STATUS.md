@@ -1,8 +1,43 @@
 # CURRENT_STATUS.md
 
-## Shared links read as academic records: 30 December 2026
+## Shared links read as academic records: 31 December 2026
 
 The founder sent a WhatsApp screenshot of the home link and asked for better previews, then, after seeing a first version, for plain scholarly wording, real openly licensed photographs and no generic design, then for pictures closer to their subjects, and then for Sudan and scientific research with no generic stock pictures. Every preview is now a real photograph of Sudan or of research that fits the subject (a research office and laboratory in Khartoum about 1920, the Bank of Sudan on a banknote, Merowe Dam, Khartoum at night from orbit, Port Sudan harbour, a brickworks on Tuti Island and so on; old bound books and a card catalogue for the home and library pages), from Wikimedia Commons or NASA, with its caption, author and licence over white (`docs/card-art.md`), set in STIX Two, Noto Naskh Arabic and Source Sans 3. The home, submission and library pages have their own picture (`public/share/*.jpg`, `scripts/share-art/render.cjs`) with a title in Arabic and English that says what the page is; no slogans. A study's card shows type, year, institution, title, authors and whether the full text is available, with a photograph chosen by subject (`lib/public/sharePhotos.js`); it is served as JPEG at `/research/<id>/share.jpg` (the old `.png` address redirects), using `sharp`, already installed with Next.js and now a declared dependency. Titles and text under the pictures are short enough for WhatsApp, and the share and invitation messages use the wording of a call for papers. Arabic on study cards now draws correctly: numbers keep their order in Arabic and Western digits (before, "٢٠٢٥" was drawn backwards), and Arabic names inside an English card are joined and read right to left. No migration, permission, environment, provider or cost change. A service that already holds an old preview may keep it for a while.
+
+## 2026-12-31: CC0 for catalogue details, and visitor counts
+
+Founder decisions, both approved to go live. The catalogue details (titles,
+authors, years, degrees, departments, institutions, links) are released under
+CC0 on /research/data; abstracts and documents are not. Vercel Web Analytics is
+enabled and loads in production only, never on /confirm or /admin, with query
+strings dropped (`lib/public/visits.js`). About says so in both languages.
+
+## Admin actions answer where you press: 31 December 2026
+
+Reported by the founder from a phone: pressing Approve seemed to do nothing. The
+approval had saved, but the only sign was a small line under the buttons, and
+new content pushed those buttons off screen. The pressed button now shows that
+it is saving, the status above it changes in place, and a short message
+confirms it. When no proper answer comes back from a decision, the record is
+read again before anything is claimed. Declining or archiving a public study,
+making an institution not eligible and removing a public article ask first. An
+archived study can be reopened (no button did that before), a refused approval
+says what is missing, and volunteers can open the details and reach the
+recommendation form. The review list reappears at once when you go back to it.
+Two labels changed: "Edit" is now "Show details", and the status "Withdrawn"
+reads "Archived". The founder approved opening the PR from before and after
+pictures. No migration, permission, provider or cost change.
+
+## 2026-12-30: library search covers more of each record
+
+PR 114 is merged and migration 0024 is applied to production (founder approval,
+22:05 UTC). Search now also matches university, school or department,
+supervisor, degree and year, checked on the live database.
+
+The same day, one published abstract that held only its first paragraph (the
+file breaks the page after it) was replaced with the file's full text, with the
+founder's approval, and re-approved in Admin. The extraction instructions now
+ask for every paragraph across page breaks; not yet tried against the live model.
 
 ## About says who runs the platform today: 30 December 2026
 

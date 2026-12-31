@@ -9,7 +9,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { DELETION } from '../../lib/i18nDeletion'
 import { api } from '../../lib/admin/adminClient'
+import { forgetQueue } from '../../lib/admin/adminCache'
 import { errorText } from './AdminProvider'
+import { useToast } from './Toasts'
+import { ActionButton, Skeleton } from './ui'
 import s from './admin.module.css'
 
 const COUNTED = ['files', 'authors', 'extraction_runs', 'notes', 'issues', 'approvals', 'article_versions']
@@ -88,7 +91,7 @@ export function DeletePanel({ paperId, t, locale, onCancel, onDeleted }) {
           </label>
           {err && <p role="alert" className={s.error}>{err}</p>}
           <div className={s.row}>
-            <button type="submit" className={s.dangerSolid} disabled={busy || !reason}>{busy ? D.working : D.confirm}</button>
+            <ActionButton type="submit" className={s.dangerSolid} pending={busy} pendingLabel={D.working} disabled={!reason}>{D.confirm}</ActionButton>
             <button type="button" className={s.secondary} disabled={busy} onClick={onCancel}>{D.cancel}</button>
           </div>
         </form>
@@ -109,9 +112,9 @@ export function DeletedNotice({ paperId, t, locale, info, onRestored }) {
   async function undo() {
     setBusy(true); setErr('')
     const res = await api('POST', `reviews/${paperId}/restore`, {})
+    if (res.ok) { await onRestored(); return }
     setBusy(false)
-    if (res.ok) onRestored()
-    else setErr(message(D, t, res))
+    setErr(message(D, t, res))
   }
   return (
     <div>
@@ -122,7 +125,7 @@ export function DeletedNotice({ paperId, t, locale, info, onRestored }) {
         <p role="status">{D.deletedBody(deletionDate(info.purgeAfter, locale))}</p>
         {err && <p role="alert" className={s.error}>{err}</p>}
         <div className={s.row}>
-          <button type="button" className={s.secondary} disabled={busy} onClick={undo}>{busy ? D.restoring : D.undoAction}</button>
+          <ActionButton className={s.secondary} pending={busy} pendingLabel={D.restoring} onClick={undo}>{D.undoAction}</ActionButton>
         </div>
       </section>
     </div>
@@ -139,9 +142,9 @@ function DeletedItem({ it, t, locale, onChanged }) {
     const res = kind === 'restore'
       ? await api('POST', `reviews/${it.paper_id}/restore`, {})
       : await api('POST', `reviews/${it.paper_id}/purge`, { confirm: true })
+    if (res.ok) { await onChanged(kind === 'restore' ? D.restored : D.purged); return }
     setBusy('')
-    if (res.ok) onChanged(kind === 'restore' ? D.restored : D.purged)
-    else setErr(message(D, t, res))
+    setErr(message(D, t, res))
   }
   return (
     <li className={s.item}>
@@ -153,7 +156,7 @@ function DeletedItem({ it, t, locale, onChanged }) {
       </div>
       {!confirming && (
         <div className={s.row}>
-          {!it.purge_started && <button type="button" className={s.secondary} disabled={!!busy} onClick={() => run('restore')}>{busy === 'restore' ? D.restoring : D.restore}</button>}
+          {!it.purge_started && <ActionButton className={s.secondary} pending={busy === 'restore'} pendingLabel={D.restoring} disabled={!!busy} onClick={() => run('restore')}>{D.restore}</ActionButton>}
           <button type="button" className={s.dangerLink} disabled={!!busy} onClick={() => setConfirming(true)}>{D.purgeNow}</button>
         </div>
       )}
@@ -161,7 +164,7 @@ function DeletedItem({ it, t, locale, onChanged }) {
         <div className={s.banner} role="group" aria-label={D.purgeNow}>
           <p>{D.purgeConfirm}</p>
           <div className={s.row}>
-            <button type="button" className={s.dangerSolid} disabled={!!busy} onClick={() => run('purge')}>{busy === 'purge' ? D.working : D.purgeAction}</button>
+            <ActionButton className={s.dangerSolid} pending={busy === 'purge'} pendingLabel={D.working} disabled={!!busy} onClick={() => run('purge')}>{D.purgeAction}</ActionButton>
             <button type="button" className={s.secondary} disabled={!!busy} onClick={() => setConfirming(false)}>{D.cancel}</button>
           </div>
         </div>
@@ -175,8 +178,8 @@ function DeletedItem({ it, t, locale, onChanged }) {
 // refuses anyone else).
 export function RecentlyDeleted({ t, locale, onChanged }) {
   const D = DELETION[locale]
+  const toast = useToast()
   const [res, setRes] = useState(null)
-  const [note, setNote] = useState('')
   const [open, setOpen] = useState(false)
   const load = useCallback(async () => { setRes(await api('GET', 'deleted')) }, [])
   // eslint-disable-next-line react-hooks/set-state-in-effect -- loads from the server on mount
@@ -191,13 +194,12 @@ export function RecentlyDeleted({ t, locale, onChanged }) {
       </summary>
       <div className={s.sectionBody}>
         <p className={s.muted}>{D.recentIntro}</p>
-        {note && <p role="status" className={s.ok}>{note}</p>}
-        {!res && <p className={s.muted} role="status">{t.loading}</p>}
+        {!res && <Skeleton label={t.loading} rows={1} />}
         {res && !res.ok && <p role="alert" className={s.error}>{errorText(t, res)} <button type="button" className={s.link} onClick={load}>{t.retry}</button></p>}
         {res?.ok && items.length === 0 && <p>{D.recentEmpty}</p>}
         <ul className={s.list}>{items.map((it) => (
           <DeletedItem key={it.paper_id} it={it} t={t} locale={locale}
-            onChanged={async (text) => { setNote(text); await load(); onChanged?.() }} />
+            onChanged={async (text) => { forgetQueue(); toast.show({ text }); await load(); onChanged?.() }} />
         ))}</ul>
       </div>
     </details>
