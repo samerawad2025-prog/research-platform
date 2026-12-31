@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import LocaleProvider from "../components/LocaleProvider";
 import SiteShell from "../components/SiteShell";
+import VisitCounter from "../components/VisitCounter";
 import { LOCALE_COOKIE, dirFor, messagesFor, normalizeLocale } from "../lib/i18n";
 import { siteOrigin } from "../lib/public/server";
 import { siteOpenGraph } from "../lib/seo";
@@ -58,6 +59,7 @@ export default async function RootLayout({ children }) {
         <LocaleProvider initialLocale={locale}>
           <SiteShell showResearch={String(process.env.PUBLIC_RESEARCH || '').trim().toLowerCase() === 'enabled'}>{children}</SiteShell>
         </LocaleProvider>
+        {process.env.VERCEL_ENV === "production" ? <VisitCounter /> : null}
       </body>
     </html>
   );

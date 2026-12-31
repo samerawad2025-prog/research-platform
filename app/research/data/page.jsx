@@ -99,6 +99,7 @@ export default async function DataPage() {
         <section aria-labelledby="data-reuse">
           <h2 id="data-reuse" className={s.h2}>{t.reuseTitle}</h2>
           <p>{t.reuse}</p>
+          <p><a className={s.link} href={`https://creativecommons.org/publicdomain/zero/1.0/${locale === 'ar' ? 'deed.ar' : ''}`} rel="license noreferrer" target="_blank">{t.licenceLink}</a></p>
           <p className={s.muted}>{t.notEndorsed}</p>
         </section>
       </article>

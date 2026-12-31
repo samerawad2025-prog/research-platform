@@ -72,6 +72,7 @@ export default async function AboutPage() {
             <ShareCall origin={siteOrigin()} level={3} />
           </>
         ))}
+        {section('about-visits', t.visitsTitle, <p>{t.visits}</p>)}
         {section('about-contact', t.contactTitle, (
           <>
             <p>{t.contact}</p>

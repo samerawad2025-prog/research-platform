@@ -1,5 +1,13 @@
 # CURRENT_STATUS.md
 
+## 2026-12-31: CC0 for catalogue details, and visitor counts
+
+Founder decisions, both approved to go live. The catalogue details (titles,
+authors, years, degrees, departments, institutions, links) are released under
+CC0 on /research/data; abstracts and documents are not. Vercel Web Analytics is
+enabled and loads in production only, never on /confirm or /admin, with query
+strings dropped (`lib/public/visits.js`). About says so in both languages.
+
 ## 2026-12-30: library search covers more of each record
 
 PR 114 is merged and migration 0024 is applied to production (founder approval,
