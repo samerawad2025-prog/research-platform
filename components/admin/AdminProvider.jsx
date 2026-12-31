@@ -109,7 +109,7 @@ function Gate({ t, locale, onDone, signOut }) {
         ))}
       </div>
       <div className={s.commitment} role="region" aria-label={t.confidentiality.textRegion} lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-        <AgreementText text={text} />
+        <AgreementText text={text} headingOffset={1} />
       </div>
       {msg && <p role="alert" className={s.error}>{msg}</p>}
       <div className={s.row}>

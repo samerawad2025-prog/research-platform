@@ -347,6 +347,7 @@ async function run() {
       const commitment = page.getByRole('region', { name: t.confidentiality.textRegion })
       await commitment.waitFor()
       assert.equal(await commitment.getByRole('listitem').count(), 8)
+      assert.equal(await commitment.getByRole('heading', { level: 2 }).count(), 1, 'headings follow the page title')
       assert.ok(!/##|\*\*/.test(await commitment.innerText()), 'formatted text, not raw markup')
       assert.equal(await commitment.getAttribute('dir'), lang === 'ar' ? 'rtl' : 'ltr')
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'commitment fits viewport')
