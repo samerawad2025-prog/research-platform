@@ -11,6 +11,7 @@ import { ADMIN_MESSAGES } from '../../lib/i18nAdmin'
 import { api, authClient, onSessionEnded } from '../../lib/admin/adminClient'
 import { clearAdminCache } from '../../lib/admin/adminCache'
 import s from './admin.module.css'
+import AgreementText from '../AgreementText'
 import ChangePassword from './ChangePassword'
 import { ToastProvider, useToast } from './Toasts'
 import { ActionButton, Skeleton } from './ui'
@@ -100,7 +101,6 @@ function Gate({ t, locale, onDone, signOut }) {
     <section className={s.card} aria-labelledby="conf-h">
       <h1 id="conf-h" className={s.h1}>{t.confidentiality.heading}</h1>
       <p className={s.lead}>{t.confidentiality.intro}</p>
-      <p className={s.muted}>{t.confidentiality.version(v.label, v.date)}</p>
       <div role="group" aria-label={t.confidentiality.readIn} className={s.row}>
         {['en', 'ar'].map((l) => (
           <button key={l} type="button" className={l === lang ? s.tabOn : s.tab} aria-pressed={l === lang} onClick={() => setLang(l)}>
@@ -108,8 +108,8 @@ function Gate({ t, locale, onDone, signOut }) {
           </button>
         ))}
       </div>
-      <div className={s.legal} tabIndex={0} role="region" aria-label={t.confidentiality.textRegion} lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-        <pre>{text}</pre>
+      <div className={s.commitment} role="region" aria-label={t.confidentiality.textRegion} lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+        <AgreementText text={text} headingOffset={1} />
       </div>
       {msg && <p role="alert" className={s.error}>{msg}</p>}
       <div className={s.row}>

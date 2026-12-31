@@ -16,10 +16,15 @@ const path = require('node:path')
 
 const { handleAdmin, ROUTES } = require('../lib/admin/handlers')
 const { VERSIONS, loadConfidentiality } = require('../lib/admin/confidentiality')
+const { parseAgreement } = require('../lib/submission/agreementMarkdown')
 
 const ROOT = path.join(__dirname, '..')
 const migration = fs.readFileSync(path.join(ROOT, 'supabase/migrations/0015_admin_review.sql'), 'utf8')
 const code = migration.replace(/--[^\n]*/g, '')
+// The confidentiality versions: 0015 seeds Draft 1, 0025 the approved Version 1.
+const m25 = fs.readFileSync(path.join(ROOT, 'supabase/migrations/0025_volunteer_confidentiality_v1.sql'), 'utf8')
+const seeds = migration + m25
+const schema = fs.readFileSync(path.join(ROOT, 'supabase/schema.sql'), 'utf8')
 
 let failed = 0
 async function check(name, fn) {
@@ -244,9 +249,10 @@ async function main() {
       assert.ok(loaded, ver.id)
       for (const lang of ['en', 'ar']) {
         assert.strictEqual(crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, ver.files[lang]))).digest('hex'), ver.sha256[lang], lang)
-        assert.ok(migration.includes(ver.sha256[lang]), `migration 0015 seeds the ${lang} hash`)
+        assert.ok(seeds.includes(ver.sha256[lang]), `a migration seeds the ${lang} hash of ${ver.id}`)
+        assert.ok(schema.includes(ver.sha256[lang]), `schema.sql seeds the ${lang} hash of ${ver.id}`)
       }
-      assert.ok(migration.includes(`'${ver.id}'`))
+      assert.ok(seeds.includes(`'${ver.id}'`) && schema.includes(`'${ver.id}'`))
     }
     assert.strictEqual(loadConfidentiality('unknown', ROOT), null)
     assert.strictEqual(loadConfidentiality(VERSIONS[0].id, path.join(ROOT, 'docs')), null, 'missing file: not served')
@@ -263,6 +269,23 @@ async function main() {
     assert.strictEqual(stale.status, 409); assert.strictEqual(stale.body.reason, 'version_changed')
     const rejected = await h.call('POST', ['confidentiality', 'acknowledge'], { body: { versionId, language: 'en', sha256: 'a'.repeat(64) } })
     assert.strictEqual(rejected.status, 400, 'a hash from the browser is not accepted')
+  })
+
+  await check('migration 0025: one inactive version row, nothing else', () => {
+    const sql = m25.replace(/--[^\n]*/g, '').trim()
+    assert.ok(/^insert into confidentiality_versions [\s\S]*false\)\s*on conflict \(id\) do nothing;$/.test(sql))
+    assert.strictEqual(sql.split(';').filter((x) => x.trim()).length, 1)
+  })
+
+  await check('Version 1 reads cleanly on screen: no draft wording and no leftover markup', () => {
+    const v1 = loadConfidentiality('volunteer-confidentiality-2026-12-31', ROOT)
+    for (const lang of ['en', 'ar']) {
+      const blocks = parseAgreement(v1.texts[lang].text)
+      const shown = blocks.flatMap((b) => (b.type === 'h' ? [b.text] : (b.type === 'ul' ? b.items : b.lines).map((l) => l.map((p) => p.text).join(''))))
+      assert.ok(shown.length > 10, lang)
+      assert.ok(blocks.some((b) => b.type === 'ul' && b.items.length === 8), lang)
+      for (const line of shown) assert.ok(!/\*|^#|draft|not in effect|مسودة/i.test(line), `${lang}: ${line}`)
+    }
   })
 
   await check('file access: the link comes only after the database allows it, lasts 60 seconds, and no separate storage path field is returned', async () => {
