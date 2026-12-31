@@ -1,5 +1,11 @@
 # CURRENT_STATUS.md
 
+## 2026-12-31: the year range on the home page stays on one line
+
+On phones the "years covered" figure broke after the dash once the range
+spanned two different years. It is now set on one line, left to right in both
+languages, slightly smaller than the single figures. Display only.
+
 ## Volunteer confidentiality Version 1: 31 December 2026
 
 The founder approved a new, shorter wording of the volunteer confidentiality
