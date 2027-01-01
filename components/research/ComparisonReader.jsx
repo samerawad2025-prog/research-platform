@@ -53,8 +53,8 @@ function Session({records,question,locale}){
       const data=await r.json()
       if(active.current!==request)return
       if(r.ok)setAnswers(a=>({...a,[key]:data}))
-      else {fail(key,r.status===429?k.rate:r.status===409?t.changed:r.status===413?t.large:t.unavailable);if([404,409].includes(r.status))setAvailable(false)}
-    }catch{if(active.current===request)fail(key,request.timedOut?k.timedOut:t.unavailable)}
+      else {fail(key,r.status===429?k.rate:r.status===409?t.changed:r.status===413?t.large:data.reason==='no_support'?t.unverified:t.failed);if([404,409].includes(r.status))setAvailable(false)}
+    }catch{if(active.current===request)fail(key,request.timedOut?k.timedOut:t.failed)}
     finally{clearTimeout(request.timer);if(active.current===request){active.current=null;setBusy('')}}
   }
   const aiOn=available===true
