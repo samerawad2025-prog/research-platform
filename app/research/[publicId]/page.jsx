@@ -61,9 +61,12 @@ export default async function Page({ params }) {
   // Counts are read, never written, while rendering. If they cannot be read
   // the page still renders, saying so.
   const sb = publicClient()
-  const act = sb ? await getActivity(sb, r.data.public_id) : { error: true }
+  // Both reads at once: the page opens as soon as the slower one returns.
+  const [act, canAsk] = await Promise.all([
+    sb ? getActivity(sb, r.data.public_id) : { error: true },
+    loadReaderAvailable(r.data.public_id),
+  ])
   const ld = jsonLdText(jsonLd(r.data, url))
-  const canAsk = await loadReaderAvailable(r.data.public_id)
   return <>
     {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld }} />}
     <RecordView canAsk={canAsk} record={r.data} citation={citationText(r.data, url)} hasUrl={!!url} shareUrl={url} activity={act.error ? null : act.data} activityError={!!act.error}

@@ -6,6 +6,7 @@
 // the wording follows the reader's language choice.
 
 import {useState, ViewTransition} from 'react'
+import { useRouter } from 'next/navigation'
 import LinkPending from '../ui/LinkPending'
 import { nameSeparator } from '../../lib/public/shareCard'
 import {COMPARISON_MESSAGES} from '../../lib/i18nComparison'
@@ -41,6 +42,13 @@ function hrefWith(filters, change) {
 
 export default function Catalogue({ data, filters, error, askable = [], children }) {
   const { locale } = useLocale()
+  const router = useRouter()
+  // Up to 20 studies on a page, so each is fetched only when pointed at,
+  // touched or focused, not all at once.
+  const warm = (href) => {
+    const fetchNow = () => router.prefetch(href, { kind: 'full' })
+    return { onPointerEnter: fetchNow, onTouchStart: fetchNow, onFocus: fetchNow }
+  }
   const [selected,setSelected]=useState([]),[comparing,setComparing]=useState(false)
   const comparison=COMPARISON_MESSAGES[locale]
   // Exactly two studies. Titles are kept with the ids so the tray can name a
@@ -69,7 +77,8 @@ export default function Catalogue({ data, filters, error, askable = [], children
   )
 
   return (
-    <div className={s.wrap}>
+    <ViewTransition enter="page-in" exit="page-out" default="none">
+    <div className={s.wrap} data-vt-page="">
       <header className={s.catalogueHero}>
         <Confluence className={s.confluence} />
         <h1 className={s.h1}>{c.title}</h1>
@@ -138,10 +147,7 @@ export default function Catalogue({ data, filters, error, askable = [], children
                       <input type="checkbox" checked={slot>=0} disabled={selected.length>=2&&slot<0} onChange={()=>toggle(r.public_id,main?.text||r.public_id)} aria-label={comparison.select+': '+(main?.text||r.public_id)}/>
                       <span>{slot>=0?comparison.study(comparison.studyLabels[slot]):selected.length>=2?comparison.full:comparison.select}</span>
                     </label>}
-                    {/* The title travels to the study's own page. */}
-                    <ViewTransition name={`study-title-${r.public_id}`} share="morph" default="none">
-                      <h2 className={s.resultTitle} lang={main?.lang} dir="auto"><Link href={`/research/${r.public_id}`}>{main?.text}<LinkPending /></Link></h2>
-                    </ViewTransition>
+                    <h2 className={s.resultTitle} lang={main?.lang} dir="auto"><Link href={`/research/${r.public_id}`} {...warm(`/research/${r.public_id}`)}>{main?.text}<LinkPending /></Link></h2>
                     {other && <p className={s.altTitle} lang={other.lang} dir="auto">{other.text}</p>}
                     {r.authors.length > 0 && <p className={s.byline} dir="auto">{r.authors.map((a) => a.name).join(nameSeparator(r.authors.map((a) => a.name)))}</p>}
                     {r.snippet && <p className={s.snippet} lang={r.snippet_lang || undefined} dir="auto">{r.snippet}</p>}
@@ -171,5 +177,6 @@ export default function Catalogue({ data, filters, error, askable = [], children
         </div>
       </form>
     </div>
+    </ViewTransition>
   )
 }

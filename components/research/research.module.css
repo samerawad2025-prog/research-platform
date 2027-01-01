@@ -40,6 +40,9 @@
   .result:hover { transform: translateY(-2px); border-color: rgba(31, 111, 120, 0.4); box-shadow: var(--shadow-2); }
   .result:hover .resultTitle a { color: var(--accent-strong); }
 }
+.result:has(.resultTitle a:active) { transform: scale(0.99); }
+/* Stays pressed while its study is on the way. */
+.result:has([data-link-pending]) { transform: scale(0.99); border-color: rgba(31, 111, 120, 0.4); }
 @supports selector(:has(a)) {
   .resultTitle a:focus-visible { outline: none; }
   .result:has(.resultTitle a:focus-visible) { outline: 2px solid var(--focus); outline-offset: 3px; }

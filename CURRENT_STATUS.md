@@ -24,6 +24,12 @@ could not be seen, because replies are not logged: after release, ask Compare
 "Who or what did each study examine, and where?" for `4mjckvh4ppkp` and
 `k2yv2v9p69bn` once. No migration, consent wording, provider or cost change.
 
+## Opening a study is one smooth step: 1 January 2027
+
+The founder reported from a phone that tapping a research card looked like a glitch. After the tap nothing moved while the study page was fetched, then the page went blank around the card's title, which stretched into the study's heading and overlapped it. Arabic pages also went blank during navigation. The old page now fades out, the study fades up under a steady header, and a pressed card shows it was pressed. The home page's three studies are fetched once on screen; catalogue studies are fetched when touched, pointed at or focused. A fetched page is reused for at most 60 seconds (`experimental.staleTimes`), so a withdrawn study cannot linger. With reduced motion, or in a browser without view transitions, pages swap at once. The founder chose not to add a picture to study pages. No migration, permission, provider or dependency change.
+
+Two traps for later work (`app/globals.css`): React shrinks the `::view-transition` overlay to nothing, which in right-to-left pages draws every snapshot off screen; and CSS Modules rename `view-transition-name` values, so the header's name is set inline. The browser's back button does not animate. Checked in Chromium only.
+
 ## 2026-12-31: the submit form appears sooner on slow connections
 
 The submit page downloads about 50 KB less before the form can appear, and it
