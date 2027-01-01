@@ -1,13 +1,66 @@
 /* Home page "Why submit": four reasons, each with a small picture of the
    feature. Motion is short and soft, and stops for reduced-motion readers
-   (app/globals.css shortens every animation; the preview also turns off). */
+   (app/globals.css shortens every animation; the scroll holding also turns
+   off). */
 
 .showcase {
+  --pin: static;
+  --runway: 0;
+  margin-block: var(--space-5) var(--space-5);
+  container-type: inline-size;
+}
+
+/* Held on screen while the page scrolls past: the empty stretch after it is
+   the scroll distance, just under half a screen for each reason. Chosen here
+   before the page's scripts run, then confirmed or withdrawn by the
+   component once it has measured whether everything fits. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 40rem) {
+  .showcase {
+    --pin: sticky;
+    --runway: 180;
+  }
+}
+
+.showcase[data-hold="yes"] {
+  --pin: sticky;
+  --runway: 180;
+}
+
+.showcase[data-hold="no"] {
+  --pin: static;
+  --runway: 0;
+}
+
+/* The component centres it in the space under the header. */
+.pin {
+  position: var(--pin);
+  top: 5rem;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  margin-block: var(--space-5) var(--space-5);
-  container-type: inline-size;
+}
+
+/* The cap keeps the stretch sensible on very tall screens. */
+.showcase::after {
+  content: "";
+  display: block;
+  height: min(calc(var(--runway) * 1vh), 105rem);
+}
+
+@supports (height: 1svh) {
+  .showcase::after {
+    height: min(calc(var(--runway) * 1svh), 105rem);
+  }
+}
+
+@media print {
+  .showcase .pin {
+    position: static;
+  }
+
+  .showcase::after {
+    display: none;
+  }
 }
 
 /* ---------- the four reasons ---------- */
@@ -99,10 +152,9 @@
   display: none;
 }
 
-/* The gold line under the chosen reason. While the preview plays it fills,
-   and filling is what moves on to the next one. */
-.progress,
-.underline {
+/* The gold line under the chosen reason. While the page is scrolling through
+   them, each reason's line fills in turn. */
+.progress {
   position: absolute;
   inset-inline: 0;
   inset-block-end: 0;
@@ -110,23 +162,22 @@
   background: var(--identity-gold);
 }
 
-.progress {
+.showcase[data-hold="yes"] .tab::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 3px;
+  background: var(--line);
+}
+
+.showcase[data-hold="yes"] .progress {
+  scale: clamp(0, calc(var(--progress, 0) - var(--n)), 1) 1;
   transform-origin: left;
-  animation: fill 7s linear forwards;
-  animation-play-state: paused;
 }
 
-.progress:dir(rtl) {
+.showcase[data-hold="yes"] .progress:dir(rtl) {
   transform-origin: right;
-}
-
-.showcase[data-running] .progress {
-  animation-play-state: running;
-}
-
-@keyframes fill {
-  from { scale: 0 1; }
-  to { scale: 1 1; }
 }
 
 .noScript {
@@ -143,7 +194,7 @@
   overflow: hidden;
   isolation: isolate;
   min-width: 0;
-  padding: 3.25rem var(--space-4) var(--space-4);
+  padding: 3rem var(--space-4) var(--space-4);
   border: 1px solid var(--line);
   border-radius: var(--radius-xl);
   background:
@@ -186,43 +237,6 @@
   font-weight: 600;
 }
 
-.playPause {
-  position: absolute;
-  inset-block-start: var(--space-2);
-  inset-inline-end: var(--space-2);
-  display: grid;
-  place-items: center;
-  inline-size: 44px;
-  block-size: 44px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--identity-navy);
-  cursor: pointer;
-}
-
-.playPause span {
-  display: grid;
-  place-items: center;
-  inline-size: 2rem;
-  block-size: 2rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-round);
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-1);
-  font-size: 1rem;
-}
-
-.playPause:focus-visible {
-  outline: none;
-}
-
-.playPause:focus-visible span {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
 /* All four panels share one cell, so the stage keeps one height. */
 .panels {
   display: grid;
@@ -237,11 +251,16 @@
   min-width: 0;
   opacity: 0;
   visibility: hidden;
-  translate: 0 8px;
+  translate: 0 14px;
   transition:
     opacity var(--motion-duration) var(--motion-ease),
     translate var(--motion-duration) var(--motion-ease),
     visibility 0s var(--motion-duration);
+}
+
+/* A reason already passed leaves upwards, the way the page is moving. */
+.panel[data-past] {
+  translate: 0 -14px;
 }
 
 .panel[data-active] {
@@ -389,7 +408,7 @@
   animation-name: typeRtl;
 }
 
-.showcase[data-running] .panel[data-active] .caret {
+.showcase[data-seen] .panel[data-active] .caret {
   animation: blink 0.9s steps(1) 4;
 }
 
@@ -702,6 +721,10 @@
   animation: fill 800ms var(--motion-ease) 250ms both;
 }
 
+@keyframes fill {
+  from { scale: 0 1; }
+}
+
 .fields {
   margin: 0;
   padding-block: var(--space-2);
@@ -810,7 +833,7 @@
 /* ---------- wide screens: reasons beside the picture ---------- */
 
 @media (min-width: 58rem) {
-  .showcase {
+  .pin {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: var(--space-5);
@@ -861,5 +884,40 @@
   .picture {
     align-self: center;
     inline-size: min(100%, 27rem);
+  }
+}
+
+/* Short phone screens: tighten, so the reasons and a whole picture can still
+   be held on screen together. */
+@media (max-width: 57.99rem) and (max-height: 46rem) {
+  .tabIcon {
+    display: none;
+  }
+
+  .tab {
+    grid-template-rows: 1fr;
+    min-height: 3.5rem;
+    padding-block: var(--space-2) var(--space-3);
+  }
+
+  .stage {
+    padding-block: 2.5rem var(--space-3);
+  }
+
+  .example {
+    inset-block-start: var(--space-3);
+  }
+
+  .panel,
+  .picture {
+    gap: var(--space-2);
+  }
+
+  .card {
+    padding: var(--space-3);
+  }
+
+  .fields {
+    padding-block: var(--space-2);
   }
 }

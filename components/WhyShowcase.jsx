@@ -3,11 +3,15 @@
 // Home page "Why submit": the four reasons, each shown as a small working
 // picture of the feature instead of a paragraph. The search result, the
 // citation (built by the same code as the real downloads), the publication
-// setting and the read-and-confirm step. It plays through them while on
-// screen and stops as soon as the visitor chooses one. CSS motion only: no
-// images and no libraries.
+// setting and the read-and-confirm step.
+//
+// Scrolling moves through them: the reasons and the picture are held on screen
+// while the page scrolls past, one reason per stretch of scroll. Where that
+// cannot work (reduced motion, a screen too short for the whole picture, very
+// large text, no script) they are ordinary tabs. CSS motion only: no images
+// and no libraries.
 
-import { Fragment, useEffect, useId, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import Confluence from './Confluence'
 import { citationText, bibtex, ris } from '../lib/public/citation'
 import styles from './WhyShowcase.module.css'
@@ -19,21 +23,42 @@ const EXAMPLE_NAMES = ['Your Name', 'Co-author']
 
 export default function WhyShowcase({ locale, reasons, words: d, label, siteUrl = null, year }) {
   const [active, setActive] = useState(0)
-  const [playing, setPlaying] = useState(true)
-  // Set after mounting, and false for readers who ask for reduced motion:
-  // nothing moves by itself for them and there is no play control.
-  const [motion, setMotion] = useState(false)
+  // Unknown until mounted, then false for readers who ask for reduced motion:
+  // nothing moves by itself for them and the tabs do not follow the scroll.
+  const [motion, setMotion] = useState(null)
+  // Whether the reasons and the picture fit on the screen, once measured.
+  const [fits, setFits] = useState(null)
   const [inView, setInView] = useState(false)
   const [seen, setSeen] = useState(false)
-  const [hover, setHover] = useState(false)
-  const [focus, setFocus] = useState(false)
+  // The visitor has used a control inside a picture: its own demo stops.
+  const [touched, setTouched] = useState(false)
   const [format, setFormat] = useState('plain')
   const [full, setFull] = useState(false)
   const root = useRef(null)
+  const pin = useRef(null)
   const tabs = useRef([])
+  const pinTop = useRef(0)
+  // `active`, readable by the scroll handler, and the reason a chosen tab is
+  // scrolling to.
+  const current = useRef(0)
+  const target = useRef(null)
+  const settle = useRef(null)
   const id = useId()
+  const count = reasons.length
+  // Until both are known the style sheet decides, so that the page already has
+  // its full length when a reload or a returning tab restores the position.
+  const hold = motion === false || fits === false ? 'no' : motion && fits ? 'yes' : undefined
+  const held = hold === 'yes'
 
-  useEffect(() => {
+  const show = useCallback((i) => {
+    current.current = i
+    setActive(i)
+    setFormat('plain')
+    setFull(false)
+    setTouched(false)
+  }, [])
+
+  useLayoutEffect(() => {
     const q = window.matchMedia('(prefers-reduced-motion: reduce)')
     const apply = () => setMotion(!q.matches)
     apply()
@@ -41,52 +66,126 @@ export default function WhyShowcase({ locale, reasons, words: d, label, siteUrl 
     return () => q.removeEventListener('change', apply)
   }, [])
 
+  useLayoutEffect(() => {
+    if (!motion) return
+    const el = pin.current
+    const measure = () => {
+      const header = document.querySelector('header')
+      // On phones part of the header scrolls away (a negative sticky top).
+      const covered = header ? header.offsetHeight + Math.min(0, parseFloat(getComputedStyle(header).top) || 0) : 0
+      // The layout viewport does not change as a phone's address bar hides.
+      const room = document.documentElement.clientHeight - covered
+      const height = el.offsetHeight
+      pinTop.current = Math.round(covered + Math.max(0, (room - height) / 2))
+      el.style.top = `${pinTop.current}px`
+      setFits(height + 16 <= room)
+    }
+    measure()
+    // Text size, fonts and language all change the height.
+    const observer = 'ResizeObserver' in window ? new ResizeObserver(measure) : null
+    observer?.observe(el)
+    window.addEventListener('resize', measure)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', measure)
+      el.style.top = ''
+    }
+  }, [motion])
+
+  // While held, the distance scrolled picks the reason and fills its line.
   useEffect(() => {
-    if (!root.current || !('IntersectionObserver' in window)) return
+    if (!held) return
+    const box = root.current
+    const el = pin.current
+    // The lines under the tabs are all that follows the scroll continuously.
+    const lines = tabs.current[0]?.parentElement
+    let frame = 0
+    const update = () => {
+      frame = 0
+      // Zero once the page has been left, so a late scroll event does nothing.
+      const runway = box.offsetHeight - el.offsetHeight
+      if (runway <= 0) return
+      const done = Math.min(1, Math.max(0, (pinTop.current - box.getBoundingClientRect().top) / runway))
+      lines?.style.setProperty('--progress', (done * count).toFixed(3))
+      const i = Math.min(count - 1, Math.floor(done * count))
+      // On the way to a chosen tab, the reasons passed over are not shown.
+      if (target.current !== null) {
+        if (i !== target.current) return
+        target.current = null
+      }
+      if (i === current.current) return
+      // Focus must not be left inside the picture that is going away.
+      const focused = document.activeElement
+      if (box.contains(focused) && focused.closest('[role="tabpanel"]')) tabs.current[i]?.focus({ preventScroll: true })
+      show(i)
+    }
+    const schedule = () => { frame ||= requestAnimationFrame(update) }
+    // A swipe or a turn of the wheel takes over from a tab's own scrolling.
+    const release = () => { target.current = null }
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    window.addEventListener('touchstart', release, { passive: true })
+    window.addEventListener('wheel', release, { passive: true })
+    update()
+    return () => {
+      cancelAnimationFrame(frame)
+      clearTimeout(settle.current)
+      target.current = null
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      window.removeEventListener('touchstart', release)
+      window.removeEventListener('wheel', release)
+    }
+  }, [held, count, show])
+
+  useEffect(() => {
+    if (!pin.current || !('IntersectionObserver' in window)) return
+    // Measured against the screen, not a share of the block, which could be
+    // unreachable for a very tall block on a very small screen.
     const io = new IntersectionObserver(([entry]) => {
       setInView(entry.isIntersecting)
       if (entry.isIntersecting) setSeen(true)
-    }, { threshold: 0.3 })
-    io.observe(root.current)
+    }, { rootMargin: '0px 0px -25% 0px' })
+    io.observe(pin.current)
     return () => io.disconnect()
   }, [])
 
-  const running = motion && playing && inView && !hover && !focus
-
-  // While it plays, the pictures act out their feature.
+  // The pictures act out their feature, each within five seconds.
   useEffect(() => {
-    if (!running) return
+    if (!motion || !inView || touched) return
     const timers = []
-    if (active === 1) timers.push(setTimeout(() => setFormat('bibtex'), 2600), setTimeout(() => setFormat('ris'), 4800))
+    if (active === 1) timers.push(setTimeout(() => setFormat('bibtex'), 2000), setTimeout(() => setFormat('ris'), 3800))
     if (active === 2) timers.push(setTimeout(() => setFull(true), 2800))
     return () => timers.forEach(clearTimeout)
-  }, [running, active])
+  }, [motion, inView, touched, active])
 
-  function show(i) {
-    setActive(i)
-    setFormat('plain')
-    setFull(false)
-  }
   function choose(i) {
-    setPlaying(false)
     show(i)
+    if (!held) return
+    // Scroll to the middle of that reason's stretch, so the page agrees.
+    const box = root.current
+    const runway = box.offsetHeight - pin.current.offsetHeight
+    target.current = i
+    clearTimeout(settle.current)
+    settle.current = setTimeout(() => { target.current = null }, 1500)
+    window.scrollTo({ top: window.scrollY + box.getBoundingClientRect().top - pinTop.current + runway * (i + 0.5) / count, behavior: 'smooth' })
   }
   function onTabKey(e) {
     const rtl = locale === 'ar'
     const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, ArrowDown: 1, ArrowUp: -1 }[e.key]
-    const i = step ? (active + step + reasons.length) % reasons.length
-      : e.key === 'Home' ? 0 : e.key === 'End' ? reasons.length - 1 : null
+    const i = step ? (active + step + count) % count
+      : e.key === 'Home' ? 0 : e.key === 'End' ? count - 1 : null
     if (i === null) return
     e.preventDefault()
     choose(i)
-    tabs.current[i]?.focus()
+    tabs.current[i]?.focus({ preventScroll: held })
   }
 
   const host = siteUrl ? new URL(siteUrl).host : null
   const panels = [
     <FoundPicture key="found" d={d} host={host} year={year} />,
-    <CitedPicture key="cited" d={d} siteUrl={siteUrl} year={year} format={format} onFormat={(f) => { setPlaying(false); setFormat(f) }} />,
-    <ControlPicture key="control" d={d} name={`${id}-setting`} full={full} onFull={(v) => { setPlaying(false); setFull(v) }} />,
+    <CitedPicture key="cited" d={d} siteUrl={siteUrl} year={year} format={format} onFormat={(f) => { setTouched(true); setFormat(f) }} />,
+    <ControlPicture key="control" d={d} name={`${id}-setting`} full={full} onFull={(v) => { setTouched(true); setFull(v) }} />,
     <EffortPicture key="effort" d={d} />,
   ]
 
@@ -94,77 +193,62 @@ export default function WhyShowcase({ locale, reasons, words: d, label, siteUrl 
     <div
       ref={root}
       className={styles.showcase}
+      data-hold={hold}
       data-armed={(motion && 'IntersectionObserver' in window) || undefined}
       data-seen={seen || undefined}
-      data-running={running || undefined}
-      onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(true)}
-      onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(false)}
-      // Only keyboard focus holds the preview; a tap or click does not.
-      onFocus={(e) => setFocus(e.target.matches(':focus-visible'))}
-      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocus(false) }}
     >
-      <div className={styles.tabs} role="tablist" aria-label={label} onKeyDown={onTabKey}>
-        {reasons.map((r, i) => (
-          <button
-            key={r.heading}
-            ref={(el) => { tabs.current[i] = el }}
-            type="button"
-            role="tab"
-            id={`${id}-tab-${i}`}
-            aria-controls={`${id}-panel-${i}`}
-            aria-selected={i === active}
-            aria-labelledby={`${id}-name-${i} ${id}-text-${i}`}
-            tabIndex={i === active ? 0 : -1}
-            className={styles.tab}
-            onClick={() => choose(i)}
-          >
-            <TabIcon index={i} />
-            <span className={styles.tabName} id={`${id}-name-${i}`}>{r.heading}</span>{' '}
-            <span className={styles.tabText} id={`${id}-text-${i}`}>{r.text}</span>
-            {i === active && (
-              motion && playing
-                ? <span key={`run-${i}`} className={styles.progress} aria-hidden="true" onAnimationEnd={() => show((i + 1) % reasons.length)} />
-                : <span className={styles.underline} aria-hidden="true" />
-            )}
-          </button>
-        ))}
-      </div>
-
-      <noscript>
-        <ul className={styles.noScript}>
-          {reasons.map((r) => <li key={r.heading}><strong>{r.heading}.</strong> {r.text}</li>)}
-        </ul>
-      </noscript>
-
-      <div className={styles.stage}>
-        <Confluence className={styles.art} />
-        <span className={styles.example}>{d.example}</span>
-        {motion && (
-          <button
-            type="button"
-            className={styles.playPause}
-            aria-label={playing ? d.pause : d.play}
-            onClick={() => { setPlaying(!playing); setHover(false) }}
-          >
-            <span>{playing ? <PauseIcon /> : <PlayIcon />}</span>
-          </button>
-        )}
-        <div className={styles.panels}>
-          {panels.map((picture, i) => (
-            <div
-              key={reasons[i].heading}
-              role="tabpanel"
-              id={`${id}-panel-${i}`}
-              aria-labelledby={`${id}-name-${i}`}
-              className={styles.panel}
-              data-active={i === active || undefined}
-              inert={i !== active}
+      <div ref={pin} className={styles.pin}>
+        <div className={styles.tabs} role="tablist" aria-label={label} onKeyDown={onTabKey}>
+          {reasons.map((r, i) => (
+            <button
+              key={r.heading}
+              ref={(el) => { tabs.current[i] = el }}
+              type="button"
+              role="tab"
+              id={`${id}-tab-${i}`}
+              aria-controls={`${id}-panel-${i}`}
+              aria-selected={i === active}
+              aria-labelledby={`${id}-name-${i} ${id}-text-${i}`}
               tabIndex={i === active ? 0 : -1}
+              className={styles.tab}
+              style={{ '--n': i }}
+              onClick={() => choose(i)}
             >
-              <div className={styles.picture}>{picture}</div>
-              <p className={styles.caption}>{reasons[i].text}</p>
-            </div>
+              <TabIcon index={i} />
+              <span className={styles.tabName} id={`${id}-name-${i}`}>{r.heading}</span>{' '}
+              <span className={styles.tabText} id={`${id}-text-${i}`}>{r.text}</span>
+              {(held || i === active) && <span className={styles.progress} aria-hidden="true" />}
+            </button>
           ))}
+        </div>
+
+        <noscript>
+          <ul className={styles.noScript}>
+            {reasons.map((r) => <li key={r.heading}><strong>{r.heading}.</strong> {r.text}</li>)}
+          </ul>
+        </noscript>
+
+        <div className={styles.stage}>
+          <Confluence className={styles.art} />
+          <span className={styles.example}>{d.example}</span>
+          <div className={styles.panels}>
+            {panels.map((picture, i) => (
+              <div
+                key={reasons[i].heading}
+                role="tabpanel"
+                id={`${id}-panel-${i}`}
+                aria-labelledby={`${id}-name-${i}`}
+                className={styles.panel}
+                data-active={i === active || undefined}
+                data-past={i < active || undefined}
+                inert={i !== active}
+                tabIndex={i === active ? 0 : -1}
+              >
+                <div className={styles.picture}>{picture}</div>
+                <p className={styles.caption}>{reasons[i].text}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>
@@ -315,8 +399,6 @@ const EyeIcon = () => <Icon><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.
 const LockIcon = () => <Icon><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></Icon>
 const FileIcon = () => <Icon><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" /><path d="M14 3v5h5" /></Icon>
 const GlobeIcon = () => <Icon><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9S14.6 18.4 12 21c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3Z" /></Icon>
-const PauseIcon = () => <Icon strokeWidth="2.6"><path d="M9 7v10M15 7v10" /></Icon>
-const PlayIcon = () => <Icon><path d="M8.5 6.5v11l9-5.5Z" fill="currentColor" /></Icon>
 
 function TabIcon({ index }) {
   const paths = [

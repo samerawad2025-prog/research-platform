@@ -248,14 +248,13 @@ async function main(){
       await statsBand.getByRole('heading',{name:lm.statsHeading,exact:true}).waitFor()
       assert.deepEqual(await statsBand.locator('dd').allInnerTexts(),['2','1','2026'])
       assert.deepEqual(await statsBand.locator('dt').allInnerTexts(),[lm.stats.studies(2),lm.stats.researchers(1),lm.stats.years(true)])
-      // One tab per reason; choosing one shows its picture and keeps it.
+      // One tab per reason; choosing one shows its picture.
       const why=page.locator('section[aria-labelledby="home-why"]')
       assert.equal(await why.getByRole('tab').count(),lm.reasons.length)
       await why.getByRole('tab',{name:lm.reasons[1].heading}).click()
       assert.equal(await why.getByRole('tab',{name:lm.reasons[1].heading}).getAttribute('aria-selected'),'true')
       await why.getByRole('button',{name:'BibTeX',exact:true}).click()
       await why.getByText('@mastersthesis').waitFor()
-      await why.getByRole('button',{name:lm.demo.play,exact:true}).waitFor()
       await why.getByRole('tab',{name:lm.reasons[2].heading}).click()
       await why.getByRole('radio',{name:lm.demo.fullText,exact:true}).check()
       // The hero describes the public library, the newest public studies are
