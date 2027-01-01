@@ -1,5 +1,29 @@
 # CURRENT_STATUS.md
 
+## 2027-01-01: Compare quotes the right sentences, and says why an explanation is missing
+
+A check of "Ask this study" and Compare on the four public studies (31 December,
+live) found Ask accurate in English and Arabic on the three studies that allow
+it, in 0.3 to 4 seconds. Compare had two faults:
+
+- The quoted rows are picked by wording. For one study "What did each study
+  find?" showed two method sentences and left out its results, and "Who or what
+  did each study examine?" left out its 250 investors. For another, the finding
+  that the changes were not statistically significant was missing. Finding and
+  sample sentences are now ranked instead of taken in order.
+- "Explain" on one question for one pair failed three times out of three
+  (`invalid_evidence`) and the page called the service unavailable. A quotation
+  now still matches when the model retypes an apostrophe, a dash, the first
+  capital or a closing stop, and the abstract's own characters are shown. A
+  "how they relate" note that cannot be verified is left out instead of failing
+  both answers (deliberate change; its tests were updated). A rejected reply now
+  says so, and the log names the check that failed.
+
+The model is also told to copy quotations exactly. The cause of the live failure
+could not be seen, because replies are not logged: after release, ask Compare
+"Who or what did each study examine, and where?" for `4mjckvh4ppkp` and
+`k2yv2v9p69bn` once. No migration, consent wording, provider or cost change.
+
 ## 2026-12-31: the submit form appears sooner on slow connections
 
 The submit page downloads about 50 KB less before the form can appear, and it
