@@ -16,6 +16,8 @@ Only the configured Gemini model is used; no new provider, SDK, subscription or 
 
 Administrators open the article workspace from the review page. The paper must be publicly eligible with current optional permission. Generate a short bilingual draft, edit it, save a new version, review both languages and explicitly publish. Saving/generating never publishes. Prior published content remains until the new draft is published or the article is removed. Existing article/version tables are reused.
 
+How articles are written, laid out, counted and improved: `docs/article-identity.md`. The reading counts need migration 0026; without it the article shows and nothing is counted.
+
 Every public article read checks current paper eligibility, permission and source identity. Withdrawal, changed source, embargo or loss of publication eligibility hides it. The article label identifies AI assistance, abstract-only basis and editorial rather than peer review. Original research authors remain credited on the containing research page.
 
 ## Release

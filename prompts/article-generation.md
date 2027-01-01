@@ -1,6 +1,6 @@
 # Article generation prompt
 
-**Status: not implemented.** There is no article-generation code anywhere in this repository — `articles` and `article_versions` are empty tables reserved for this. Nothing below is running; it's a draft starting point, written against the original product vision (`docs/vision.md`), so this doesn't have to be designed from nothing when the work actually begins.
+**Status: superseded.** Articles are drafted by the code in `lib/knowledge/gemini.js` (`articleBrief`), from the approved title and abstract only, and an administrator publishes them. The rules in force are in `docs/article-identity.md`. The text below is the original draft from the product vision, kept as a record; do not treat it as the live prompt.
 
 ## What this step is meant to do
 

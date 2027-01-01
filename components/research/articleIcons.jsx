@@ -1,0 +1,3 @@
+export const QuoteIcon = () => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M10 7H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2a4 4 0 0 1-3 3v2a6 6 0 0 0 5-6V9a2 2 0 0 0 0-2Zm10 0h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2a4 4 0 0 1-3 3v2a6 6 0 0 0 5-6V9a2 2 0 0 0 0-2Z"/></svg>
+export const UpIcon = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+export const DownIcon = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M6 13l6 6 6-6"/></svg>

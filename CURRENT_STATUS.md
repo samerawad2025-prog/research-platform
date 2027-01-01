@@ -11,6 +11,28 @@ PDF reading is not affected. Checked with synthetic text only, not with a real
 thesis. An Arabic-only thesis was also confirmed on a 360px screen with the
 database answers stubbed: no change needed. No migration or consent change.
 
+## Nightly encrypted backup: written, not running yet (1 January 2027)
+
+The database plan takes no backups. `scripts/backup/` saves the database and
+the uploaded files, encrypted, into a separate private repository. **Nothing is
+backed up until the founder finishes the setup in `docs/backups.md`.** The
+database dump has not been run against a real project, and a restore has not
+been rehearsed. No migration, site change or new cost.
+
+## 2027-01-01: Article identity and reader feedback (open PR)
+
+The founder asked for one writing and design identity for the research articles, and for
+reader statistics that improve them, and chose the "photo page" design from three options as a first version.
+Articles are now drafted in named sections with one key figure and a closing line, shown
+under a credited photograph picked by subject, and share with their own headline. Readers
+can say whether an article was clear. `/admin/insights` turns the totals into advice,
+judging nothing before 30 readers. Method: `docs/article-identity.md`.
+
+Not yet live. Migration 0026 (`article_stats`) is needed for the counts and needs the
+founder's approval to apply. The one published article keeps its old text, in the new
+layout, until it is regenerated, reviewed and published again. No consent wording,
+provider or cost change.
+
 ## 2027-01-01: Link previews use the two Niles
 
 The founder found that the bookshelf on the home link made it look like a history
@@ -49,6 +71,16 @@ and reloads. The first pass is about two screens longer to scroll.
 The permission sentence for "Ask this study" and reviewed articles stays, with
 its detail on tap. The founder approved it for the live site. No migration,
 consent text, provider or cost change.
+
+## 2027-01-01: "Ask this study" cites numbered sentences too
+
+The founder approved giving "Ask this study" the same change as Compare. Each
+abstract now goes to the model as numbered sentences and the model answers with
+numbers, so the quotation under each point is the abstract's own sentence and
+cannot fail on a copying difference. Each point cites one sentence. Article
+drafts, which an administrator reviews before publishing, still quote. No
+migration, consent wording, provider or cost change. After release, ask a few
+questions on the live site.
 
 ## 2027-01-01: a better message to the sender, and an email button that works
 
@@ -430,7 +462,6 @@ Every export rechecks publication eligibility; a missing, withdrawn or mismatche
 
 Hosted checks cover single-source English/Arabic exports, missing abstracts, unavailable or mismatched records, retained notes on failed download, and desktop/mobile interaction. Real supervisor feedback and multi-study Gemini quality remain pending genuine eligible sources. See PR checks and exact deployment for release status.
 
-
 ## Single submission checkbox: 18 November 2026
 
 Version 5 includes the AI reader and reviewed articles in the general terms. New submissions accepting V5 show one unchecked checkbox, in English or Arabic. The exact complete agreement is the immutable permission notice. Finalization records the permission in the same transaction as the paper; failure rolls back both, and retries cannot regrant after withdrawal. No browser-storage handoff or second confirmation checkbox is needed for V5. Previous versions retain their original optional consent flow and evidence.
@@ -438,7 +469,6 @@ Version 5 includes the AI reader and reviewed articles in the general terms. New
 Reader/article processing remains limited to approved public titles and abstracts. Manual metadata entry, sharing choices, public eligibility and editorial review remain. Permission can still be withdrawn from private research settings. No existing paper receives a new grant.
 
 Release: migration 0022 seeds V5 inactive. Deploy compatible application code before activating only V5 EN/AR. To revert the offered terms, reactivate V4 EN/AR without deleting V5 or changing any acceptance or permission record. Hosted checks cover exact legal hashes, transactional rollback, retry after withdrawal, old-version compatibility and bilingual single-checkbox rendering. See PR checks and deployment evidence for completion status.
-
 
 ## Live public workflow validation: 18 November 2026
 
@@ -448,7 +478,6 @@ Read-only production checks found two public records, with only one eligible for
 
 The public-validation workflow supports explicit manual runs with two public IDs. It has no schedule. The pilot guide now includes comparison and research planning as an optional reader/supervisor task; recruitment and contacting submitters are not required to continue development. No participant feedback is fabricated.
 
-
 ## Guided follow-up planning: 17 November 2026
 
 Phase 4 M3 now includes a compact planning section on study comparison. Students record a proposed question, replication/extension/new-context approach, the source finding or limitation to build on, and feasibility needs. A downloadable text plan combines the existing source-linked reading brief with a clearly separate student-proposals section. Empty fields stay unspecified; the platform does not infer gaps, methods or findings.
@@ -457,20 +486,17 @@ Notes exist only in component memory. They are not sent to the server or Gemini,
 
 Hosted unit and bilingual desktop/mobile browser tests cover separate attribution, source withdrawal, retry, retained notes, downloadable content and no note transmission/storage. No migration, new provider, permission expansion or automatic research claim. Real multi-study Gemini evaluation remains pending enough genuinely eligible sources; Phase 4 is not marked complete.
 
-
 ## Comparison availability recovery: 17 November 2026
 
 The multi-study reader now displays its initial availability check and offers Check again after an unavailable or changed source. Retrying rechecks server eligibility without generating an answer, spending an AI request, changing the selected studies or discarding the question. A stale answer is cleared. Provider generation still requires a separate explicit action, and all existing server permission, source-freshness and evidence checks remain.
 
 Hosted bilingual browser regression covers unavailable checks, recovery, no automatic generation and a subsequent successful answer using synthetic sources. Real multi-study provider quality remains pending two genuinely eligible studies. No database or permission change.
 
-
 ## Simpler submission choices: 17 November 2026
 
 Gemini remains the automatic default when offered by the server. A small manual-entry action replaces the processing selector; switching processing clears the required acceptance. Full-paper sharing remains selected by default with abstract-only available. One expandable section contains processing details, the unchanged submission agreement and optional reader/article notice. Two unchecked choices remain beside Submit. Required wording reflects automatic versus manual processing; optional notice failure never hides the required agreement or creates permission.
 
 This is a presentation change using the existing agreements and exact permission hashes, not a new grant or expansion of data use. Existing papers, recorded acceptances, the extraction pipeline and server gates are unchanged. EN/AR hosted browser checks cover the combined disclosure, defaults, manual fallback, unavailable optional notice and server-only manual mode.
-
 
 ## Downloadable reading brief: 17 November 2026
 
@@ -480,13 +506,11 @@ The export rechecks every study through the existing public-record path on each 
 
 Hosted handler and bilingual browser checks cover downloads, source links, missing sources and request validation. PR checks and the exact production deployment establish release status.
 
-
 ## Article readiness feedback: 17 November 2026
 
 The article workspace now reports the specific blocking prerequisite: publication, missing or withdrawn reader/article permission, or absent public abstract. A Check again action refreshes eligibility after the prerequisite is addressed. Diagnostic reads run only after the existing administrator and paper-access checks. Read failures or concurrent state changes show unavailable, not a fabricated permission state. Generation remains gated by knowledge_source and never starts automatically. No permission is granted or altered by these diagnostics.
 
 Hosted handler and bilingual browser tests cover missing/withdrawn permission, unpublished research, missing abstract, failed diagnostics, denied access and refresh from blocked to eligible. Existing permissions, article drafts and production research are unchanged. Release status comes from PR checks and the production deployment.
-
 
 ## Submission and review simplification: 17 November 2026
 
@@ -496,7 +520,6 @@ The admin review removes History, Private notes, Versions for release and the st
 
 Hosted bilingual browser tests cover the two visible choices, carried selection, no early grant, confirmation failure, skipped choice, permission failure, and simplified review. Handoff tests cover cross-paper isolation, expiry and storage failures. PR checks and exact production deployment determine release status.
 
-
 ## Multi-study reader pilot: 16 November 2026
 
 The comparison page adds an on-demand reader for two or three public studies. Every study must pass the existing knowledge_source publication and optional-permission checks. The server sends only approved titles and abstracts, labeled S1-S3, and the reader's question. Each answer is limited to four claims, with exact quotations tied to the correct study and source language. Comparison claims require at least two distinct studies; the answer must cite at least two studies overall or report insufficient evidence. Coverage is displayed explicitly.
@@ -505,13 +528,11 @@ One Gemini request uses the existing reader model/profile and shared client/glob
 
 Browser waits are bounded and cancelled on selection, question or language changes. Hosted tests use synthetic sources and provider responses. Real multi-study provider quality remains unverified until at least two genuine eligible studies are available. Do not create production fixtures or republish withdrawn records for validation. PR checks and the exact production deployment establish release status.
 
-
 ## Reader request reliability: 16 November 2026
 
 Before adding cross-study generation, the reader request lifecycle now isolates each paper/language session. A language switch preserves the typed question but clears the answer and article until eligibility is checked again. Unmount cancels waiting and late responses cannot update the new session. A synchronous in-flight guard prevents overlapping asks; the browser waits at most 35 seconds for an answer and 10 seconds for optional source discovery. Cancel waiting retains the question. There is no automatic retry or browser answer cache.
 
 Browser cancellation stops the client wait; a provider request already received by the server may still complete within the existing provider deadline and consume its quota. Server permission, freshness and evidence checks are unchanged. Hosted browser regression covers late responses after cancellation, timeout and language switch, followed by a successful retry, in EN desktop and AR mobile. No database or production-content change. PR/deployment evidence determines release status.
-
 
 ## Question-focused comparison: 16 November 2026
 
@@ -519,20 +540,17 @@ Question discovery now offers selection of two or three returned studies and car
 
 No new provider request, permission, database migration or dependency. Hosted unit and bilingual browser tests cover the question-to-selection-to-comparison flow. Release status is established by PR checks and the exact production deployment.
 
-
 ## Connected research directions: 15 November 2026
 
 The next Phase 4 increment connects eligible research pages to reviewed directions that cite them. The optional Build on this research section shows at most three questions and links directly to stable card anchors. Cards link onward to question discovery. Every supporting source is rechecked; changes, withdrawal or failed reads hide that link. The section streams independently so the paper can render before optional direction checks finish. No extra AI call, database migration or permission expansion.
 
 Quotation matching uses NFC rather than NFKC so superscript units retain their meaning. Tests cover related-source selection, co-source withdrawal, failures, limits and unit distinctions. Hosted browser regression checks absence of unrelated suggestions in both languages. Live visual inspection remains blocked by the desktop browser startup failure. CI and deployment evidence in the PR determine release status.
 
-
 ## Question discovery: 14 November 2026
 
 The next Phase 4 increment adds /research/discover, linked from the catalogue. It extracts up to six distinct meaningful words from an English or Arabic question, retrieves bounded candidates through existing public catalogue checks, then rechecks up to twelve records before displaying up to eight matches. Results show verbatim abstract passages or explicitly say the match is title-only. Retrieval failures hide all results; withdrawn records disappear on the next request.
 
 This is keyword discovery, not semantic retrieval, translation, an AI answer, or proof of a research gap. No provider call, new permission, schema change, embedding store or extra dependency is added. Existing catalogue search remains available. Hosted tests and the deployment record establish release status. Live desktop browser inspection remains unavailable due to the Codex host startup failure.
-
 
 ## Phase 4 article and directions update: 13 November 2026
 
@@ -541,7 +559,6 @@ Real Gemini smoke checks passed for English method/sample questions, refusal of 
 The current article draft was revised with a grounded opening, clearer English and Arabic, and a supported closing, and saved as version 3 without publication. The next code increment adds platform-owned original-research and submission links, with a brief invitation about discovery and cumulative research. These links are separate from generated claims and previewable in the editor.
 
 M3 now has its first prepared bilingual direction card, based on one approved public abstract: mapping how recovery-support requests move between industrial SMEs, banks and institutions in Khartoum. The suggestion is explicitly inferred, with exact evidence, source freshness checks, feasibility considerations and supervisor questions. It is not a novelty claim, an automated synthesis engine, or supervisor approval. Hosted CI and deployment verification determine release status.
-
 
 ## Phase 4 value package released: 24 October 2026
 
@@ -576,7 +593,6 @@ The founder lifted `fulltext_legal_advice` through an audited configuration chan
 The founder subsequently restored publication approval on 2026-10-18 after an admin action had marked the record reviewed/private. Read-only checks then confirmed one public record, with record, abstract and full text eligible. No acceptance was rewritten; no test record was published.
 
 Next: [Phase 4 plan](PHASE_4_PLAN.md), starting with launch usability and operational reliability, then a bounded research-directions pilot. Work remains cloud-only. No new provider, paid service, institution rollout, volunteer access or outbound campaign is authorized by this status update.
-
 
 > **Release order and steps live in [`docs/release-runbook.md`](docs/release-runbook.md)** (authoritative since 2026-09-30). This file explains the reasoning; where the two differ, the runbook wins.
 
@@ -664,7 +680,6 @@ Four labels are used here and in `PHASE_3_PLAN.md`. Product intent comes from th
 - The old anonymous upload and `submit_paper` path is unchanged and still open, so **M2A does not secure production**.
 - Corrected on 2026-09-27 after review: cleanup now waits for the upload authorization's own expiry plus a margin (intent expiry does not revoke it); an authorized depositor is no longer made an author; acceptance is bound to a server-signed processing offer, so processing broader than what was shown is never recorded.
 - Verified at three tiers: mocked checks in CI; a real local Postgres with a storage substitute (`run-0012.sh`); and a real **local** Supabase stack (PostgREST + Storage API, `supabase/tests/local-stack/`). Not verified on a hosted project: the authorization lifetime there (documented as 2 hours; the Storage default is 60 s), Kong and the S3 backend. See `docs/submission-flow.md`.
-
 
 **Phase 3 M1:** configurable extraction (`EXTRACTION_MODE=automatic|manual`) and a complete manual metadata path. It is on branch `claude/phase3-m1-extraction-mode`, in a PR stacked on the M0 documentation PR. It is **not merged and not in production**, and migration `0011` is **not applied**.
 
