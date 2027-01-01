@@ -1,5 +1,15 @@
 # CURRENT_STATUS.md
 
+## 2027-01-01: "Ask this study" cites numbered sentences too
+
+The founder approved giving "Ask this study" the same change as Compare. Each
+abstract now goes to the model as numbered sentences and the model answers with
+numbers, so the quotation under each point is the abstract's own sentence and
+cannot fail on a copying difference. Each point cites one sentence. Article
+drafts, which an administrator reviews before publishing, still quote. No
+migration, consent wording, provider or cost change. After release, ask a few
+questions on the live site.
+
 ## 2027-01-01: Compare's explanation cites numbered sentences
 
 The entry below was released the same day, and "Explain" on "Who or what did
