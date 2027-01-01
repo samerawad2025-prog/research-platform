@@ -34,7 +34,8 @@ export default function Landing({ publicEnabled = false, stats = null, siteUrl =
   // Sets its own lang/dir to opt out of the temporary English/LTR
   // boundary in SiteShell — this page is fully translated.
   return (
-    <div className={styles.page} lang={locale} dir={dirFor(locale)}>
+    <ViewTransition enter="page-in" exit="page-out" default="none">
+    <div className={styles.page} lang={locale} dir={dirFor(locale)} data-vt-page="">
       <section className={styles.hero}>
         <Confluence className={styles.confluence} flow />
         <div className={styles.heroContent}>
@@ -74,10 +75,8 @@ export default function Landing({ publicEnabled = false, stats = null, siteUrl =
                 <li key={r.public_id} className={styles.latestItem}>
                   <CardArt study={r} className={styles.latestArt} />
                   {meta && <p className={styles.latestMeta}>{meta}</p>}
-                  {/* The title travels to the study's own page. */}
-                  <ViewTransition name={`study-title-${r.public_id}`} share="morph" default="none">
-                    <h3 className={styles.latestTitle} lang={main?.lang} dir="auto"><Link href={`/research/${r.public_id}`}>{main?.text}<LinkPending /></Link></h3>
-                  </ViewTransition>
+                  {/* Only three: fetched once on screen, so a tap opens at once. */}
+                  <h3 className={styles.latestTitle} lang={main?.lang} dir="auto"><Link href={`/research/${r.public_id}`} prefetch={true}>{main?.text}<LinkPending /></Link></h3>
                   {r.authors.length > 0 && <p className={styles.latestAuthors} dir={dirFor(locale)}>{authorsLine(r.authors, locale)}</p>}
                   {where && <p className={styles.latestWhere} dir="auto"><bdi>{where}</bdi></p>}
                   <p className={styles.latestBadge}>{r.fulltext ? pub.fullText : pub.recordOnly}</p>
@@ -145,5 +144,6 @@ export default function Landing({ publicEnabled = false, stats = null, siteUrl =
         </dl>
       </section>
     </div>
+    </ViewTransition>
   )
 }

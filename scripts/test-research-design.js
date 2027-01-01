@@ -33,6 +33,23 @@ async function main(){
  const proposal='This study examines recovery barriers in Khartoum. Drawing on interviews with fifteen stakeholders, the study identifies six barriers. The study proposes a framework addressing the principal recovery constraint domains.'
  assert.deepEqual(classify(proposal).limits,[])
  assert.ok(classify(proposal).sample[0].text.includes('fifteen stakeholders'))
+ // Results outrank aim and method wording that merely says "impact", and the
+ // significance of a change is quoted with it.
+ const late='This study investigates the impacts of price and trust on saving. The two aspects split into price impact and trust impact. Depositors were grouped by the impact of religion and the impact of society. The study was conducted on a number of (180) current and prospective investors. Stratified random sampling was used to divide the sample. The results can be summarized that 61.5% preferred the first option. Respondents, respondents and respondents were checked again. The final results stated that respondents tend to the first option.'
+ assert.deepEqual(classify(late).findings.map(e=>e.text.slice(0,22)),['The results can be sum','The final results stat'])
+ assert.ok(classify(late).sample[0].text.includes('(180) current and prospective investors'))
+ assert.ok(classify(late).sample[1].text.startsWith('Stratified'))
+ const changes='Findings reveal a -22.2% fall in mean return. The cash ratio showed a fall of -6.4%. The loss ratio showed a change of +0.4%. The tests indicated that the differences were not statistically significant (p > 0.05).'
+ assert.deepEqual(classify(changes).findings.map(e=>e.text.slice(0,9)),['Findings ','The tests'])
+ // A stated purpose stays the aim; a significance level stays method.
+ assert.equal(classify('This study aims to report findings on water use in two towns.').findings.length,0)
+ assert.equal(classify('هدفت الدراسة إلى تحليل نتائج السياسة الزراعية الجديدة.').findings.length,0)
+ assert.equal(classify('Statistical significance was set at p < 0.05 for all tests.').findings.length,0)
+ assert.equal(classify('استخدمت الدراسة المنهج الوصفي لتحليل بيانات الفئة المستهدفة.').aim.length,0)
+ assert.equal(classify('وتهدف الدراسة إلى قياس أثر التمويل على الدخل.').aim.length,1)
+ // Years, percentages and "one of the" are not counts of a sample.
+ for(const text of ['Lending rose between 2019 and 2023 as banks expanded credit.','Some 45 percent of firms closed during the period.','It remains one of the largest banks in the region.'])
+  assert.deepEqual(classify(text).sample,[],text)
  // Long sentences are shortened only at the edges, with the cut marked.
  const long='The study used '+Array.from({length:120},(_,i)=>'variable'+i).join(', ')+' and the sample size was small.'
  const cut=classify(long)
