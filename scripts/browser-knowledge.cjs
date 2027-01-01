@@ -255,7 +255,19 @@ async function main(){
       await statsBand.getByRole('heading',{name:lm.statsHeading,exact:true}).waitFor()
       assert.deepEqual(await statsBand.locator('dd').allInnerTexts(),['2','1','2026'])
       assert.deepEqual(await statsBand.locator('dt').allInnerTexts(),[lm.stats.studies(2),lm.stats.researchers(1),lm.stats.years(true)])
-      assert.equal(await page.locator('section[aria-labelledby="home-why"] li').count(),lm.reasons.length)
+      // One tab per reason; choosing one shows its picture. It may also scroll
+      // the page there, so wait for that and the picture before using it: a
+      // forced re-scroll by a retried click would move to another reason.
+      const why=page.locator('section[aria-labelledby="home-why"]')
+      assert.equal(await why.getByRole('tab').count(),lm.reasons.length)
+      await why.getByRole('tab',{name:lm.reasons[1].heading}).click()
+      await sleep(1500)
+      assert.equal(await why.getByRole('tab',{name:lm.reasons[1].heading}).getAttribute('aria-selected'),'true')
+      await why.getByRole('button',{name:'BibTeX',exact:true}).click()
+      await why.getByText('@mastersthesis').waitFor()
+      await why.getByRole('tab',{name:lm.reasons[2].heading}).click()
+      await sleep(1500)
+      await why.getByRole('radio',{name:lm.demo.fullText,exact:true}).check()
       // The hero describes the public library, the newest public studies are
       // listed, and "How it works" goes on to the team check and the public page.
       await page.getByText(lm.leadPublic,{exact:true}).waitFor()
@@ -269,6 +281,14 @@ async function main(){
       assert.equal(await page.locator('section[aria-labelledby="home-why"]').getByRole('link',{name:lm.submit,exact:true}).getAttribute('href'),'/submit')
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'home fits viewport')
       await page.screenshot({path:'artifacts/ui/home-why-'+locale+'.png',fullPage:true})
+      // The scroll-through plays once a visit: once passed, the section takes
+      // only its own height and opens on the first reason, also after a reload.
+      await page.evaluate(()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}))
+      await why.locator('[data-hold="no"]').waitFor()
+      await why.locator('[role="tab"][aria-selected="true"]:first-child').waitFor()
+      assert.equal(await why.locator('[data-hold]').evaluate(b=>b.offsetHeight-b.firstElementChild.offsetHeight),0,'no held stretch left')
+      await page.reload()
+      await why.locator('[data-hold="no"]').waitFor()
       // Launch plan day 4: catalogue downloads with the current filters, and
       // "Use this data". Files come from the public catalogue function only.
       const dm=DATA_MESSAGES[locale]
@@ -329,7 +349,7 @@ async function main(){
       // The site's own link preview: announced on pages without a card of their own.
       await page.goto(APP+'/submit')
       const submitPicture=await page.locator('meta[property="og:image"]').getAttribute('content')
-      assert.ok(submitPicture.startsWith(APP+'/share/submit.jpg?v='),submitPicture)
+      assert.ok(submitPicture.startsWith(APP+'/share/home.jpg?v='),submitPicture)
       assert.equal(await page.locator('meta[name="twitter:image"]').getAttribute('content'),submitPicture)
       assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'),'summary_large_image')
       assert.equal(await page.locator('meta[property="og:title"]').getAttribute('content'),SHARE_META[locale].submit.title)
@@ -337,9 +357,11 @@ async function main(){
       assert.equal(siteCard.status(),200)
       assert.equal(siteCard.headers()['content-type'],'image/jpeg')
       // Addresses announced before the pictures moved still resolve.
-      const old=await page.request.get(APP+'/share.png?v=1')
-      assert.equal(old.status(),200)
-      assert.equal(old.headers()['content-type'],'image/jpeg')
+      for(const moved of ['/share.png?v=1','/share/submit.jpg?v=1','/share/library.jpg?v=1']){
+        const old=await page.request.get(APP+moved)
+        assert.equal(old.status(),200,moved)
+        assert.equal(old.headers()['content-type'],'image/jpeg',moved)
+      }
       // "For departments and supervisors": from the footer, static text, the
       // permission rules and the same not-endorsed note as the data page.
       const dp=DEPARTMENTS_MESSAGES[locale]
@@ -415,9 +437,11 @@ async function main(){
       await page.getByRole('heading',{name:share.title,exact:true}).waitFor()
       const wa=new URL(await page.locator('a[data-share="whatsapp"]').getAttribute('href'))
       assert.equal(wa.origin,'https://wa.me')
-      assert.ok(wa.searchParams.get('text').endsWith('\n'+APP+'/research/'+PID))
+      // Each share button tags its link, so arrivals can be counted by kind.
+      assert.ok(wa.searchParams.get('text').endsWith('\n'+APP+'/research/'+PID+'?via=wa'))
       assert.ok(wa.searchParams.get('text').startsWith(locale==='ar'?'*دراسة تجريبية للمياه*\n':'*Synthetic water study*\n'))
-      assert.equal(new URL(await page.locator('a[data-share="linkedin"]').getAttribute('href')).searchParams.get('url'),APP+'/research/'+PID)
+      assert.equal(new URL(await page.locator('a[data-share="linkedin"]').getAttribute('href')).searchParams.get('url'),APP+'/research/'+PID+'?via=li')
+      assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),APP+'/research/'+PID,'the canonical address carries no tag')
       const ogImage=await page.locator('meta[property="og:image"]').getAttribute('content')
       assert.ok(ogImage.startsWith(APP+'/research/'+PID+'/share.jpg?v='),ogImage)
       assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'),'summary_large_image')
@@ -429,6 +453,10 @@ async function main(){
       // An address a service kept from before still leads to the picture.
       assert.equal((await page.request.get(APP+'/research/'+PID+'/share.png?v=old')).headers()['content-type'],'image/jpeg')
       assert.equal((await page.request.get(APP+'/research/abcdefghjkmz/share.jpg')).status(),404)
+      // A subject without a photograph: the card with the two Niles draws too.
+      const plain=await page.request.get(APP+'/research/abcdefghjkmp/share.jpg')
+      assert.equal(plain.status(),200)
+      assert.equal(plain.headers()['content-type'],'image/jpeg')
       assert.equal(await page.getByRole('heading',{name:DIRECTIONS_MESSAGES[locale].buildOn,exact:true}).count(),0,'unrelated or unavailable directions stay absent')
       // Found from the top of the page, and one tap asks a suggested question.
       assert.equal(await page.getByRole('link',{name:t.askTop,exact:true}).getAttribute('href'),'#ask')

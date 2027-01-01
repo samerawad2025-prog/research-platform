@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cuts the photographs used on link previews from their originals.
+"""Cuts the photographs used on study link previews from their originals.
 
 The originals are on Wikimedia Commons and images.nasa.gov. Each is downloaded,
 cropped to 1200x345 and written to assets/share-photos/NAME.jpg. The captions
@@ -7,7 +7,7 @@ drawn on them (with the author and licence) are in lib/public/sharePhotos.js;
 the source pages are in docs/card-art.md.
 
     python3 scripts/share-art/photos.py                # all
-    python3 scripts/share-art/photos.py books lab      # some
+    python3 scripts/share-art/photos.py port lab       # some
     python3 scripts/share-art/photos.py --from DIR     # use DIR/NAME.jpg when present
 
 Needs Pillow. The only changes to a picture are the crop and, on the hazy
@@ -35,9 +35,6 @@ SIZE = (1200, 345)
 # name: (source, centre x, centre y, width as a share of the original, contrast, brightness)
 # A source is a file name on Wikimedia Commons, or "nasa:ID".
 PICKS = {
-    "books": ("Buchregal 18 jh italien.jpg", 0.50, 0.45, 0.98, None, None),
-    "office": ("Wellcome Tropical Research Laboratories, Khartoum; office us Wellcome V0029339.jpg", 0.54, 0.60, 0.92, None, None),
-    "catalog": ("2011 Library of Congress USA 5466194725 card catalog.jpg", 0.50, 0.47, 1.00, None, None),
     "finance": ("Sudan 1 pound 1987 reverse.jpg", 0.52, 0.52, 0.97, None, None),
     "port": ("PortSudan center harbour.jpg", 0.50, 0.33, 1.00, 1.15, None),
     "lab": ("Wellcome Tropical Research Laboratories, Khartoum; main labo Wellcome V0029341.jpg", 0.53, 0.58, 0.92, None, None),

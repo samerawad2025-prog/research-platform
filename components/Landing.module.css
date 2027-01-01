@@ -337,29 +337,7 @@
   text-underline-offset: 2px;
 }
 
-/* ---------- why submit ---------- */
-
-.reasons {
-  list-style: none;
-  margin: 0 0 var(--space-5);
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--space-7);
-  border-block-start: 1px solid var(--line);
-}
-
-.reason {
-  padding-block: var(--space-5);
-  border-block-end: 1px solid var(--line);
-}
-
-.reasonHeading {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-lg);
-  font-weight: 700;
-  color: var(--identity-navy);
-}
+/* ---------- why submit (the showcase has its own module) ---------- */
 
 .stepText {
   margin: 0;
@@ -368,19 +346,68 @@
 }
 
 .note {
-  margin: 0 0 var(--space-2);
+  margin: var(--space-4) 0 0;
   max-width: 72ch;
   color: var(--ink-muted);
   font-size: var(--text-sm);
   line-height: var(--leading-body);
 }
 
+/* The permission that comes with submitting stays named on the page; how it
+   is used opens on a tap. */
+.permission {
+  max-width: 72ch;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+}
+
+.permission summary {
+  min-height: 44px;
+  padding-block: var(--space-2);
+  cursor: pointer;
+  list-style: none;
+}
+
+.permission summary::-webkit-details-marker {
+  display: none;
+}
+
+.permission summary::after {
+  content: "";
+  display: inline-block;
+  margin-inline-start: var(--space-2);
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  border-inline-end: 2px solid var(--accent);
+  border-block-end: 2px solid var(--accent);
+  rotate: 45deg;
+  translate: 0 -2px;
+  transition: rotate var(--motion-duration) var(--motion-ease);
+}
+
+.permission summary:dir(rtl)::after {
+  rotate: -45deg;
+}
+
+.permission[open] summary::after {
+  rotate: 225deg;
+  translate: 0 2px;
+}
+
+.permission[open] summary:dir(rtl)::after {
+  rotate: -225deg;
+}
+
+.permission p {
+  margin: 0 0 var(--space-2);
+}
+
 .whyActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3) var(--space-5);
-  margin-block-start: var(--space-5);
+  gap: var(--space-1) var(--space-5);
 }
 
 .cta {
@@ -521,10 +548,6 @@
   /* On a narrow hero the streams run behind the text, so they recede. */
   .confluence {
     opacity: 0.2;
-  }
-
-  .reasons {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .section,

@@ -5,7 +5,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { topicArtFor, RULES } = require('../lib/public/topicArt')
 const { studyPhotoFor, STUDY_PHOTOS } = require('../lib/public/studyPhotos')
-const { PHOTOS, TOPIC_PHOTO, PAGE_PHOTO, sharePhotoFor } = require('../lib/public/sharePhotos')
+const { PHOTOS, TOPIC_PHOTO, sharePhotoFor } = require('../lib/public/sharePhotos')
 
 let passed = 0
 function check(name, fn) {
@@ -88,9 +88,8 @@ check('only a listed study gets a photograph', () => {
   assert.equal(studyPhotoFor(), null)
 })
 
-check('every subject and page has a link preview photograph with a caption in both languages', () => {
-  for (const topic of [...RULES.map(([t]) => t), 'confluence']) assert.ok(PHOTOS[TOPIC_PHOTO[topic]], `no preview photograph for ${topic}`)
-  for (const name of Object.values(PAGE_PHOTO)) assert.ok(PHOTOS[name], name)
+check('every subject has a link preview photograph with a caption in both languages', () => {
+  for (const [topic] of RULES) assert.ok(PHOTOS[TOPIC_PHOTO[topic]], `no preview photograph for ${topic}`)
   for (const [name, photo] of Object.entries(PHOTOS)) {
     const jpg = fs.readFileSync(path.join(__dirname, '..', 'assets', 'share-photos', `${name}.jpg`))
     assert.deepEqual([jpg[0], jpg[1]], [0xff, 0xd8], `${name} is a JPEG`)
@@ -110,7 +109,7 @@ check('every subject and page has a link preview photograph with a caption in bo
   }
 })
 
-check('a study’s preview photograph follows its subject, or shows the bookshelf', () => {
+check('a study’s preview photograph follows its subject, and an unmatched subject has none', () => {
   assert.equal(sharePhotoFor({ title: 'Irrigation Water Use Efficiency in Gezira Sorghum Farms' }), 'fields')
   assert.equal(sharePhotoFor({ title: 'Financial Dynamics, Technology, and Sustainability in African Economies' }), 'port')
   assert.equal(sharePhotoFor({ title: 'Designing an Integrated Recovery Ecosystem for Industrial SMEs in Khartoum' }), 'brickyard')
@@ -120,8 +119,9 @@ check('a study’s preview photograph follows its subject, or shows the bookshel
   assert.equal(sharePhotoFor({ title: 'Teaching Methods in Khartoum Secondary Schools' }), 'classroom')
   assert.equal(sharePhotoFor({ title: 'Judicial Review under the Sudanese Constitution' }), 'palace')
   assert.equal(sharePhotoFor({ title: 'Solar Energy Adoption in Omdurman' }), 'dam')
-  assert.equal(sharePhotoFor({ title: 'Oral Poetry of the Butana Region' }), 'books')
-  assert.equal(sharePhotoFor(), 'books')
+  // No photograph: the card draws the two Niles, which claim nothing.
+  assert.equal(sharePhotoFor({ title: 'Oral Poetry of the Butana Region' }), null)
+  assert.equal(sharePhotoFor(), null)
 })
 
 console.log(`\n${passed} checks passed.`)

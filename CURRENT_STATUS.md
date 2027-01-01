@@ -8,6 +8,88 @@ backed up until the founder finishes the setup in `docs/backups.md`.** The
 database dump has not been run against a real project, and a restore has not
 been rehearsed. No migration, site change or new cost.
 
+## 2027-01-01: Article identity and reader feedback (open PR)
+
+The founder asked for one writing and design identity for the research articles, and for
+reader statistics that improve them, and chose the "photo page" design from three options as a first version.
+Articles are now drafted in named sections with one key figure and a closing line, shown
+under a credited photograph picked by subject, and share with their own headline. Readers
+can say whether an article was clear. `/admin/insights` turns the totals into advice,
+judging nothing before 30 readers. Method: `docs/article-identity.md`.
+
+Not yet live. Migration 0026 (`article_stats`) is needed for the counts and needs the
+founder's approval to apply. The one published article keeps its old text, in the new
+layout, until it is regenerated, reviewed and published again. No consent wording,
+provider or cost change.
+
+## 2027-01-01: Link previews use the two Niles
+
+The founder found that the bookshelf on the home link made it look like a history
+blog, and that the navy card of stacked English and Arabic lines looked generic.
+Of three designs the founder chose "The two rivers". The home, submission and
+library links, and every page without a picture of its own, share one picture:
+the White and Blue Niles meeting on navy, with the platform's English name small
+in the lower left. A study whose subject has no photograph (none of the four
+public studies today) gets a navy band with the name and the two rivers, then its
+type, year, institution, title and authors. Study links with a subject photograph
+look as before. The unused photographs and the separate submission and library
+pictures are removed, and their old addresses redirect to the current picture.
+The cards were drawn and checked locally in English and Arabic, including long and
+all-capitals titles, but not yet in WhatsApp itself. No migration, consent
+wording, provider or cost change.
+
+## "Why submit" moves as you scroll: 1 January 2027
+
+The founder found the home page's "Why submit" section too wordy and asked for it
+to move with scrolling. Each of the four reasons now has one line of text and a
+small picture of the feature: a search result, a citation built by the download
+code, the publication setting, and the read-and-confirm step, all labelled
+"Example". Where the tabs and a picture fit on the screen they stay in view while
+the page scrolls past, one reason at a time, with no timer. With reduced motion,
+on short screens, with very large text or without scripts, they are tap-only tabs
+(a plain list without scripts). The stylesheet holds the section before scripts
+run, so a reload lands where the reader was. Checked in Chromium only, not on a
+real phone or with a screen reader.
+
+Later on 1 January the founder asked for the scroll-through to play only once, so
+that scrolling back up is not slowed. It ends when the reader passes the section
+or turns back after the first reason: the section then takes only its own height,
+opens on the first reason and changes on tap, without moving what is on screen.
+A session cookie (`sarp_why`, holding nothing personal) keeps that across pages
+and reloads. The first pass is about two screens longer to scroll.
+The permission sentence for "Ask this study" and reviewed articles stays, with
+its detail on tap. The founder approved it for the live site. No migration,
+consent text, provider or cost change.
+
+## 2027-01-01: "Ask this study" cites numbered sentences too
+
+The founder approved giving "Ask this study" the same change as Compare. Each
+abstract now goes to the model as numbered sentences and the model answers with
+numbers, so the quotation under each point is the abstract's own sentence and
+cannot fail on a copying difference. Each point cites one sentence. Article
+drafts, which an administrator reviews before publishing, still quote. No
+migration, consent wording, provider or cost change. After release, ask a few
+questions on the live site.
+
+## 2027-01-01: a better message to the sender, and an email button that works
+
+Reported by the founder from the admin review of a published study: "Send by
+email" did nothing. It was a `mailto:` link, which does nothing on a computer
+with no mail program set up (the usual case for someone who reads Gmail in the
+browser; not confirmed on that machine). On a computer the card now has "Send
+with Gmail", which opens Gmail's compose page filled in, and "Other mail app";
+a message too long for a mail link is copied to paste instead. A phone keeps one
+button that opens its mail app. The "we could not read your file" email button
+uses the same links.
+
+The message itself was rewritten in English and Arabic: it greets the sender,
+says the study has its own page, what it now does for the next researcher, and
+what to do next (team, supervisor, family, deposit record, a friend with a
+thesis). It adapts to thesis or paper, one author or a team, and someone who
+sent another person's work. The Arabic avoids gendered verbs. No migration,
+permission, provider or cost change. Gmail's compose link could not be opened
+signed in from here; check it once after merge.
+
 ## 2027-01-01: Compare's explanation cites numbered sentences
 
 The entry below was released the same day, and "Explain" on "Who or what did

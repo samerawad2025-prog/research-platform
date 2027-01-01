@@ -103,6 +103,9 @@ jobs:
       - name: Pilot scorecard (Phase 4 M2)
         run: node scripts/test-admin-scorecard.js
 
+      - name: Message to the sender of a published study (wording, Gmail and mail app links)
+        run: node scripts/test-author-message.js
+
       - name: Public research pages and files (Phase 3 M5)
         run: node scripts/test-public.js
 
@@ -112,6 +115,8 @@ jobs:
       - name: Citations and activity counts (Phase 3 M6)
         run: node scripts/test-citations-activity.js
 
+      - name: Article identity and reader feedback
+        run: node scripts/test-article-identity.js
       - name: Source-grounded reader and article handlers
         run: node scripts/test-knowledge.js
 
@@ -272,3 +277,5 @@ jobs:
         run: DELETION_FRESH=1 node supabase/tests/deletion-postgres.test.js
       - name: Public research pages and search, real Postgres
         run: node supabase/tests/public-postgres.test.js
+      - name: Article reading counts, migration 0026, real Postgres
+        run: node supabase/tests/article-stats-postgres.test.js
