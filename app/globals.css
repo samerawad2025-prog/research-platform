@@ -299,9 +299,22 @@ main > * {
   }
 }
 
+/* ---------- page transitions ----------
+   Opening a study: the old page leaves quickly and the study rises in. Titles
+   are not morphed: at two sizes and line breaks they overlap into a double
+   image. The header stays crisp. Browsers without view transitions swap pages
+   instantly. */
+
 /* The page stays clickable while a view transition runs. */
 ::view-transition {
   pointer-events: none;
+}
+
+/* When only parts of the page move, React shrinks this overlay to nothing.
+   In a right-to-left page that empty box sits at the right edge, so every
+   snapshot would be drawn off screen and the page would blank in Arabic. */
+html[dir="rtl"]::view-transition {
+  right: auto;
 }
 
 ::view-transition-group(*) {
@@ -311,10 +324,50 @@ main > * {
 
 ::view-transition-group(site-header) {
   z-index: 10;
+  animation-duration: 240ms;
+  /* The snapshot of the glass header carries no blur, so without a solid
+     backing the leaving page shows through it. */
+  background: var(--surface-raised);
 }
 
-::view-transition-group(.morph) {
-  animation-duration: 360ms;
+/* The language switch keeps its crossfade of the whole page. */
+html:not([data-lang-switch])::view-transition-old(site-header) {
+  display: none;
+}
+
+html:not([data-lang-switch])::view-transition-new(site-header) {
+  animation: none;
+}
+
+/* The old page is gone before the new one appears, so text never overlaps. */
+::view-transition-old(.page-out) {
+  animation: page-out 90ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(.page-in) {
+  animation: page-in 240ms var(--motion-ease) 90ms both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+/* After the first in-site navigation these pages are animated by their view
+   transition, so the entrance above would play a second time underneath it
+   (a blank flash). The first load keeps it. */
+@supports (view-transition-name: none) {
+  html[data-navigated] main > [data-vt-page] {
+    animation: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -334,6 +387,9 @@ main > * {
   ::view-transition-new(*) {
     animation: none !important;
   }
+  /* Without animations both snapshots would sit on top of each other for a
+     frame, so only the new page is drawn. */
+  ::view-transition-old(*) { display: none; }
 }
 
 /* A printable page (the deposit record) prints alone: no site header,
