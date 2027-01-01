@@ -5,15 +5,17 @@
 // citation (built by the same code as the real downloads), the publication
 // setting and the read-and-confirm step.
 //
-// Scrolling moves through them: the reasons and the picture are held on screen
-// while the page scrolls past, one reason per stretch of scroll. Where that
-// cannot work (reduced motion, a screen too short for the whole picture, very
-// large text, no script) they are ordinary tabs. CSS motion only: no images
-// and no libraries.
+// Scrolling moves through them once a visit: the reasons and the picture are
+// held on screen while the page scrolls past, one reason per stretch of scroll.
+// After that, and where holding cannot work (reduced motion, a screen too short
+// for the whole picture, very large text, no script), they are ordinary tabs.
+// CSS motion only: no images and no libraries.
 
 import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import Confluence from './Confluence'
 import { citationText, bibtex, ris } from '../lib/public/citation'
+import { WHY_PLAYED_COOKIE } from '../lib/whyPlayed'
 import styles from './WhyShowcase.module.css'
 
 const FORMATS = ['plain', 'bibtex', 'ris']
@@ -21,7 +23,18 @@ const FORMATS = ['plain', 'bibtex', 'ris']
 const APPS = [['Zotero', 'ris'], ['Mendeley', 'ris'], ['EndNote', 'ris'], ['LaTeX', 'bibtex']]
 const EXAMPLE_NAMES = ['Your Name', 'Co-author']
 
-export default function WhyShowcase({ locale, reasons, words: d, label, siteUrl = null, year }) {
+// Remembered here for moves between pages, and in a session cookie so that the
+// server lays out a reload to match.
+let playedThisVisit = false
+function rememberPlayed() {
+  playedThisVisit = true
+  const secure = window.location.protocol === 'https:' ? '; secure' : ''
+  try { document.cookie = `${WHY_PLAYED_COOKIE}=1; path=/; samesite=lax${secure}` } catch { /* cookies blocked */ }
+}
+
+export default function WhyShowcase({ locale, reasons, words: d, label, siteUrl = null, year, played = false }) {
+  // The scroll-through has had its one turn.
+  const [over, setOver] = useState(() => played || playedThisVisit)
   const [active, setActive] = useState(0)
   // Unknown until mounted, then false for readers who ask for reduced motion:
   // nothing moves by itself for them and the tabs do not follow the scroll.
@@ -38,16 +51,21 @@ export default function WhyShowcase({ locale, reasons, words: d, label, siteUrl 
   const pin = useRef(null)
   const tabs = useRef([])
   const pinTop = useRef(0)
+  const headerHeight = useRef(0)
   // `active`, readable by the scroll handler, and the reason a chosen tab is
   // scrolling to.
   const current = useRef(0)
   const target = useRef(null)
   const settle = useRef(null)
+  // The page is moving because a tab was chosen.
+  const driving = useRef(false)
+  // Back to the first reason once it has left the screen.
+  const rewind = useRef(false)
   const id = useId()
   const count = reasons.length
   // Until both are known the style sheet decides, so that the page already has
   // its full length when a reload or a returning tab restores the position.
-  const hold = motion === false || fits === false ? 'no' : motion && fits ? 'yes' : undefined
+  const hold = over || motion === false || fits === false ? 'no' : motion && fits ? 'yes' : undefined
   const held = hold === 'yes'
 
   const show = useCallback((i) => {
@@ -67,12 +85,13 @@ export default function WhyShowcase({ locale, reasons, words: d, label, siteUrl 
   }, [])
 
   useLayoutEffect(() => {
-    if (!motion) return
+    if (!motion || over) return
     const el = pin.current
     const measure = () => {
       const header = document.querySelector('header')
       // On phones part of the header scrolls away (a negative sticky top).
       const covered = header ? header.offsetHeight + Math.min(0, parseFloat(getComputedStyle(header).top) || 0) : 0
+      headerHeight.current = covered
       // The layout viewport does not change as a phone's address bar hides.
       const room = document.documentElement.clientHeight - covered
       const height = el.offsetHeight
@@ -90,21 +109,70 @@ export default function WhyShowcase({ locale, reasons, words: d, label, siteUrl 
       window.removeEventListener('resize', measure)
       el.style.top = ''
     }
-  }, [motion])
+  }, [motion, over])
 
-  // While held, the distance scrolled picks the reason and fills its line.
+  // While held, the distance scrolled picks the reason and fills its line. Once
+  // the reader is past it, or turns back after the first reason, the held
+  // stretch is taken away without moving what they are looking at.
   useEffect(() => {
     if (!held) return
     const box = root.current
     const el = pin.current
     // The lines under the tabs are all that follows the scroll continuously.
     const lines = tabs.current[0]?.parentElement
+    // With scroll anchoring the browser keeps the page still by itself when
+    // something above the screen gets shorter (Safari only from version 27).
+    const anchoring = window.CSS?.supports?.('overflow-anchor', 'auto')
     let frame = 0
+    let rest = 0
+    let touching = false
+    let wheeled = -Infinity
+    // How far the reader has got, down the page and through the reasons, and
+    // where the section sat on the page when last looked at.
+    let furthest = 0
+    let place = null
+    let deepest = 0
+    let due = false
+
+    const finish = () => {
+      // What is on screen stays put: the page below once the section is above
+      // it, otherwise the reasons themselves.
+      const past = box.getBoundingClientRect().bottom <= headerHeight.current
+      const edge = () => (past ? box.getBoundingClientRect().bottom : el.getBoundingClientRect().top)
+      const byBrowser = past && anchoring
+      const page = document.documentElement
+      if (!byBrowser) page.style.overflowAnchor = 'none'
+      const before = edge()
+      rememberPlayed()
+      rewind.current = true
+      flushSync(() => setOver(true))
+      if (byBrowser) return
+      const shift = edge() - before
+      if (shift) window.scrollBy({ top: shift, behavior: 'instant' })
+      requestAnimationFrame(() => { page.style.overflowAnchor = '' })
+    }
+
     const update = () => {
       frame = 0
+      // A finger is back on the page: nothing left to wait for.
+      if (due) { if (touching) finish(); return }
       // Zero once the page has been left, so a late scroll event does nothing.
       const runway = box.offsetHeight - el.offsetHeight
       if (runway <= 0) return
+      // Turning back is the reader's own doing: not a chosen tab's scrolling,
+      // and not the page re-flowing above (language, fonts, rotation).
+      const at = box.getBoundingClientRect().top + window.scrollY
+      furthest = driving.current || Math.abs(at - place) > 1 ? window.scrollY : Math.max(furthest, window.scrollY)
+      place = at
+      const past = box.getBoundingClientRect().bottom <= headerHeight.current
+      if (past || (deepest > 0 && furthest - window.scrollY > 40)) {
+        // Moving the page now could stop a flick that is still carrying it. Do
+        // it at once only under a finger or a turning wheel, or when the
+        // browser keeps the page still itself; otherwise when scrolling rests.
+        if (touching || (past ? anchoring : performance.now() - wheeled < 200)) finish()
+        else { due = true; wait() }
+        return
+      }
       const done = Math.min(1, Math.max(0, (pinTop.current - box.getBoundingClientRect().top) / runway))
       lines?.style.setProperty('--progress', (done * count).toFixed(3))
       const i = Math.min(count - 1, Math.floor(done * count))
@@ -113,30 +181,58 @@ export default function WhyShowcase({ locale, reasons, words: d, label, siteUrl 
         if (i !== target.current) return
         target.current = null
       }
+      deepest = Math.max(deepest, i)
       if (i === current.current) return
       // Focus must not be left inside the picture that is going away.
       const focused = document.activeElement
       if (box.contains(focused) && focused.closest('[role="tabpanel"]')) tabs.current[i]?.focus({ preventScroll: true })
       show(i)
     }
+
+    const settled = () => {
+      if (touching) return
+      if (driving.current) { driving.current = false; furthest = window.scrollY }
+      if (due) finish()
+    }
+    const wait = () => { clearTimeout(rest); rest = setTimeout(settled, 180) }
     const schedule = () => { frame ||= requestAnimationFrame(update) }
+    const scrolled = () => { wait(); schedule() }
     // A swipe or a turn of the wheel takes over from a tab's own scrolling.
-    const release = () => { target.current = null }
-    window.addEventListener('scroll', schedule, { passive: true })
+    const release = () => { target.current = null; driving.current = false }
+    const touch = (e) => { touching = e.touches.length > 0; if (touching) release(); else wait() }
+    const wheel = () => { wheeled = performance.now(); release() }
+    const touches = ['touchstart', 'touchend', 'touchcancel']
+    window.addEventListener('scroll', scrolled, { passive: true })
     window.addEventListener('resize', schedule)
-    window.addEventListener('touchstart', release, { passive: true })
-    window.addEventListener('wheel', release, { passive: true })
-    update()
+    window.addEventListener('wheel', wheel, { passive: true })
+    touches.forEach((type) => window.addEventListener(type, touch, { passive: true }))
+    schedule()
     return () => {
       cancelAnimationFrame(frame)
+      clearTimeout(rest)
       clearTimeout(settle.current)
-      target.current = null
-      window.removeEventListener('scroll', schedule)
+      release()
+      window.removeEventListener('scroll', scrolled)
       window.removeEventListener('resize', schedule)
-      window.removeEventListener('touchstart', release)
-      window.removeEventListener('wheel', release)
+      window.removeEventListener('wheel', wheel)
+      touches.forEach((type) => window.removeEventListener(type, touch))
     }
   }, [held, count, show])
+
+  // Once it has played, it opens on the first reason the next time it is seen.
+  useEffect(() => {
+    if (!over || !rewind.current || !('IntersectionObserver' in window)) return
+    const el = pin.current
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting || !rewind.current) return
+      rewind.current = false
+      const focused = document.activeElement
+      if (el.contains(focused) && focused.closest('[role="tabpanel"]')) tabs.current[0]?.focus({ preventScroll: true })
+      show(0)
+    })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [over, show])
 
   useEffect(() => {
     if (!pin.current || !('IntersectionObserver' in window)) return
@@ -161,13 +257,15 @@ export default function WhyShowcase({ locale, reasons, words: d, label, siteUrl 
 
   function choose(i) {
     show(i)
+    rewind.current = false
     if (!held) return
     // Scroll to the middle of that reason's stretch, so the page agrees.
     const box = root.current
     const runway = box.offsetHeight - pin.current.offsetHeight
     target.current = i
+    driving.current = true
     clearTimeout(settle.current)
-    settle.current = setTimeout(() => { target.current = null }, 1500)
+    settle.current = setTimeout(() => { target.current = null; driving.current = false }, 1500)
     window.scrollTo({ top: window.scrollY + box.getBoundingClientRect().top - pinTop.current + runway * (i + 0.5) / count, behavior: 'smooth' })
   }
   function onTabKey(e) {

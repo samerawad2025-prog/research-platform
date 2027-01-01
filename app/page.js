@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import Landing from "../components/Landing";
 import { isPublicEnabled, siteOrigin } from "../lib/public/server";
 import { publicClient, pageLocale } from "../lib/public/pageData";
@@ -5,6 +6,7 @@ import { loadHomeStats } from "../lib/public/homeStats";
 import { jsonLdText } from "../lib/public/scholarMeta";
 import { messagesFor } from "../lib/i18n";
 import { sharePreview } from "../lib/seo";
+import { WHY_PLAYED_COOKIE } from "../lib/whyPlayed";
 
 export const dynamic = 'force-dynamic';
 
@@ -36,8 +38,9 @@ export default async function HomePage() {
   // page never waits on them, and left out if they cannot be read.
   const r = publicEnabled ? await loadHomeStats(publicClient()) : { error: true };
   const ld = siteJsonLd(siteOrigin());
+  const whyPlayed = (await cookies()).get(WHY_PLAYED_COOKIE)?.value === "1";
   return <>
     {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld }} />}
-    <Landing publicEnabled={publicEnabled} stats={r.error ? null : r.data} siteUrl={siteOrigin()} year={new Date().getFullYear()} />
+    <Landing publicEnabled={publicEnabled} stats={r.error ? null : r.data} siteUrl={siteOrigin()} year={new Date().getFullYear()} whyPlayed={whyPlayed} />
   </>;
 }
