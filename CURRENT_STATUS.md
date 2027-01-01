@@ -1,5 +1,17 @@
 # CURRENT_STATUS.md
 
+## The submit page's footer no longer jumps: 1 January 2027
+
+While the agreement terms load, the submit page now keeps one screen of height
+under the loading message, so the footer waits below the screen instead of
+moving when the form arrives. Layout shift on a normal load was as much as 0.33
+on the live site and is 0 in a local build, measured at six screen sizes in
+English and Arabic. If the terms cannot be loaded, the error screen is as
+before, with the contact details in view; the footer then moves back into view
+with a bigger shift than before. `scripts/browser-upload.cjs` checks that the
+footer stays below the screen while loading. No migration, consent wording,
+provider or cost change.
+
 ## Opening a study is one smooth step: 1 January 2027
 
 The founder reported from a phone that tapping a research card looked like a glitch. After the tap nothing moved while the study page was fetched, then the page went blank around the card's title, which stretched into the study's heading and overlapped it. Arabic pages also went blank during navigation. The old page now fades out, the study fades up under a steady header, and a pressed card shows it was pressed. The home page's three studies are fetched once on screen; catalogue studies are fetched when touched, pointed at or focused. A fetched page is reused for at most 60 seconds (`experimental.staleTimes`), so a withdrawn study cannot linger. With reduced motion, or in a browser without view transitions, pages swap at once. The founder chose not to add a picture to study pages. No migration, permission, provider or dependency change.

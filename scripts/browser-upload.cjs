@@ -126,6 +126,10 @@ async function run() {
       await page.route('**/api/submissions/finalize', (route) => json(route, { confirmationToken: 'synthetic-confirmation' }))
       await page.goto(APP + '/submit')
       await page.locator('html[lang="' + lang + '"]').waitFor()
+      // While the form is on its way the footer waits below the screen, so it
+      // does not jump when the form arrives.
+      await page.locator('main [role="status"]').waitFor()
+      assert(await page.evaluate(() => document.querySelector('footer').getBoundingClientRect().top >= window.innerHeight), 'the footer is below the screen while loading')
       // The words on screen stay the same elements when the form arrives.
       await page.locator('h1').evaluate((h) => { window.__heading = h })
       sendTerms()
