@@ -1,5 +1,31 @@
 # CURRENT_STATUS.md
 
+## 2026-12-31: the submit form appears sooner on slow connections
+
+The submit page downloads about 50 KB less before the form can appear, and it
+asks for the agreement while its scripts are still arriving. On a throttled
+slow-3G phone profile the form appeared after 7.6 s instead of 9.0 s, and on
+slow 4G after 2.6 s instead of 3.1 s. These are local measurements with a
+stand-in database, not production figures. The form looks the same.
+
+The upload now uses the Supabase storage client on its own
+(`lib/submission/uploadStorage.mjs`), and `scripts/test-submit-loading.js`
+checks that it sends the same request as the full client did. Nothing is
+fetched at the moment of upload. The confirmation page now fetches the rest of
+the client when it opens (about 50 KB there, so the whole journey downloads the
+same total). `@supabase/storage-js` is listed in package.json at the version
+already installed. No migration, consent wording, provider or cost change.
+
+## Shared links read as academic records: 31 December 2026
+
+The founder sent a WhatsApp screenshot of the home link and asked for better previews, then, after seeing a first version, for plain scholarly wording, real openly licensed photographs and no generic design, then for pictures closer to their subjects, and then for Sudan and scientific research with no generic stock pictures. Every preview is now a real photograph of Sudan or of research that fits the subject (a research office and laboratory in Khartoum about 1920, the Bank of Sudan on a banknote, Merowe Dam, Khartoum at night from orbit, Port Sudan harbour, a brickworks on Tuti Island and so on; old bound books and a card catalogue for the home and library pages), from Wikimedia Commons or NASA, with its caption, author and licence over white (`docs/card-art.md`), set in STIX Two, Noto Naskh Arabic and Source Sans 3. The home, submission and library pages have their own picture (`public/share/*.jpg`, `scripts/share-art/render.cjs`) with a title in Arabic and English that says what the page is; no slogans. A study's card shows type, year, institution, title, authors and whether the full text is available, with a photograph chosen by subject (`lib/public/sharePhotos.js`); it is served as JPEG at `/research/<id>/share.jpg` (the old `.png` address redirects), using `sharp`, already installed with Next.js and now a declared dependency. Titles and text under the pictures are short enough for WhatsApp, and the share and invitation messages use the wording of a call for papers. Arabic on study cards now draws correctly: numbers keep their order in Arabic and Western digits (before, "٢٠٢٥" was drawn backwards), and Arabic names inside an English card are joined and read right to left. No migration, permission, environment, provider or cost change. A service that already holds an old preview may keep it for a while.
+
+## 2026-12-31: the year range on the home page stays on one line
+
+On phones the "years covered" figure broke after the dash once the range
+spanned two different years. It is now set on one line, left to right in both
+languages, slightly smaller than the single figures. Display only.
+
 ## Volunteer confidentiality Version 1: 31 December 2026
 
 The founder approved a new, shorter wording of the volunteer confidentiality

@@ -6,7 +6,7 @@ import SiteShell from "../components/SiteShell";
 import VisitCounter from "../components/VisitCounter";
 import { LOCALE_COOKIE, dirFor, messagesFor, normalizeLocale } from "../lib/i18n";
 import { siteOrigin } from "../lib/public/server";
-import { siteOpenGraph } from "../lib/seo";
+import { sharePreview } from "../lib/seo";
 import styles from "../components/SiteShell.module.css";
 
 // Arabic interface and research text. Limited to the Arabic ranges and not
@@ -40,13 +40,11 @@ export async function generateMetadata() {
   // Each page names itself; the template adds the platform's name.
   const title = { default: meta.title, template: `%s | ${meta.title}` };
   if (!origin) return { title, description: meta.description };
-  const openGraph = siteOpenGraph(locale);
   return {
     title,
     description: meta.description,
     metadataBase: new URL(origin),
-    openGraph,
-    twitter: { card: "summary_large_image", images: openGraph.images },
+    ...sharePreview(locale),
   };
 }
 

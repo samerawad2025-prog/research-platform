@@ -184,6 +184,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+.stat dd .range {
+  white-space: nowrap;
+  font-size: 0.75em;
+}
+
 .statsNote {
   margin: var(--space-3) 0 0;
   color: var(--ink-muted);

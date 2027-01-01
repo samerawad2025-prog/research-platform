@@ -10,6 +10,7 @@
     "test": "for f in scripts/test-*.js; do case \"$f\" in *docx-extraction*) continue;; esac; echo \"== $f\"; node \"$f\" || exit 1; done"
   },
   "dependencies": {
+    "@supabase/storage-js": "^2.120.1",
     "@supabase/supabase-js": "^2.112.3",
     "jszip": "^3.10.1",
     "libphonenumber-js": "^1.13.13",
@@ -18,7 +19,8 @@
     "pdf-lib": "^1.17.1",
     "qrcode-generator": "2.0.4",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "eslint": "^9",

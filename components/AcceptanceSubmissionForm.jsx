@@ -19,8 +19,9 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { uploadClient } from '../lib/supabaseClient'
+import { uploadStorage } from '../lib/submission/uploadStorage.mjs'
 import { progressFetch } from '../lib/submission/uploadTransport'
+import { takeEarlyTerms } from '../lib/submission/earlyTerms'
 import UploadProgress from './UploadProgress'
 import { SUBMISSION_UX } from '../lib/i18nSubmissionUX'
 import PhoneField from './PhoneField'
@@ -148,12 +149,16 @@ export default function AcceptanceSubmissionForm() {
   }, [terms.data, locale, pinnedAgreementId])
 
   const loadTerms = useCallback(async (why) => {
-    let res
-    try {
-      const r = await fetch('/api/submissions/terms', { cache: 'no-store' })
-      res = { status: r.status, body: await r.json().catch(() => null) }
-    } catch {
-      res = { status: 0, body: null }
+    // On the first load, the answer the page asked for while its scripts were
+    // still downloading. Anything but a usable one is asked again, below.
+    let res = why ? null : await takeEarlyTerms()
+    if (!res) {
+      try {
+        const r = await fetch('/api/submissions/terms', { cache: 'no-store' })
+        res = { status: r.status, body: await r.json().catch(() => null) }
+      } catch {
+        res = { status: 0, body: null }
+      }
     }
     if (res.status === 200 && res.body?.available && res.body?.offer?.token) {
       setTerms({ status: 'ready', data: res.body })
@@ -299,7 +304,7 @@ export default function AcceptanceSubmissionForm() {
         setPhase('upload')
         let outcome
         try {
-          const storage = uploadClient(progressFetch((share) => setSent((s) => ({ ...s, share })))).storage
+          const storage = uploadStorage(progressFetch((share) => setSent((s) => ({ ...s, share }))))
           const { error: upErr } = await storage.from('papers').uploadToSignedUrl(intent.upload.path, intent.upload.token, intent.file, {
             contentType: intent.fileType,
           })

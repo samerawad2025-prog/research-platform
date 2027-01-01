@@ -4,7 +4,7 @@ import { publicClient, pageLocale } from "../lib/public/pageData";
 import { loadHomeStats } from "../lib/public/homeStats";
 import { jsonLdText } from "../lib/public/scholarMeta";
 import { messagesFor } from "../lib/i18n";
-import { siteOpenGraph } from "../lib/seo";
+import { sharePreview } from "../lib/seo";
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +16,7 @@ export async function generateMetadata() {
   const title = { absolute: meta.homeTitle };
   if (!origin) return { title };
   const url = `${origin}/`;
-  return { title, alternates: { canonical: url }, openGraph: siteOpenGraph(locale, url) };
+  return { title, alternates: { canonical: url }, ...sharePreview(locale, url, 'home') };
 }
 
 // The name search results show for the site, in both languages.
