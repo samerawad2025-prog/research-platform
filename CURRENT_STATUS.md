@@ -1,5 +1,17 @@
 # CURRENT_STATUS.md
 
+## The submit page's footer no longer jumps: 1 January 2027
+
+While the agreement terms load, the submit page now keeps one screen of height
+under the loading message, so the footer waits below the screen instead of
+moving when the form arrives. Layout shift on a normal load was as much as 0.33
+on the live site and is 0 in a local build, measured at six screen sizes in
+English and Arabic. If the terms cannot be loaded, the error screen is as
+before, with the contact details in view; the footer then moves back into view
+with a bigger shift than before. `scripts/browser-upload.cjs` checks that the
+footer stays below the screen while loading. No migration, consent wording,
+provider or cost change.
+
 ## 2027-01-01: Compare quotes the right sentences, and says why an explanation is missing
 
 A check of "Ask this study" and Compare on the four public studies (31 December,
