@@ -16,6 +16,7 @@
 .banner { background: var(--attention-surface); border: 1px solid var(--attention); border-radius: var(--radius-sm); padding: var(--space-3); margin-block-end: var(--space-4); font-size: var(--text-sm); }
 .mail { composes: primary from '../ui/controls.module.css'; text-decoration: none; margin-inline-end: var(--space-3); }
 .address { overflow-wrap: anywhere; unicode-bidi: isolate; }
+.otherMail { display: inline-flex; align-items: center; min-height: 44px; margin-inline-end: var(--space-3); }
 .filterToggle { composes: secondary from '../ui/controls.module.css'; }
 .back { display: inline-flex; align-items: center; min-height: 44px; }
 .form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
@@ -114,6 +115,9 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .tellActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); max-width: 28rem; margin-block-end: var(--space-2); }
 .tellActions > * { padding-inline: var(--space-2); display: flex; align-items: center; justify-content: center; margin: 0; text-align: center; text-decoration: none; }
 .tellActions > :first-child { grid-column: 1 / -1; }
+/* A button left alone on the last row takes the whole row. */
+.tellActions > :last-child:nth-child(even) { grid-column: 1 / -1; }
+.tellSecondary { composes: secondary from '../ui/controls.module.css'; }
 .preview summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: var(--text-sm); font-weight: 600; color: var(--accent); }
 .bannerTitle { margin: 0; font-weight: 700; }
 .bannerText { margin: var(--space-1) 0 0; }
