@@ -1,5 +1,15 @@
 # CURRENT_STATUS.md
 
+## Arabic theses are cited in Arabic (1 January 2027)
+
+A record with an Arabic title and no English one now has an Arabic citation:
+names joined with و, رسالة ماجستير or رسالة دكتوراه instead of "thesis", د.ت
+for no year, and the institution's recorded Arabic name. RIS and BibTeX use the
+same words, and an Arabic degree now gives the masters or PhD entry type. Other
+records are cited as before. The founder approved the wording from a picture.
+Known gap: the university's faculties have no Arabic names on record. No
+migration, consent, provider or cost change.
+
 ## Arabic Word theses: labels found as people type them (1 January 2027)
 
 In Word files, a heading such as "المســتخلص" (stretched with tatweel), one

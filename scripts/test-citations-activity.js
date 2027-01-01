@@ -57,7 +57,12 @@ async function main() {
     assert.strictEqual(t, 'Amna Hassan Ali, Omer El Tayeb and de la Cruz, Maria (2021). Groundwater Salinity in the Gezira Scheme. MSc thesis, Faculty of Science, University of Khartoum. https://research.example.org/research/abcdefghjkmn')
     assert.strictEqual(C.citationText(BARE, null), '(n.d.). Only a Title.', 'missing author, year, type and URL are not filled in')
     const ar = C.citationText(AR, null)
-    assert.ok(ar.includes('آمنة حسن علي') && ar.includes('ملوحة المياه الجوفية') && ar.includes('(n.d.)') && ar.includes('دكتوراه thesis'))
+    assert.strictEqual(ar, 'آمنة حسن علي (د.ت). ملوحة المياه الجوفية في مشروع الجزيرة. رسالة دكتوراه، Faculty of Science، جامعة الخرطوم.', 'an Arabic-only record is cited in Arabic')
+    const team = { ...AR, year: 2022, degree_type: 'ماجستير', authors: [{ name: 'محمد' }, { name: 'سارة' }], unit: { text: 'كلية العلوم' } }
+    assert.strictEqual(C.citationText(team, null), 'محمد وسارة (2022). ملوحة المياه الجوفية في مشروع الجزيرة. رسالة ماجستير، كلية العلوم، جامعة الخرطوم.')
+    assert.strictEqual(C.workType(team), 'masters')
+    assert.deepStrictEqual(risFields(C.ris(team, null)).M3, ['رسالة ماجستير'])
+    assert.ok(C.bibtex(team, null).startsWith('@mastersthesis{') && !/thesis}/.test(C.bibtex(team, null)))
     const mixed = C.citationText(MIXED, null)
     assert.ok(mixed.includes('Water {Quality} in Kassala [جودة المياه في كسلا]') && !/thesis/i.test(mixed), 'an article is not called a thesis; no journal is invented')
   })
