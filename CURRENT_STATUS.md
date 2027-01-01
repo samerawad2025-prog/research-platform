@@ -1,5 +1,16 @@
 # CURRENT_STATUS.md
 
+## Arabic Word theses: labels found as people type them (1 January 2027)
+
+In Word files, a heading such as "المســتخلص" (stretched with tatweel), one
+with vowel marks, "مستخلص الرسالة", or "اشراف" without its hamza was not
+recognised, so a late abstract or the supervisor could be missed. All are
+recognised now, and authors listed under "إعداد" are looked for there first.
+The document's text is sent unchanged, with the same number of provider calls.
+PDF reading is not affected. Checked with synthetic text only, not with a real
+thesis. An Arabic-only thesis was also confirmed on a 360px screen with the
+database answers stubbed: no change needed. No migration or consent change.
+
 ## 2027-01-01: Link previews use the two Niles
 
 The founder found that the bookshelf on the home link made it look like a history
