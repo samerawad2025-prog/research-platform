@@ -437,9 +437,11 @@ async function main(){
       await page.getByRole('heading',{name:share.title,exact:true}).waitFor()
       const wa=new URL(await page.locator('a[data-share="whatsapp"]').getAttribute('href'))
       assert.equal(wa.origin,'https://wa.me')
-      assert.ok(wa.searchParams.get('text').endsWith('\n'+APP+'/research/'+PID))
+      // Each share button tags its link, so arrivals can be counted by kind.
+      assert.ok(wa.searchParams.get('text').endsWith('\n'+APP+'/research/'+PID+'?via=wa'))
       assert.ok(wa.searchParams.get('text').startsWith(locale==='ar'?'*دراسة تجريبية للمياه*\n':'*Synthetic water study*\n'))
-      assert.equal(new URL(await page.locator('a[data-share="linkedin"]').getAttribute('href')).searchParams.get('url'),APP+'/research/'+PID)
+      assert.equal(new URL(await page.locator('a[data-share="linkedin"]').getAttribute('href')).searchParams.get('url'),APP+'/research/'+PID+'?via=li')
+      assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),APP+'/research/'+PID,'the canonical address carries no tag')
       const ogImage=await page.locator('meta[property="og:image"]').getAttribute('content')
       assert.ok(ogImage.startsWith(APP+'/research/'+PID+'/share.jpg?v='),ogImage)
       assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'),'summary_large_image')

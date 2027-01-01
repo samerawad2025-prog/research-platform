@@ -1,6 +1,8 @@
 import { Suspense } from 'react'
 import RelatedDirectionsSection from '../../../components/research/RelatedDirectionsSection'
 import RelatedStudiesSection from '../../../components/research/RelatedStudiesSection'
+import NextReadSection from '../../../components/research/NextReadSection'
+import { parseArticle } from '../../../lib/public/articleFormat'
 import { notFound } from 'next/navigation'
 import RecordView from '../../../components/research/RecordView'
 import { isPublicEnabled, siteOrigin, recordUrl } from '../../../lib/public/server'
@@ -8,7 +10,7 @@ import { citationText } from '../../../lib/public/citation'
 import { scholarTags, jsonLd, jsonLdText } from '../../../lib/public/scholarMeta'
 import { getActivity } from '../../../lib/public/activity'
 import { publicClient } from '../../../lib/public/pageData'
-import { loadRecord, loadReaderAvailable, pageLocale } from '../../../lib/public/pageData'
+import { loadRecord, loadReaderAvailable, pageLocale, loadArticle, loadArticleCounting } from '../../../lib/public/pageData'
 import { messagesFor } from '../../../lib/i18n'
 import { createHash } from 'node:crypto'
 import { cardFingerprint, shorten } from '../../../lib/public/shareCard'
@@ -32,7 +34,12 @@ export async function generateMetadata({ params }) {
   const abs = (ar ? rec.abstract_ar || rec.abstract : rec.abstract || rec.abstract_ar) || ''
   const description = abs.length > 200 ? `${abs.slice(0, 197).trimEnd()}…` : abs
   // Search results take the longer text; a link preview shows a line or two.
-  const teaser = shorten(abs, 90)
+  // With a published article, the preview leads with what the study found, in
+  // the article's words; the page title and search data stay the study's own.
+  const article = await loadArticle(publicId)
+  const hook = article && (ar ? article.headline_ar : article.headline)
+  const lead = article && parseArticle(ar ? article.body_ar : article.body_en).standfirst
+  const teaser = shorten(lead || abs, 90)
   const origin = siteOrigin()
   const url = origin ? `${origin}/research/${rec.public_id}` : undefined
   // The share image needs an absolute address, so it is announced only when
@@ -44,8 +51,8 @@ export async function generateMetadata({ params }) {
     description,
     robots: origin ? { index: true, follow: true } : { index: false, follow: false },
     ...(url ? { alternates: { canonical: url } } : {}),
-    openGraph: { type: 'article', title, description: teaser, ...(url ? { url } : {}), siteName: t.shell?.wordmark, locale: OG_LOCALE[locale], ...(images ? { images } : {}) },
-    twitter: images ? { card: 'summary_large_image', title, description: teaser, images } : { card: 'summary', title, description: teaser },
+    openGraph: { type: 'article', title: hook || title, description: teaser, ...(url ? { url } : {}), siteName: t.shell?.wordmark, locale: OG_LOCALE[locale], ...(images ? { images } : {}) },
+    twitter: images ? { card: 'summary_large_image', title: hook || title, description: teaser, images } : { card: 'summary', title: hook || title, description: teaser },
     // Google Scholar reads these; the same values in every interface language.
     other: scholarTags(rec),
   }
@@ -62,14 +69,17 @@ export default async function Page({ params }) {
   // the page still renders, saying so.
   const sb = publicClient()
   // Both reads at once: the page opens as soon as the slower one returns.
-  const [act, canAsk] = await Promise.all([
+  const [act, canAsk, article] = await Promise.all([
     sb ? getActivity(sb, r.data.public_id) : { error: true },
     loadReaderAvailable(r.data.public_id),
+    loadArticle(r.data.public_id),
   ])
-  const ld = jsonLdText(jsonLd(r.data, url))
+  const counting = article ? await loadArticleCounting() : false
+  const ld = jsonLdText(jsonLd(r.data, url, article))
   return <>
     {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld }} />}
-    <RecordView canAsk={canAsk} record={r.data} citation={citationText(r.data, url)} hasUrl={!!url} shareUrl={url} activity={act.error ? null : act.data} activityError={!!act.error}
+    <RecordView canAsk={canAsk} article={article} counting={counting}
+      next={article ? <Suspense fallback={null}><NextReadSection record={r.data} /></Suspense> : null} record={r.data} citation={citationText(r.data, url)} hasUrl={!!url} shareUrl={url} activity={act.error ? null : act.data} activityError={!!act.error}
       directions={<Suspense fallback={null}><RelatedDirectionsSection publicId={r.data.public_id} /></Suspense>}
       related={<Suspense fallback={null}><RelatedStudiesSection record={r.data} /></Suspense>} />
   </>

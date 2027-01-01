@@ -97,3 +97,15 @@ used to suggest that NASA endorses anything, and its logo is not used here.
 The Wellcome photograph is the CC BY 4.0 copy that Wellcome released to Wikimedia Commons.
 Wellcome's catalogue now marks the same picture "in copyright"; a Creative Commons licence
 already granted cannot be withdrawn, and the picture is about a century old.
+
+### The picture on an article
+
+A study page with a published article shows a photograph above it (`lib/public/articlePhoto.js`):
+the one chosen by hand for the study, else the subject photograph in the table above, else the
+two Niles (`nile`). Study pages without an article show no picture.
+
+`scripts/share-art/article_photos.py` makes the web copies in `public/article-art/` from
+`assets/share-photos/`: the whole picture for wide screens and its middle at 12:5 for phones.
+Run it after changing a subject photograph. The crop is the only change. The page prints the
+caption, author and licence under the picture and links to the source; a CC BY-SA copy stays
+under that licence.
