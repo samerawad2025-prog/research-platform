@@ -1,5 +1,16 @@
 # CURRENT_STATUS.md
 
+## Arabic Word theses: labels found as people type them (1 January 2027)
+
+In Word files, a heading such as "المســتخلص" (stretched with tatweel), one
+with vowel marks, "مستخلص الرسالة", or "اشراف" without its hamza was not
+recognised, so a late abstract or the supervisor could be missed. All are
+recognised now, and authors listed under "إعداد" are looked for there first.
+The document's text is sent unchanged, with the same number of provider calls.
+PDF reading is not affected. Checked with synthetic text only, not with a real
+thesis. An Arabic-only thesis was also confirmed on a 360px screen with the
+database answers stubbed: no change needed. No migration or consent change.
+
 ## Nightly encrypted backup: written, not running yet (1 January 2027)
 
 The database plan takes no backups. `scripts/backup/` saves the database and
