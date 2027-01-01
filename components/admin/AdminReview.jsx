@@ -12,6 +12,7 @@ import { DeletePanel, DeletedNotice } from './AdminDeletion'
 import { DELETION } from '../../lib/i18nDeletion'
 import DecisionCard from './DecisionCard'
 import TellAuthor from './TellAuthor'
+import FollowUpMail from './FollowUpMail'
 import HiddenContentNotice from './HiddenContentNotice'
 import useOpenFile from './useOpenFile'
 import { blockerText } from './blockers'
@@ -159,12 +160,7 @@ export default function AdminReview({ paperId, knowledgeEnabled = false }) {
       {d.follow_up && (
         <div className={s.banner}>
           <p style={{ margin: 0 }}>{r.followUp}</p>
-          {isAdmin && d.submitter?.email && (
-            <p style={{ margin: 'var(--space-2) 0 0' }}>
-              <a className={s.mail} href={`mailto:${encodeURIComponent(d.submitter.email).replace('%40', '@')}?subject=${encodeURIComponent(r.followUpSubject)}`}>{r.followUpEmail}</a>
-              <span className={s.address} dir="ltr">{d.submitter.email}</span>
-            </p>
-          )}
+          {isAdmin && d.submitter?.email && <FollowUpMail r={r} email={d.submitter.email} />}
         </div>
       )}
 
@@ -175,7 +171,7 @@ export default function AdminReview({ paperId, knowledgeEnabled = false }) {
       {isAdmin && deletion === 'confirm' && <DeletePanel paperId={paperId} t={t} locale={locale}
         onCancel={() => { setDeletion(null); deleteButton.current?.focus() }}
         onDeleted={(info) => { forgetQueue(); setDeletion(info) }} />}
-      {tellShown && <TellAuthor {...{ r, locale }} paper={p} submitter={d.submitter} publicUrl={d.public_url} />}
+      {tellShown && <TellAuthor {...{ r, locale }} paper={p} submitter={d.submitter} authors={d.authors} publicUrl={d.public_url} />}
       {!editing && <>
         <Section id="summary-h" title={d.states.confirmed ? r.metadataHeading : r.unconfirmedHeading}>
           <Dl rows={[[r.labels.title_ar,p.title_ar],[r.labels.year,p.year],[r.labels.university,p.university],[r.labels.faculty,p.faculty],[r.labels.supervisor_name,p.supervisor_name]]} />

@@ -10,6 +10,25 @@ drafts, which an administrator reviews before publishing, still quote. No
 migration, consent wording, provider or cost change. After release, ask a few
 questions on the live site.
 
+## 2027-01-01: a better message to the sender, and an email button that works
+
+Reported by the founder from the admin review of a published study: "Send by
+email" did nothing. It was a `mailto:` link, which does nothing on a computer
+with no mail program set up (the usual case for someone who reads Gmail in the
+browser; not confirmed on that machine). On a computer the card now has "Send
+with Gmail", which opens Gmail's compose page filled in, and "Other mail app";
+a message too long for a mail link is copied to paste instead. A phone keeps one
+button that opens its mail app. The "we could not read your file" email button
+uses the same links.
+
+The message itself was rewritten in English and Arabic: it greets the sender,
+says the study has its own page, what it now does for the next researcher, and
+what to do next (team, supervisor, family, deposit record, a friend with a
+thesis). It adapts to thesis or paper, one author or a team, and someone who
+sent another person's work. The Arabic avoids gendered verbs. No migration,
+permission, provider or cost change. Gmail's compose link could not be opened
+signed in from here; check it once after merge.
+
 ## 2027-01-01: Compare's explanation cites numbered sentences
 
 The entry below was released the same day, and "Explain" on "Who or what did
