@@ -14,7 +14,7 @@ import { authorsLine } from '../lib/public/shareCard'
 import { titles, named } from './research/format'
 import styles from './Landing.module.css'
 
-export default function Landing({ publicEnabled = false, stats = null, siteUrl = null, year }) {
+export default function Landing({ publicEnabled = false, stats = null, siteUrl = null, year, whyPlayed = false }) {
   const { locale } = useLocale()
   const t = messagesFor(locale).landing
   const w = LANDING_MESSAGES[locale]
@@ -102,7 +102,7 @@ export default function Landing({ publicEnabled = false, stats = null, siteUrl =
       <section className={styles.section} aria-labelledby="home-why">
         <h2 id="home-why" className={styles.sectionHeading}>{w.whyHeading}</h2>
         <p className={styles.sectionText}>{w.whyLead}</p>
-        <WhyShowcase locale={locale} label={w.whyHeading} reasons={w.reasons} words={w.demo} siteUrl={siteUrl} year={year} />
+        <WhyShowcase locale={locale} label={w.whyHeading} reasons={w.reasons} words={w.demo} siteUrl={siteUrl} year={year} played={whyPlayed} />
         <div className={styles.whyActions}>
           <Link href="/submit" className={styles.cta}>{w.submit}</Link>
           {publicEnabled && <Link href="/research" className={styles.textLink}>{w.browse}</Link>}

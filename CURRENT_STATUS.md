@@ -10,8 +10,15 @@ code, the publication setting, and the read-and-confirm step, all labelled
 the page scrolls past, one reason at a time, with no timer. With reduced motion,
 on short screens, with very large text or without scripts, they are tap-only tabs
 (a plain list without scripts). The stylesheet holds the section before scripts
-run, so a reload lands where the reader was. The page is about two screens longer
-to scroll. Checked in Chromium only, not on a real phone or with a screen reader.
+run, so a reload lands where the reader was. Checked in Chromium only, not on a
+real phone or with a screen reader.
+
+Later on 1 January the founder asked for the scroll-through to play only once, so
+that scrolling back up is not slowed. It ends when the reader passes the section
+or turns back after the first reason: the section then takes only its own height,
+opens on the first reason and changes on tap, without moving what is on screen.
+A session cookie (`sarp_why`, holding nothing personal) keeps that across pages
+and reloads. The first pass is about two screens longer to scroll.
 The permission sentence for "Ask this study" and reviewed articles stays, with
 its detail on tap. The founder approved it for the live site. No migration,
 consent text, provider or cost change.
