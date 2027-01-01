@@ -50,6 +50,11 @@ jobs:
       #
       # test-docx-extraction.js is deliberately absent: it requires a
       # real .docx path as an argument and cannot run unattended.
+      - name: Nightly backup (encryption, retention, restore)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq age
+          node scripts/test-backup.js
+
       - name: Year normalization (BUG_HISTORY #18)
         run: node scripts/test-year-normalization.js
 

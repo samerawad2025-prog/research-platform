@@ -1,5 +1,13 @@
 # CURRENT_STATUS.md
 
+## Nightly encrypted backup: written, not running yet (1 January 2027)
+
+The database plan takes no backups. `scripts/backup/` saves the database and
+the uploaded files, encrypted, into a separate private repository. **Nothing is
+backed up until the founder finishes the setup in `docs/backups.md`.** The
+database dump has not been run against a real project, and a restore has not
+been rehearsed. No migration, site change or new cost.
+
 ## The submit page's footer no longer jumps: 1 January 2027
 
 While the agreement terms load, the submit page now keeps one screen of height
