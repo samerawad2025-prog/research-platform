@@ -40,6 +40,46 @@ function detail(status = 'approved', revision = 'r1', enabled = true) {
     documents: { original: {}, versions: [] }, preconditions: { ok: true, failures: [] },
   }
 }
+function signIn() {
+  localStorage.setItem('sarp-admin-auth', JSON.stringify({
+    access_token: 'synthetic-access-token-for-ui-only', refresh_token: 'synthetic',
+    expires_at: Math.floor(Date.now() / 1000) + 3600, expires_in: 3600, token_type: 'bearer',
+    user: { id: '11111111-1111-4111-8111-111111111111', email: 'synthetic@example.invalid' },
+  }))
+}
+// A phone gets its mail app, not Gmail's web compose page. It is checked in
+// its own page with nothing captured first: in CI's older browser the long run
+// lost its emulated touch screen part way, after full-page screenshots.
+async function phoneEmail(browser) {
+  const t = ADMIN_MESSAGES.en
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, hasTouch: true, isMobile: true })
+  await ctx.addInitScript(signIn)
+  const page = await ctx.newPage()
+  let d = detail()
+  await page.route('**/*', route => {
+    const u = new URL(route.request().url())
+    if (u.origin !== APP) return route.abort()
+    if (u.pathname === '/api/admin/me') return json(route, { role: 'administrator', confidentiality_required: false })
+    if (u.pathname === '/api/admin/institutions' || u.pathname === '/api/admin/staff') return json(route, [])
+    if (u.pathname === '/api/admin/metrics-exclusion') return json(route, { ok: true })
+    if (u.pathname === '/api/admin/reviews/' + PAPER) return json(route, d)
+    return route.continue()
+  })
+  await page.goto(APP + '/admin/review/' + PAPER)
+  assert.ok(await page.evaluate(() => matchMedia('(pointer: coarse)').matches), 'a touch screen is emulated')
+  const tell = page.locator('[data-section="tell-h"]')
+  const send = await tell.getByRole('link', { name: t.review.tellEmail, exact: true }).getAttribute('href')
+  assert.ok(send.startsWith('mailto:sender@example.invalid?subject=') && send.includes('&body='), 'the phone gets the whole message')
+  assert.equal(await tell.locator('a').count(), 2)
+  d = detail('pending', 'r9')
+  d.follow_up = true
+  await page.reload()
+  const followUp = await page.getByRole('link', { name: t.review.followUpEmail, exact: true }).getAttribute('href')
+  assert.equal(followUp, 'mailto:sender@example.invalid?subject=' + encodeURIComponent(t.review.followUpSubject))
+  assert.equal(await page.getByRole('link', { name: t.review.tellOtherMail, exact: true }).count(), 0)
+  await ctx.close()
+  console.log('PASS email links on a phone')
+}
 async function run() {
   const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', '3100'], { stdio: 'ignore', env: process.env })
   let browser
@@ -55,13 +95,7 @@ async function run() {
     for (const [lang, width] of [['en', 1280], ['ar', 390]]) {
       const ctx = await browser.newContext({ viewport: { width, height: 900 } })
       await ctx.addCookies([{ name: 'sarp_lang', value: lang, url: APP }])
-      await ctx.addInitScript(() => {
-        localStorage.setItem('sarp-admin-auth', JSON.stringify({
-          access_token: 'synthetic-access-token-for-ui-only', refresh_token: 'synthetic',
-          expires_at: Math.floor(Date.now() / 1000) + 3600, expires_in: 3600, token_type: 'bearer',
-          user: { id: '11111111-1111-4111-8111-111111111111', email: 'synthetic@example.invalid' },
-        }))
-      })
+      await ctx.addInitScript(signIn)
       let granted = false
       const scorecardQueries = []
       let d = detail(), saves = [], publication = 'published', publicationCalls = 0
@@ -170,11 +204,25 @@ async function run() {
       const tell = page.locator('[data-section="tell-h"]')
       for (const href of await tell.locator('a').evaluateAll((links) => links.map((l) => l.getAttribute('href')))) {
         const sent = decodeURIComponent(href)
-        assert.match(sent, /^(https:\/\/wa\.me\/249900000000\?text=|mailto:sender@example\.invalid\?subject=)/)
-        assert.ok(sent.includes(APP + PUBLIC) && sent.includes(APP + '/submit'), 'message links the public and submission pages')
+        assert.match(sent, /^(https:\/\/wa\.me\/249900000000\?text=|https:\/\/mail\.google\.com\/mail\/\?view=cm&fs=1&tf=cm&to=sender@example\.invalid&su=|mailto:sender@example\.invalid\?subject=)/)
+        // A mail link too long for Windows carries the subject only.
+        if (!sent.startsWith('mailto:') || sent.includes('&body=')) assert.ok(sent.includes(APP + PUBLIC) && sent.includes(APP + '/submit'), 'message links the public and submission pages')
         assert.ok(!sent.includes(TOKEN) && !sent.includes(PAPER) && !sent.includes('/confirm'), 'no private address in the message')
       }
-      assert.equal(await tell.locator('a').count(), 2)
+      // A computer gets WhatsApp, Gmail and the mail program.
+      assert.equal(await tell.locator('a').count(), 3)
+      await page.screenshot({ path: 'artifacts/ui/admin-tell-' + lang + '.png' })
+      if (lang === 'en') {
+        // A message too long for a computer's mail link is copied instead.
+        await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: APP })
+        await tell.getByRole('button', { name: 'العربية', exact: true }).click()
+        const other = tell.getByRole('link', { name: t.review.tellOtherMail, exact: true })
+        assert.ok(!decodeURIComponent(await other.getAttribute('href')).includes('body='))
+        await other.click()
+        await tell.getByText(t.review.tellPaste, { exact: true }).waitFor()
+        assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await tell.locator('textarea').inputValue())
+        await tell.getByRole('button', { name: 'English', exact: true }).click()
+      }
       // Notes inside a full-text file are flagged above the decision.
       const notes = page.locator('[data-hidden-content]')
       assert.equal(await notes.count(), 0, 'no file check unless full text may be published')
@@ -253,7 +301,9 @@ async function run() {
       await page.getByRole('link', { name: t.queue.untitled, exact: true }).click()
       await page.getByText(t.review.followUp, { exact: true }).waitFor()
       const mail = await page.getByRole('link', { name: t.review.followUpEmail, exact: true }).getAttribute('href')
-      assert.equal(mail, 'mailto:synthetic.sender@example.invalid?subject=' + encodeURIComponent(t.review.followUpSubject))
+      const mailto = 'mailto:synthetic.sender@example.invalid?subject=' + encodeURIComponent(t.review.followUpSubject)
+      assert.equal(mail, 'https://mail.google.com/mail/?view=cm&fs=1&tf=cm&to=synthetic.sender%40example.invalid&su=' + encodeURIComponent(t.review.followUpSubject))
+      assert.equal(await page.getByRole('link', { name: t.review.tellOtherMail, exact: true }).getAttribute('href'), mailto)
       assert.equal(await page.getByRole('heading', { name: t.review.unconfirmedHeading, exact: true }).count(), 1)
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'follow-up notice fits viewport')
 
@@ -359,6 +409,7 @@ async function run() {
       console.log('PASS publication workflow ' + lang + ' at ' + width + 'px')
       await ctx.close()
     }
+    await phoneEmail(browser)
     // Actual route shell: bad input is rejected and never cached.
     const bad = await fetch(APP + '/api/submissions/publication-status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: 'bare-paper-id' }) })
     assert.equal(bad.status, 400)
