@@ -12,6 +12,30 @@ with a bigger shift than before. `scripts/browser-upload.cjs` checks that the
 footer stays below the screen while loading. No migration, consent wording,
 provider or cost change.
 
+## 2027-01-01: Compare quotes the right sentences, and says why an explanation is missing
+
+A check of "Ask this study" and Compare on the four public studies (31 December,
+live) found Ask accurate in English and Arabic on the three studies that allow
+it, in 0.3 to 4 seconds. Compare had two faults:
+
+- The quoted rows are picked by wording. For one study "What did each study
+  find?" showed two method sentences and left out its results, and "Who or what
+  did each study examine?" left out its 250 investors. For another, the finding
+  that the changes were not statistically significant was missing. Finding and
+  sample sentences are now ranked instead of taken in order.
+- "Explain" on one question for one pair failed three times out of three
+  (`invalid_evidence`) and the page called the service unavailable. A quotation
+  now still matches when the model retypes an apostrophe, a dash, the first
+  capital or a closing stop, and the abstract's own characters are shown. A
+  "how they relate" note that cannot be verified is left out instead of failing
+  both answers (deliberate change; its tests were updated). A rejected reply now
+  says so, and the log names the check that failed.
+
+The model is also told to copy quotations exactly. The cause of the live failure
+could not be seen, because replies are not logged: after release, ask Compare
+"Who or what did each study examine, and where?" for `4mjckvh4ppkp` and
+`k2yv2v9p69bn` once. No migration, consent wording, provider or cost change.
+
 ## Opening a study is one smooth step: 1 January 2027
 
 The founder reported from a phone that tapping a research card looked like a glitch. After the tap nothing moved while the study page was fetched, then the page went blank around the card's title, which stretched into the study's heading and overlapped it. Arabic pages also went blank during navigation. The old page now fades out, the study fades up under a steady header, and a pressed card shows it was pressed. The home page's three studies are fetched once on screen; catalogue studies are fetched when touched, pointed at or focused. A fetched page is reused for at most 60 seconds (`experimental.staleTimes`), so a withdrawn study cannot linger. With reduced motion, or in a browser without view transitions, pages swap at once. The founder chose not to add a picture to study pages. No migration, permission, provider or dependency change.

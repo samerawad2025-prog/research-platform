@@ -73,6 +73,7 @@ async function main(){
           if(b.action==='source')return comparisonMode==='unavailable'?json(route,{reason:'unavailable'},503):json(route,{available:true,count:partial?1:2,blocked:partial?[other]:[]})
           comparisonCalls.push(b)
           if(comparisonMode==='changed')return json(route,{reason:'source_changed'},409)
+          if(comparisonMode==='unverified')return json(route,{reason:'no_support'},503)
           const quote={source:locale==='ar'?'abstract_ar':'abstract',quote:locale==='ar'?rec.abstract_ar:rec.abstract}
           const first={publicId:PID,addresses:'yes',text:'Synthetic answer for the first study.',evidence:[{publicId:PID,...quote}]}
           if(comparisonMode==='insufficient')return json(route,{answers:[{...first,addresses:'no',text:'',evidence:[]},{publicId:other,addresses:'no',text:'',evidence:[]}],relations:[],addressed:0,count:2,blocked:[]})
@@ -192,6 +193,12 @@ async function main(){
       assert.equal(await search.getByText('Synthetic comparison of the selected studies.',{exact:true}).count(),0)
       assert.equal(await search.getByText(st.noAnswer,{exact:true}).count(),2)
       assert.equal(await search.getByText(st.caution,{exact:true}).count(),0)
+      // A reply that no quotation backs says so, and the question can be asked again.
+      comparisonMode='unverified'
+      await page.reload()
+      await search.getByRole('button',{name:st.explain,exact:true}).click()
+      await search.getByRole('alert').getByText(st.unverified,{exact:true}).waitFor()
+      assert.equal(await search.getByRole('button',{name:st.explain,exact:true}).count(),1)
       // Each prepared question is answered on its own; another one can fail independently.
       comparisonMode='changed'
       await page.reload()
