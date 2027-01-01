@@ -10,6 +10,19 @@ import { REVIEW_ACTIONS } from '../../lib/i18nReviewActions'
 import s from '../research/knowledge.module.css'
 import a from './admin.module.css'
 import ArticleClosing from '../research/ArticleClosing'
+import ArticleBody from '../research/ArticleBody'
+import { articleFonts } from '../research/articleFonts'
+import { checkArticle, readingMinutes } from '../../lib/public/articleFormat'
+import art from '../research/article.module.css'
+// What the draft still breaks in the writing identity. Warnings to read, never
+// a block: the editor decides.
+function Checks({t,form,source}) {
+  const found=checkArticle(form,source)
+  return <section className={s.panel} aria-labelledby="checks-title">
+    <h2 id="checks-title">{t.checksTitle}</h2>
+    {found.length===0?<p>{t.checksPass}</p>:<ul>{found.map((c,i)=><li key={i}><bdi>{t.languageName[c.language]}</bdi>: {t.checks[c.id](c.detail)}</li>)}</ul>}
+  </section>
+}
 // The server answers within 75 seconds; past that the button must not keep turning.
 const TIMEOUT_MS=90000
 export default function ArticleWorkspace({paperId}) {
@@ -73,12 +86,23 @@ export default function ArticleWorkspace({paperId}) {
       {failed('generate')}
       {form?<div>
         <p className={s.hint}>{t.editHint}</p>
+        <p className={s.hint}>{t.markupHint}</p>
         <p>{t.version}: {state.draft.version_number}</p>
         {['headline','headline_ar','body_en','body_ar'].map((k,i)=><div className={s.field} key={k}>
           <label htmlFor={'article-'+k}>{[t.headline,t.headlineAr,t.body,t.bodyAr][i]}</label>
           {i<2?<input id={'article-'+k} dir={k.endsWith('_ar')?'rtl':'ltr'} value={form[k]} maxLength={250} onChange={ev=>{setForm({...form,[k]:ev.target.value});setDirty(true);setReviewed(false)}}/>:
           <textarea id={'article-'+k} dir={k.endsWith('_ar')?'rtl':'ltr'} value={form[k]} maxLength={12000} onChange={ev=>{setForm({...form,[k]:ev.target.value});setDirty(true);setReviewed(false)}}/>}
         </div>)}
+        <Checks t={t} form={form} source={state.source.source}/>
+        <details className={s.panel}><summary>{t.previewArticle}</summary>
+          {['en','ar'].map(lang=>{const m=KNOWLEDGE_MESSAGES[lang],body=lang==='ar'?form.body_ar:form.body_en
+            return <section key={lang} className={art.article+' '+articleFonts} lang={lang} dir={lang==='ar'?'rtl':'ltr'}>
+              <p className={art.time}>{m.article} · {m.readingTime(readingMinutes(body,lang))}</p>
+              <h2 className={art.headline}>{lang==='ar'?form.headline_ar:form.headline}</h2>
+              <ArticleBody t={m} body={body} evidence={state.draft.source_evidence?.[lang]}/>
+            </section>})}
+          <p className={s.hint}>{t.previewQuotes}</p>
+        </details>
         <details className={s.panel}><summary>{t.endingPreview}</summary><ArticleClosing publicId={state.source.public_id} locale={locale}/></details>
         <ActionButton className={s.secondary} pending={pending==='save'} pendingLabel={t.working} disabled={busy||!dirty} onClick={()=>act('save')}>{t.save}</ActionButton>
         {failed('save')}

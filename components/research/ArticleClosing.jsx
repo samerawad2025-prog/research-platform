@@ -13,7 +13,7 @@ export default function ArticleClosing({publicId,locale,fulltext}) {
   return <footer className={s.articleClosing} dir={locale==='ar'?'rtl':'ltr'}>
     <OriginalResearch publicId={publicId} locale={locale} fulltext={fulltext}/>
     <p>{t.contribute}</p>
-    <Link className={s.button} href="/submit">{t.submitResearch}</Link>
+    <Link className={s.button} href="/submit" data-track="submit">{t.submitResearch}</Link>
   </footer>
 }
 
@@ -22,10 +22,10 @@ export default function ArticleClosing({publicId,locale,fulltext}) {
 function OriginalResearch({publicId,locale,fulltext}) {
   const t=KNOWLEDGE_MESSAGES[locale]
   if (fulltext===null) return null
-  if (!fulltext) return <Link className={s.original} href={'/research/'+publicId}>{t.originalResearch}</Link>
+  if (!fulltext) return <Link className={s.original} href={'/research/'+publicId} data-track="to_study">{t.originalResearch}</Link>
   const read=fulltext.format==='pdf'
   const size=fileSize(fulltext.size, messagesFor(locale).research.record)
-  return <a className={s.original} href={'/research/'+publicId+'/file?mode='+(read?'read':'download')} {...(read?{target:'_blank',rel:'noopener'}:{})}>
+  return <a className={s.original} data-track="to_study" href={'/research/'+publicId+'/file?mode='+(read?'read':'download')} {...(read?{target:'_blank',rel:'noopener'}:{})}>
     <span>{t.originalResearch}</span>
     <bdi className={s.fileMeta}>{[fulltext.format.toUpperCase(),size].filter(Boolean).join(' · ')}</bdi>
   </a>

@@ -178,6 +178,7 @@ export default function AdminProvider({ children }) {
           <nav className={s.nav} aria-label={t.areaName}>
             <Link href="/admin" aria-current={pathname === '/admin' ? 'page' : pathname?.startsWith('/admin/review') ? 'true' : undefined}>{t.nav.queue}</Link>
             {me.role === 'administrator' && <Link href="/admin/scorecard" aria-current={pathname === '/admin/scorecard' ? 'page' : undefined}>{t.nav.scorecard}</Link>}
+            {me.role === 'administrator' && <Link href="/admin/insights" aria-current={pathname === '/admin/insights' ? 'page' : undefined}>{t.nav.insights}</Link>}
             {me.role === 'administrator' && <Link href="/admin/settings" aria-current={pathname === '/admin/settings' ? 'page' : undefined}>{t.nav.settings}</Link>}
             <span className={s.spacer} />
             <span className={s.muted}>{t.nav.signedInAs(t.roles[me.role])}</span>

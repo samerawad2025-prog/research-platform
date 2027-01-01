@@ -57,3 +57,16 @@ const late = cover + filler(40000) + '\nملخص الدراسة\n' + filler(100)
 assert.equal(buildPass1Text(late), late.slice(0, PASS1_FRONT_CHARS), 'a closing summary past the front matter is left alone')
 assert.equal(buildPass1Text(null), '')
 console.log('PASS keyword scan: pass 1 reaches an abstract that follows long front matter')
+
+// 6. Arabic as it is really typed: tatweel, vowel marks, no hamza on alef.
+for (const heading of ['المســتخلص', 'الْمُسْتَخْلَص', 'مستخلص الرسالة', 'المستخلص باللغة العربية', 'ملخص الأطروحة:']) {
+  const body = 'هدفت الدراسة إلى قياس الأثر.'
+  assert.ok(buildPass1Text(front + heading + '\n' + body + '\n' + filler(9000)).includes(heading + '\n' + body), `heading ${heading}`)
+}
+for (const line of ['اشراف: د. علي', 'إشــراف: د. علي']) {
+  const found = findCandidateSections(filler(3000) + '\n' + line + '\n', ['supervisor_name'])
+  assert.ok(found.found && found.excerpts[0].excerpt.includes(line), `supervisor label in ${line}, text unchanged`)
+}
+const arabicCover = 'جامعة الخرطوم\nإعداد الطالبة: سارة محمد\n' + filler(20000) + '\nالباحث\n'
+assert.ok(findCandidateSections(arabicCover, ['researchers']).excerpts[0].excerpt.includes('سارة محمد'), 'the cover author, not a later الباحث')
+console.log('PASS keyword scan: Arabic labels are found as typed')
