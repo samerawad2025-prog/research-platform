@@ -128,7 +128,8 @@ async function run(){
       assert.ok(url.includes(article?'gemini-3.6-flash':'gemini-3.8-flash'))
       assert.equal(body.generationConfig.thinkingConfig.thinkingLevel,article?'medium':'low')
       assert.equal('temperature' in body.generationConfig,false)
-      assert.equal(body.generationConfig.maxOutputTokens,article?8192:4096)
+      // A sectioned article is longer than the old four paragraphs.
+      assert.equal(body.generationConfig.maxOutputTokens,article?16384:4096)
       assert.ok(!body.tools && !body.cachedContent,'no search, external storage or tools added')
       assert.ok(body.systemInstruction.parts[0].text.includes('proposed framework'))
       const sent=JSON.parse(body.contents[0].parts[0].text).source, shape=body.generationConfig.responseSchema.properties[article?'en':'claims'].items
