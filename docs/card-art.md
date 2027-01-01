@@ -44,22 +44,25 @@ What WhatsApp and other services show for a shared link. They do not use the pic
 above.
 
 - The home, submission and library pages, and every other page without a picture of its own:
-  one picture, `public/share/home.jpg`, drawn from `SITE_CARD` in `lib/i18nInvite.js` by
-  `NODE_PATH=... node scripts/share-art/render.cjs` (needs Playwright). It is the navy card of
-  18 December brought back at the founder's request (1 January 2027) without its slogan: the
-  platform's English name large, the Arabic name above and the Arabic footer line below, over
-  the river lines of the home page's hero, in IBM Plex Sans Arabic. No photograph and no
-  slogan. Keep the words in the middle square, with no frame, because WhatsApp trims a few
-  pixels (the gold band is 20 px so part of it survives). Then put the printed
-  `SHARE_VERSION` in `lib/seo.js`; `node scripts/test-invite.js` checks it.
+  one picture, `public/share/home.jpg`, drawn by `NODE_PATH=... node scripts/share-art/render.cjs`
+  (needs Playwright). The founder chose it from three designs on 1 January 2027 ("The two
+  rivers"): the White and Blue Niles meeting, drawn large on navy, with the platform's English
+  name small in the lower left, in IBM Plex Sans Arabic. The river lines are
+  `lib/public/riverMark.js` and the name is `OFFICIAL_NAMES.en` in `lib/public/shareCard.js`.
+  No photograph, no slogan and one language, because link services send no language cookie
+  and so read the English page. Keep no frame, because WhatsApp trims a few pixels. When it
+  shows the picture small it keeps the middle square, which holds the rivers and none of the
+  name. Then put the printed `SHARE_VERSION` in `lib/seo.js`; `node scripts/test-invite.js`
+  checks it.
 - A study: drawn on request at `/research/<id>/share.jpg` with its type, year, institution,
-  title, authors and whether the full text is there (`lib/public/shareCard.js`,
-  `lib/public/ogDraw.jsx`), under a photograph of its subject with the caption and credit on
-  it, like a figure in a journal. A subject without a photograph gets the platform's name,
-  Arabic and English, beside the two Niles on the identity navy. Type: STIX Two and Noto
-  Naskh Arabic for titles, Source Sans 3 for details, IBM Plex Sans Arabic for the platform's
-  name in the band. Raise `CARD_DESIGN` when the drawing changes. It is sent as JPEG (through
-  `sharp`) because a photograph in PNG passes WhatsApp's 600 KB limit.
+  title and authors (`lib/public/shareCard.js`, `lib/public/ogDraw.jsx`). With a photograph of
+  its subject, the card shows it with its caption and credit, like a figure in a journal, then
+  the record with whether the full text is there (STIX Two and Noto Naskh Arabic titles,
+  Source Sans 3 details). A subject without a photograph gets a navy band with the platform's
+  name and the two Niles, in the language of the record's main title, then the record set from
+  the foot of the card in IBM Plex Sans Arabic. Raise `CARD_DESIGN` when the drawing changes.
+  It is sent as JPEG (through `sharp`) because a photograph in PNG passes WhatsApp's 600 KB
+  limit.
 
 All fonts are under the SIL Open Font License (`assets/fonts/OFL*.txt`).
 

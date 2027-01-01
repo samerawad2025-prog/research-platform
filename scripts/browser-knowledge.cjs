@@ -451,6 +451,10 @@ async function main(){
       // An address a service kept from before still leads to the picture.
       assert.equal((await page.request.get(APP+'/research/'+PID+'/share.png?v=old')).headers()['content-type'],'image/jpeg')
       assert.equal((await page.request.get(APP+'/research/abcdefghjkmz/share.jpg')).status(),404)
+      // A subject without a photograph: the card with the two Niles draws too.
+      const plain=await page.request.get(APP+'/research/abcdefghjkmp/share.jpg')
+      assert.equal(plain.status(),200)
+      assert.equal(plain.headers()['content-type'],'image/jpeg')
       assert.equal(await page.getByRole('heading',{name:DIRECTIONS_MESSAGES[locale].buildOn,exact:true}).count(),0,'unrelated or unavailable directions stay absent')
       // Found from the top of the page, and one tap asks a suggested question.
       assert.equal(await page.getByRole('link',{name:t.askTop,exact:true}).getAttribute('href'),'#ask')

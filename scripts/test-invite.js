@@ -4,7 +4,7 @@
 // share links carry only the public submission address.
 // Run: node scripts/test-invite.js
 const assert = require('node:assert/strict')
-const { FLYER, INVITE_MESSAGES, SITE_CARD, SHARE_META } = require('../lib/i18nInvite')
+const { FLYER, INVITE_MESSAGES, SHARE_META } = require('../lib/i18nInvite')
 const { ABOUT_MESSAGES } = require('../lib/i18nAbout')
 const { shareLinks } = require('../lib/public/shareCard')
 const { qrPath } = require('../lib/public/qr')
@@ -29,7 +29,6 @@ check('English and Arabic have the same keys and the same number of points', () 
   sameShape(FLYER.en, FLYER.ar, 'FLYER')
   sameShape(INVITE_MESSAGES.en, INVITE_MESSAGES.ar, 'INVITE_MESSAGES')
   for (const key of Object.keys(SHARE_META.en)) sameShape(SHARE_META.en[key], SHARE_META.ar[key], `SHARE_META.${key}`)
-  sameShape(SITE_CARD.en, SITE_CARD.ar, 'SITE_CARD')
   assert.deepEqual(Object.keys(SHARE_META.en), ['home', 'submit', 'library'])
   assert.deepEqual(Object.keys(SHARE_META.ar), Object.keys(SHARE_META.en))
 })
@@ -40,7 +39,7 @@ check('The review is administrative, not peer review; no university endorsement 
   assert.match(FLYER.en.note, /not issued or endorsed by any university/)
   assert.match(FLYER.ar.note, /لا تصدرها أي جامعة ولا تعتمدها/)
   // Everything except the disclaimer itself, which names what the platform is not.
-  const all = JSON.stringify([{ ...FLYER.en, note: '' }, INVITE_MESSAGES.en, SITE_CARD, SHARE_META])
+  const all = JSON.stringify([{ ...FLYER.en, note: '' }, INVITE_MESSAGES.en, SHARE_META])
   assert.doesNotMatch(all, /peer[- ]reviewed|accredited|endorsed by|official (site|service)|guarantee|indexed (in|by) Google|will appear in Google/i)
   // Google Scholar: "prepared for", as on the About page, never a promise of indexing.
   assert.match(FLYER.en.why[0], /prepared for Google Scholar/)
@@ -75,11 +74,7 @@ check('The flyer QR code encodes a short, scannable submission address', () => {
   assert.ok(q.d.length > 0)
 })
 
-check('The preview picture’s words fit; titles and text stay short', () => {
-  assert.ok(!ARABIC.test(SITE_CARD.en.name) && ARABIC.test(SITE_CARD.ar.name))
-  // Drawn large, and small Arabic lines that stay readable on a phone.
-  assert.ok(SITE_CARD.en.name.length <= 36 && SITE_CARD.ar.name.length <= 36, 'the name is drawn large')
-  assert.ok(SITE_CARD.ar.foot.length <= 56, 'the footer line stays on one line')
+check('Preview titles and text stay short', () => {
   // WhatsApp shows the title in at most two lines, then about 80 characters.
   for (const locale of ['en', 'ar']) for (const [key, m] of Object.entries(SHARE_META[locale])) {
     assert.ok(m.title.length <= 40, `${locale}.${key} title`)

@@ -1,19 +1,20 @@
 # CURRENT_STATUS.md
 
-## 2027-01-01: The navy link preview is back, without its slogan
+## 2027-01-01: Link previews use the two Niles
 
 The founder found that the bookshelf on the home link made it look like a history
-blog. The home, submission and library links, and every page without a picture of
-its own, share one picture again: the navy card of 18 December without its
-slogan. The platform's English name is set large, with the Arabic name above it
-and the Arabic footer line below, over the river lines of the home page's hero.
-The words sit in the middle square and the gold band is thicker, because WhatsApp
-trims a few pixels. Study links keep their subject photographs. A study whose
-subject has none (none of the four public studies today) gets the platform's name
-beside the two Niles instead of the bookshelf. The unused photographs and the
-separate submission and library pictures are removed, and their old addresses
-redirect to the current picture. No migration, consent wording, provider or cost
-change.
+blog, and that the navy card of stacked English and Arabic lines looked generic.
+Of three designs the founder chose "The two rivers". The home, submission and
+library links, and every page without a picture of its own, share one picture:
+the White and Blue Niles meeting on navy, with the platform's English name small
+in the lower left. A study whose subject has no photograph (none of the four
+public studies today) gets a navy band with the name and the two rivers, then its
+type, year, institution, title and authors. Study links with a subject photograph
+look as before. The unused photographs and the separate submission and library
+pictures are removed, and their old addresses redirect to the current picture.
+The cards were drawn and checked locally in English and Arabic, including long and
+all-capitals titles, but not yet in WhatsApp itself. No migration, consent
+wording, provider or cost change.
 
 ## "Why submit" moves as you scroll: 1 January 2027
 
