@@ -281,6 +281,14 @@ async function main(){
       assert.equal(await page.locator('section[aria-labelledby="home-why"]').getByRole('link',{name:lm.submit,exact:true}).getAttribute('href'),'/submit')
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'home fits viewport')
       await page.screenshot({path:'artifacts/ui/home-why-'+locale+'.png',fullPage:true})
+      // The scroll-through plays once a visit: once passed, the section takes
+      // only its own height and opens on the first reason, also after a reload.
+      await page.evaluate(()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}))
+      await why.locator('[data-hold="no"]').waitFor()
+      await why.locator('[role="tab"][aria-selected="true"]:first-child').waitFor()
+      assert.equal(await why.locator('[data-hold]').evaluate(b=>b.offsetHeight-b.firstElementChild.offsetHeight),0,'no held stretch left')
+      await page.reload()
+      await why.locator('[data-hold="no"]').waitFor()
       // Launch plan day 4: catalogue downloads with the current filters, and
       // "Use this data". Files come from the public catalogue function only.
       const dm=DATA_MESSAGES[locale]
