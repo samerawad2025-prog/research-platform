@@ -349,7 +349,7 @@ async function main(){
       // The site's own link preview: announced on pages without a card of their own.
       await page.goto(APP+'/submit')
       const submitPicture=await page.locator('meta[property="og:image"]').getAttribute('content')
-      assert.ok(submitPicture.startsWith(APP+'/share/submit.jpg?v='),submitPicture)
+      assert.ok(submitPicture.startsWith(APP+'/share/home.jpg?v='),submitPicture)
       assert.equal(await page.locator('meta[name="twitter:image"]').getAttribute('content'),submitPicture)
       assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'),'summary_large_image')
       assert.equal(await page.locator('meta[property="og:title"]').getAttribute('content'),SHARE_META[locale].submit.title)
@@ -357,9 +357,11 @@ async function main(){
       assert.equal(siteCard.status(),200)
       assert.equal(siteCard.headers()['content-type'],'image/jpeg')
       // Addresses announced before the pictures moved still resolve.
-      const old=await page.request.get(APP+'/share.png?v=1')
-      assert.equal(old.status(),200)
-      assert.equal(old.headers()['content-type'],'image/jpeg')
+      for(const moved of ['/share.png?v=1','/share/submit.jpg?v=1','/share/library.jpg?v=1']){
+        const old=await page.request.get(APP+moved)
+        assert.equal(old.status(),200,moved)
+        assert.equal(old.headers()['content-type'],'image/jpeg',moved)
+      }
       // "For departments and supervisors": from the footer, static text, the
       // permission rules and the same not-endorsed note as the data page.
       const dp=DEPARTMENTS_MESSAGES[locale]
@@ -449,6 +451,10 @@ async function main(){
       // An address a service kept from before still leads to the picture.
       assert.equal((await page.request.get(APP+'/research/'+PID+'/share.png?v=old')).headers()['content-type'],'image/jpeg')
       assert.equal((await page.request.get(APP+'/research/abcdefghjkmz/share.jpg')).status(),404)
+      // A subject without a photograph: the card with the two Niles draws too.
+      const plain=await page.request.get(APP+'/research/abcdefghjkmp/share.jpg')
+      assert.equal(plain.status(),200)
+      assert.equal(plain.headers()['content-type'],'image/jpeg')
       assert.equal(await page.getByRole('heading',{name:DIRECTIONS_MESSAGES[locale].buildOn,exact:true}).count(),0,'unrelated or unavailable directions stay absent')
       // Found from the top of the page, and one tap asks a suggested question.
       assert.equal(await page.getByRole('link',{name:t.askTop,exact:true}).getAttribute('href'),'#ask')

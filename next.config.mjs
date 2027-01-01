@@ -12,11 +12,14 @@ const nextConfig = {
     // The share image's fonts (SIL OFL) and photographs.
     '/research/[publicId]/share.jpg': ['./assets/fonts/*.woff', './assets/share-photos/*.jpg'],
   },
-  // Link previews used to be PNG at /share.png and /research/<id>/share.png;
-  // services that kept those addresses get the new pictures.
+  // Link previews used to be PNG at /share.png and /research/<id>/share.png,
+  // and the submission and library pages once had pictures of their own;
+  // services that kept those addresses get the current pictures.
   async redirects() {
     return [
       { source: '/share.png', destination: '/share/home.jpg', permanent: false },
+      { source: '/share/submit.jpg', destination: '/share/home.jpg', permanent: false },
+      { source: '/share/library.jpg', destination: '/share/home.jpg', permanent: false },
       { source: '/research/:publicId/share.png', destination: '/research/:publicId/share.jpg', permanent: false },
     ];
   },

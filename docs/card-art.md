@@ -41,26 +41,38 @@ The drawings are original to this project.
 ## Link previews
 
 What WhatsApp and other services show for a shared link. They do not use the pictures
-above: every preview is a real photograph of the subject, with its caption and credit, over
-white (the layout of a figure in a journal). Type: STIX Two and Noto Naskh Arabic for titles, Source Sans 3
-for details (all SIL Open Font License, `assets/fonts/OFL-*.txt`).
+above.
 
+- The home, submission and library pages, and every other page without a picture of its own:
+  one picture, `public/share/home.jpg`, drawn by `NODE_PATH=... node scripts/share-art/render.cjs`
+  (needs Playwright). The founder chose it from three designs on 1 January 2027 ("The two
+  rivers"): the White and Blue Niles meeting, drawn large on navy, with the platform's English
+  name small in the lower left, in IBM Plex Sans Arabic. The river lines are
+  `lib/public/riverMark.js` and the name is `OFFICIAL_NAMES.en` in `lib/public/shareCard.js`.
+  No photograph, no slogan and one language, because link services send no language cookie
+  and so read the English page. Keep no frame, because WhatsApp trims a few pixels. When it
+  shows the picture small it keeps the middle square, which holds the rivers and none of the
+  name. Then put the printed `SHARE_VERSION` in `lib/seo.js`; `node scripts/test-invite.js`
+  checks it.
 - A study: drawn on request at `/research/<id>/share.jpg` with its type, year, institution,
-  title, authors and whether the full text is there (`lib/public/shareCard.js`,
-  `lib/public/ogDraw.jsx`). Raise `CARD_DESIGN` when the drawing changes. It is sent as
-  JPEG (through `sharp`) because a photograph in PNG passes WhatsApp's 600 KB limit.
-- The home, submission and library pages, and every other page (the home picture):
-  `public/share/*.jpg`, drawn from `SHARE_CARDS` in `lib/i18nInvite.js` by
-  `NODE_PATH=... node scripts/share-art/render.cjs` (needs Playwright). Then put the printed
-  `SHARE_VERSION` in `lib/seo.js`; `node scripts/test-invite.js` checks it.
+  title and authors (`lib/public/shareCard.js`, `lib/public/ogDraw.jsx`). With a photograph of
+  its subject, the card shows it with its caption and credit, like a figure in a journal, then
+  the record with whether the full text is there (STIX Two and Noto Naskh Arabic titles,
+  Source Sans 3 details). A subject without a photograph gets a navy band with the platform's
+  name and the two Niles, in the language of the record's main title, then the record set from
+  the foot of the card in IBM Plex Sans Arabic. Raise `CARD_DESIGN` when the drawing changes.
+  It is sent as JPEG (through `sharp`) because a photograph in PNG passes WhatsApp's 600 KB
+  limit.
+
+All fonts are under the SIL Open Font License (`assets/fonts/OFL*.txt`).
 
 ### Preview photographs
 
 A study's photograph follows its subject (`lib/public/sharePhotos.js`). The founder's rule
-(31 December 2026): pictures carry Sudan or research, never generic stock photography. A title
-no subject rule matches shows the bookshelf. The files are `assets/share-photos/*.jpg`, cut by
-`scripts/share-art/photos.py`. The only changes are the crop and, on hazy pictures, a little
-contrast. Each caption names the author and licence.
+(31 December 2026): pictures carry Sudan or research, never generic stock photography. The
+files are `assets/share-photos/*.jpg`, cut by `scripts/share-art/photos.py`. The only changes
+are the crop and, on hazy pictures, a little contrast. Each caption names the author and
+licence.
 
 The rules above apply (no recognisable people, no logos, no crest), with one addition: CC BY-SA
 photographs are allowed here. The credit and licence are drawn on the picture, and the cropped
@@ -68,9 +80,6 @@ photograph stays under that licence for anyone who reuses it.
 
 | File | Picture | Source, author and licence |
 |---|---|---|
-| `books` | Bound volumes on a shelf (home page, and any other subject) | [Buchregal 18 jh italien](https://commons.wikimedia.org/wiki/File:Buchregal_18_jh_italien.jpg), Zintosch7, CC BY-SA 4.0 |
-| `office` | A research director’s office, Khartoum, about 1920 (submission page) | [Wellcome V0029339](https://commons.wikimedia.org/wiki/File:Wellcome_Tropical_Research_Laboratories,_Khartoum;_office_us_Wellcome_V0029339.jpg), Wellcome Collection, CC BY 4.0 |
-| `catalog` | A card catalogue, 2011 (library page) | [Commons file](https://commons.wikimedia.org/wiki/File:2011_Library_of_Congress_USA_5466194725_card_catalog.jpg), Ted Eytan, CC BY-SA 2.0 |
 | `finance` | The Bank of Sudan on a one-pound note, 1987 (insurance, finance) | [Sudan 1 pound 1987 reverse](https://commons.wikimedia.org/wiki/File:Sudan_1_pound_1987_reverse.jpg), Bank of Sudan, public domain |
 | `port` | Port Sudan harbour, 2008 (African economies) | [PortSudan center harbour](https://commons.wikimedia.org/wiki/File:PortSudan_center_harbour.jpg), Bertramz, CC BY 3.0 |
 | `lab` | A research laboratory in Khartoum, about 1920 (health) | [Wellcome V0029341](https://commons.wikimedia.org/wiki/File:Wellcome_Tropical_Research_Laboratories,_Khartoum;_main_labo_Wellcome_V0029341.jpg), Wellcome Collection, CC BY 4.0 |
@@ -85,6 +94,6 @@ photograph stays under that licence for anyone who reuses it.
 NASA's pictures are generally free of copyright and ask to be credited; they may not be
 used to suggest that NASA endorses anything, and its logo is not used here.
 
-The two Wellcome photographs are the CC BY 4.0 copies that Wellcome released to Wikimedia
-Commons. Wellcome's catalogue now marks the same pictures "in copyright"; a Creative Commons
-licence already granted cannot be withdrawn, and the pictures are about a century old.
+The Wellcome photograph is the CC BY 4.0 copy that Wellcome released to Wikimedia Commons.
+Wellcome's catalogue now marks the same picture "in copyright"; a Creative Commons licence
+already granted cannot be withdrawn, and the picture is about a century old.

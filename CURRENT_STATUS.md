@@ -1,5 +1,21 @@
 # CURRENT_STATUS.md
 
+## 2027-01-01: Link previews use the two Niles
+
+The founder found that the bookshelf on the home link made it look like a history
+blog, and that the navy card of stacked English and Arabic lines looked generic.
+Of three designs the founder chose "The two rivers". The home, submission and
+library links, and every page without a picture of its own, share one picture:
+the White and Blue Niles meeting on navy, with the platform's English name small
+in the lower left. A study whose subject has no photograph (none of the four
+public studies today) gets a navy band with the name and the two rivers, then its
+type, year, institution, title and authors. Study links with a subject photograph
+look as before. The unused photographs and the separate submission and library
+pictures are removed, and their old addresses redirect to the current picture.
+The cards were drawn and checked locally in English and Arabic, including long and
+all-capitals titles, but not yet in WhatsApp itself. No migration, consent
+wording, provider or cost change.
+
 ## "Why submit" moves as you scroll: 1 January 2027
 
 The founder found the home page's "Why submit" section too wordy and asked for it
