@@ -49,7 +49,30 @@
 }
 .altTitle { margin: 0 0 var(--space-2); color: var(--ink-muted); overflow-wrap: anywhere; }
 .byline { margin: 0 0 var(--space-2); font-size: var(--text-sm); overflow-wrap: anywhere; }
-.snippet { margin: 0 0 var(--space-3); font-size: var(--text-sm); line-height: var(--leading-body); color: var(--ink-muted); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+/* The abstract on a card: three lines, the rest on request. "Read more" sits
+   at the end of the third line over a soft fade, so a closed card is no
+   taller than the three lines. The closed preview is not positioned, so a
+   tap on its text still opens the study through the title link. */
+.preview, .previewOpen { margin-block-end: var(--space-3); font-size: var(--text-sm); line-height: var(--leading-body); color: var(--ink-muted); overflow-wrap: anywhere; }
+.preview { display: grid; grid-template-columns: minmax(0, 1fr); }
+.preview[dir='rtl'], .previewOpen[dir='rtl'] { line-height: 1.9; }
+.preview p, .previewOpen p { margin: 0; }
+.abstractCut { grid-area: 1 / 1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.previewOpen .abstractFull { position: relative; z-index: 1; white-space: pre-line; color: var(--ink); }
+.moreSlot { position: relative; z-index: 1; grid-area: 1 / 1; align-self: end; justify-self: end; display: flex; padding-inline-start: 4rem; background: linear-gradient(to right, transparent, var(--surface-raised) 3.25rem); pointer-events: none; }
+.preview[dir='rtl'] .moreSlot { background: linear-gradient(to left, transparent, var(--surface-raised) 3.25rem); }
+.previewOpen .moreSlot { justify-self: auto; justify-content: flex-end; padding: 0; margin-block-start: var(--space-1); background: none; }
+.more { position: relative; display: inline-flex; align-items: center; gap: var(--space-2); border: 0; padding: 0; background: none; font: inherit; font-weight: 700; color: var(--accent); cursor: pointer; pointer-events: auto; border-radius: var(--radius-sm); }
+.more::before { content: ""; position: absolute; inset: -10px -8px; }
+/* A chevron that points down or up in both directions. Direction rules here
+   use [dir]: the build turns :dir() into :lang(), which follows the page's
+   language, not the abstract's own direction. */
+.more::after { content: ""; flex: none; width: 0.4rem; height: 0.4rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: 45deg; translate: 0 -2px; }
+.more[aria-expanded='true']::after { rotate: -135deg; translate: 0 1px; }
+.more[aria-disabled='true'] { cursor: progress; color: var(--ink-subtle); }
+.previewOpen .more { min-height: 44px; }
+@media (hover: hover) { .more:hover { color: var(--accent-strong); } }
+.previewProblem:not(:empty) { margin-block-start: var(--space-2); color: var(--danger); }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-size: var(--text-xs); color: var(--ink-muted); margin: 0; padding: 0; list-style: none; }
 .badge { display: inline-block; background: var(--accent-soft); color: var(--accent-strong); font-weight: 700; border-radius: var(--radius-pill); padding: 0.1rem var(--space-3); font-size: var(--text-2xs); }
 .pager { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: space-between; align-items: center; margin-block-start: var(--space-5); }
