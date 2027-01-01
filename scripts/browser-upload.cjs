@@ -107,9 +107,16 @@ async function run() {
       const page = await context.newPage()
       const errors = []
       page.on('pageerror', (e) => errors.push(e.message))
+      const scripts = []
+      page.on('response', (r) => { if (r.request().resourceType() === 'script') scripts.push(r.text()) })
       let sendTerms
       const termsHeld = new Promise((r) => { sendTerms = r })
-      await page.route('**/api/submissions/terms', async (route) => { await termsHeld; await json(route, terms(lang)) })
+      let termsAsked = 0, asked
+      const firstAsk = new Promise((r) => { asked = r })
+      await page.route('**/api/submissions/terms', async (route) => { termsAsked++; asked(); await termsHeld; await json(route, terms(lang)) })
+      // No script arrives until the agreement has been asked for, so the
+      // page can only load if that request does not wait for the scripts.
+      await page.route('**/_next/static/**/*.js', async (route) => { await firstAsk; await route.continue() })
       await page.route('**/api/submissions/intent', (route) => json(route, {
         intentId: '11111111-1111-4111-8111-111111111111', intentToken: 'synthetic-intent',
         expiresAt: new Date(Date.now() + 3600_000).toISOString(),
@@ -119,11 +126,19 @@ async function run() {
       await page.route('**/api/submissions/finalize', (route) => json(route, { confirmationToken: 'synthetic-confirmation' }))
       await page.goto(APP + '/submit')
       await page.locator('html[lang="' + lang + '"]').waitFor()
+      // While the form is on its way the footer waits below the screen, so it
+      // does not jump when the form arrives.
+      await page.locator('main [role="status"]').waitFor()
+      assert(await page.evaluate(() => document.querySelector('footer').getBoundingClientRect().top >= window.innerHeight), 'the footer is below the screen while loading')
       // The words on screen stay the same elements when the form arrives.
       await page.locator('h1').evaluate((h) => { window.__heading = h })
       sendTerms()
       await page.locator('form').waitFor()
       assert(await page.evaluate(() => window.__heading === document.querySelector('h1')), 'the heading is not redrawn')
+      assert.equal(termsAsked, 1, 'the early answer is used, not asked again')
+      const loaded = (await Promise.all(scripts)).join('')
+      assert(loaded.includes('uploadToSignedUrl'), 'the storage client is loaded with the page')
+      assert(!loaded.includes('AuthApiError'), 'the sign-in library is not loaded with the page')
 
       // A dropped connection: the plain message, and nothing lost.
       behaviour = 'drop'
@@ -160,6 +175,29 @@ async function run() {
       assert(sent.bytes >= SIZE)
       assert.deepEqual(errors, [])
       console.log(`ok     upload progress (${lang}, ${width}px)`)
+      await context.close()
+    }
+
+    // Reached by a link inside the site, where no early request runs: the
+    // form asks once itself, and switching language does not ask again.
+    {
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
+      const page = await context.newPage()
+      const errors = []
+      page.on('pageerror', (e) => errors.push(e.message))
+      let termsAsked = 0
+      await page.route('**/api/submissions/terms', async (route) => { termsAsked++; await json(route, terms('en')) })
+      await page.goto(APP + '/about')
+      await page.locator('header nav a[href="/submit"]').click()
+      await page.locator('form').waitFor()
+      assert.equal(termsAsked, 1)
+      await page.locator('header button[lang="ar"]').click()
+      await page.locator('html[lang="ar"]').waitFor()
+      await page.locator('h1').filter({ hasText: 'قدّم بحثك' }).waitFor()
+      await wait(500)
+      assert.equal(termsAsked, 1, 'no second request after a language switch')
+      assert.deepEqual(errors, [])
+      console.log('ok     arriving by a link inside the site')
       await context.close()
     }
   } finally {

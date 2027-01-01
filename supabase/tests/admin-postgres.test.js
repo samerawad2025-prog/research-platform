@@ -52,6 +52,8 @@ function setup() {
     run(path.join(ROOT, 'supabase/migrations', `${m}.sql`))
   }
   run(path.join(ROOT, 'supabase/migrations/0015_admin_review.sql')) // idempotent
+  run(path.join(ROOT, 'supabase/migrations/0025_volunteer_confidentiality_v1.sql'))
+  run(path.join(ROOT, 'supabase/migrations/0025_volunteer_confidentiality_v1.sql')) // idempotent
 }
 
 const uid = () => crypto.randomUUID()
@@ -289,6 +291,18 @@ async function main() {
     assert.ok(rec.acknowledged_at, 'the date is recorded')
     assert.ok(psql(`update confidentiality_acknowledgements set language = 'ar'`).error, 'append-only')
     assert.ok((await detail(V1, P1.paperId)).revision)
+  })
+
+  await check('volunteer: the approved Version 1 (migration 0025) is a new version that must be acknowledged again', async () => {
+    const hash = (lang) => crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, `docs/legal/volunteer-confidentiality.v1.${lang}.md`))).digest('hex')
+    assert.strictEqual(sqlOk(`select sha256_en || sha256_ar || active from confidentiality_versions where id = 'volunteer-confidentiality-2026-12-31'`), hash('en') + hash('ar') + 'false')
+    sqlOk(`update confidentiality_versions set active = (id = 'volunteer-confidentiality-2026-12-31')`)
+    assert.strictEqual((await detail(V1, P1.paperId)).error, 'confidentiality_required', 'agreeing to Draft 1 does not carry over')
+    await ok('admin_acknowledge_confidentiality', { p_actor: V1, p_language: 'ar', p_sha256: hash('ar') })
+    assert.ok((await detail(V1, P1.paperId)).revision)
+    assert.strictEqual(Number(sqlOk(`select count(*) from confidentiality_acknowledgements where user_id = ${lit(V1)}`)), 2, 'both kept as evidence')
+    // Back to the version the rest of this file uses.
+    sqlOk(`update confidentiality_versions set active = (id = 'volunteer-confidentiality-2026-09-29')`)
   })
 
   await check('volunteer: only assigned submissions, no contact details, no unrelated private submission, no path to a file of another', async () => {

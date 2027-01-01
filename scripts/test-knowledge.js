@@ -48,6 +48,16 @@ async function run(){
   assert.equal(validateOutput({insufficient:false,claims:[unitClaim]},units).claims.length,1)
   assert.throws(()=>validateOutput({insufficient:false,claims:[{...unitClaim,quote:'The sampled area was 40 m2.'}]},units))
   assert.equal(validateOutput({insufficient:false,claims:[{...unitClaim,quote:'Cafe\u0301 observations were recorded.'}]},units).claims.length,1)
+  // The model may retype apostrophes, dashes, the first capital or a closing
+  // stop. The answer then quotes the source's own characters.
+  const typed={source:{abstract:'Buyers who aren\u2019t affected were counted. the study ran 2021\u20132022, in one town.'}}
+  for(const [quote,shown] of [
+    ["Buyers who aren't affected were counted.",'Buyers who aren\u2019t affected were counted.'],
+    ['The study ran 2021-2022','the study ran 2021\u20132022'],
+    ['the study ran 2021\u20132022.','the study ran 2021\u20132022'],
+  ])assert.equal(validateOutput({insufficient:false,claims:[{text:'Claim',source:'abstract',quote}]},typed).claims[0].quote,shown)
+  for(const quote of ['Buyers who are affected were counted.','the study ran 2021-2023','in one city.'])
+    assert.throws(()=>validateOutput({insufficient:false,claims:[{text:'Claim',source:'abstract',quote}]},typed))
   const article={headline:'Farm study',headline_ar:'دراسة المزارع',en:good.claims,ar:good.claims}
   assert.equal(validateOutput(article,context,true).evidence.en.length,1)
   assert.throws(()=>validateOutput({...article,ar:[{...good.claims[0],quote:'Invented evidence'}]},context,true))

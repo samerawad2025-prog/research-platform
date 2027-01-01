@@ -184,6 +184,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+.stat dd .range {
+  white-space: nowrap;
+  font-size: 0.75em;
+}
+
 .statsNote {
   margin: var(--space-3) 0 0;
   color: var(--ink-muted);
@@ -244,7 +249,13 @@
 }
 
 .latestItem:active {
-  transform: scale(0.99);
+  transform: scale(0.985);
+}
+
+/* Stays pressed while its study is on the way. */
+.latestItem:has([data-link-pending]) {
+  transform: scale(0.985);
+  border-color: rgba(31, 111, 120, 0.4);
 }
 
 .latestMeta {

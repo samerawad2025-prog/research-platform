@@ -1,6 +1,6 @@
 # CURRENT_STATUS.md
 
-## 2026-12-31: a better message to the sender, and an email button that works
+## 2027-01-01: a better message to the sender, and an email button that works
 
 Reported by the founder from the admin review of a published study: "Send by
 email" did nothing. It was a `mailto:` link, which does nothing on a computer
@@ -18,6 +18,84 @@ thesis). It adapts to thesis or paper, one author or a team, and someone who
 sent another person's work. The Arabic avoids gendered verbs. No migration,
 permission, provider or cost change. Gmail's compose link could not be opened
 signed in from here; check it once after merge.
+
+## The submit page's footer no longer jumps: 1 January 2027
+
+While the agreement terms load, the submit page now keeps one screen of height
+under the loading message, so the footer waits below the screen instead of
+moving when the form arrives. Layout shift on a normal load was as much as 0.33
+on the live site and is 0 in a local build, measured at six screen sizes in
+English and Arabic. If the terms cannot be loaded, the error screen is as
+before, with the contact details in view; the footer then moves back into view
+with a bigger shift than before. `scripts/browser-upload.cjs` checks that the
+footer stays below the screen while loading. No migration, consent wording,
+provider or cost change.
+
+## 2027-01-01: Compare quotes the right sentences, and says why an explanation is missing
+
+A check of "Ask this study" and Compare on the four public studies (31 December,
+live) found Ask accurate in English and Arabic on the three studies that allow
+it, in 0.3 to 4 seconds. Compare had two faults:
+
+- The quoted rows are picked by wording. For one study "What did each study
+  find?" showed two method sentences and left out its results, and "Who or what
+  did each study examine?" left out its 250 investors. For another, the finding
+  that the changes were not statistically significant was missing. Finding and
+  sample sentences are now ranked instead of taken in order.
+- "Explain" on one question for one pair failed three times out of three
+  (`invalid_evidence`) and the page called the service unavailable. A quotation
+  now still matches when the model retypes an apostrophe, a dash, the first
+  capital or a closing stop, and the abstract's own characters are shown. A
+  "how they relate" note that cannot be verified is left out instead of failing
+  both answers (deliberate change; its tests were updated). A rejected reply now
+  says so, and the log names the check that failed.
+
+The model is also told to copy quotations exactly. The cause of the live failure
+could not be seen, because replies are not logged: after release, ask Compare
+"Who or what did each study examine, and where?" for `4mjckvh4ppkp` and
+`k2yv2v9p69bn` once. No migration, consent wording, provider or cost change.
+
+## Opening a study is one smooth step: 1 January 2027
+
+The founder reported from a phone that tapping a research card looked like a glitch. After the tap nothing moved while the study page was fetched, then the page went blank around the card's title, which stretched into the study's heading and overlapped it. Arabic pages also went blank during navigation. The old page now fades out, the study fades up under a steady header, and a pressed card shows it was pressed. The home page's three studies are fetched once on screen; catalogue studies are fetched when touched, pointed at or focused. A fetched page is reused for at most 60 seconds (`experimental.staleTimes`), so a withdrawn study cannot linger. With reduced motion, or in a browser without view transitions, pages swap at once. The founder chose not to add a picture to study pages. No migration, permission, provider or dependency change.
+
+Two traps for later work (`app/globals.css`): React shrinks the `::view-transition` overlay to nothing, which in right-to-left pages draws every snapshot off screen; and CSS Modules rename `view-transition-name` values, so the header's name is set inline. The browser's back button does not animate. Checked in Chromium only.
+
+## 2026-12-31: the submit form appears sooner on slow connections
+
+The submit page downloads about 50 KB less before the form can appear, and it
+asks for the agreement while its scripts are still arriving. On a throttled
+slow-3G phone profile the form appeared after 7.6 s instead of 9.0 s, and on
+slow 4G after 2.6 s instead of 3.1 s. These are local measurements with a
+stand-in database, not production figures. The form looks the same.
+
+The upload now uses the Supabase storage client on its own
+(`lib/submission/uploadStorage.mjs`), and `scripts/test-submit-loading.js`
+checks that it sends the same request as the full client did. Nothing is
+fetched at the moment of upload. The confirmation page now fetches the rest of
+the client when it opens (about 50 KB there, so the whole journey downloads the
+same total). `@supabase/storage-js` is listed in package.json at the version
+already installed. No migration, consent wording, provider or cost change.
+
+## Shared links read as academic records: 31 December 2026
+
+The founder sent a WhatsApp screenshot of the home link and asked for better previews, then, after seeing a first version, for plain scholarly wording, real openly licensed photographs and no generic design, then for pictures closer to their subjects, and then for Sudan and scientific research with no generic stock pictures. Every preview is now a real photograph of Sudan or of research that fits the subject (a research office and laboratory in Khartoum about 1920, the Bank of Sudan on a banknote, Merowe Dam, Khartoum at night from orbit, Port Sudan harbour, a brickworks on Tuti Island and so on; old bound books and a card catalogue for the home and library pages), from Wikimedia Commons or NASA, with its caption, author and licence over white (`docs/card-art.md`), set in STIX Two, Noto Naskh Arabic and Source Sans 3. The home, submission and library pages have their own picture (`public/share/*.jpg`, `scripts/share-art/render.cjs`) with a title in Arabic and English that says what the page is; no slogans. A study's card shows type, year, institution, title, authors and whether the full text is available, with a photograph chosen by subject (`lib/public/sharePhotos.js`); it is served as JPEG at `/research/<id>/share.jpg` (the old `.png` address redirects), using `sharp`, already installed with Next.js and now a declared dependency. Titles and text under the pictures are short enough for WhatsApp, and the share and invitation messages use the wording of a call for papers. Arabic on study cards now draws correctly: numbers keep their order in Arabic and Western digits (before, "٢٠٢٥" was drawn backwards), and Arabic names inside an English card are joined and read right to left. No migration, permission, environment, provider or cost change. A service that already holds an old preview may keep it for a while.
+
+## 2026-12-31: the year range on the home page stays on one line
+
+On phones the "years covered" figure broke after the dash once the range
+spanned two different years. It is now set on one line, left to right in both
+languages, slightly smaller than the single figures. Display only.
+
+## Volunteer confidentiality Version 1: 31 December 2026
+
+The founder approved a new, shorter wording of the volunteer confidentiality
+commitment in English and Arabic. It adds rules on artificial intelligence and
+translation tools, conflicts of interest, passwords and contact with authors.
+The volunteer screen now shows it as formatted text; before, it printed the
+raw file, including a "Draft, not in effect" line. Draft 1 is unchanged.
+Migration 0025 adds the new version as an inactive row. It is **not applied**
+and the commitment is **not switched on**, which is a separate decision.
 
 ## 2026-12-31: CC0 for catalogue details, and visitor counts
 

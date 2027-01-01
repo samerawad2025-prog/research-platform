@@ -42,8 +42,12 @@ export default function LocaleProvider({ initialLocale, children }) {
     // crossfaded where the browser can. Nothing is remounted either way.
     const animate = typeof document.startViewTransition === 'function' &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (animate) document.startViewTransition(() => flushSync(apply))
-    else apply()
+    if (animate) {
+      // Tells the stylesheet this is not a page change (app/globals.css).
+      const root = document.documentElement
+      root.dataset.langSwitch = ''
+      document.startViewTransition(() => flushSync(apply)).finished.finally(() => delete root.dataset.langSwitch)
+    } else apply()
     router.refresh()
   }, [router])
 

@@ -11,7 +11,7 @@ import { publicClient } from '../../../lib/public/pageData'
 import { loadRecord, loadReaderAvailable, pageLocale } from '../../../lib/public/pageData'
 import { messagesFor } from '../../../lib/i18n'
 import { createHash } from 'node:crypto'
-import { cardFingerprint } from '../../../lib/public/shareCard'
+import { cardFingerprint, shorten } from '../../../lib/public/shareCard'
 import { OG_LOCALE } from '../../../lib/seo'
 
 export const dynamic = 'force-dynamic'
@@ -31,19 +31,21 @@ export async function generateMetadata({ params }) {
   const title = (ar ? rec.title_ar || rec.title : rec.title || rec.title_ar) || t.research.record.unavailableTitle
   const abs = (ar ? rec.abstract_ar || rec.abstract : rec.abstract || rec.abstract_ar) || ''
   const description = abs.length > 200 ? `${abs.slice(0, 197).trimEnd()}…` : abs
+  // Search results take the longer text; a link preview shows a line or two.
+  const teaser = shorten(abs, 90)
   const origin = siteOrigin()
   const url = origin ? `${origin}/research/${rec.public_id}` : undefined
   // The share image needs an absolute address, so it is announced only when
   // the site has its permanent origin. The version changes with its text.
   const v = createHash('sha256').update(cardFingerprint(rec)).digest('hex').slice(0, 10)
-  const images = origin ? [{ url: `${origin}/research/${rec.public_id}/share.png?v=${v}`, width: 1200, height: 630, alt: title }] : undefined
+  const images = origin ? [{ url: `${origin}/research/${rec.public_id}/share.jpg?v=${v}`, width: 1200, height: 630, alt: title }] : undefined
   return {
     title,
     description,
     robots: origin ? { index: true, follow: true } : { index: false, follow: false },
     ...(url ? { alternates: { canonical: url } } : {}),
-    openGraph: { type: 'article', title, description, ...(url ? { url } : {}), siteName: t.shell?.wordmark, locale: OG_LOCALE[locale], ...(images ? { images } : {}) },
-    twitter: images ? { card: 'summary_large_image', title, description, images } : { card: 'summary', title, description },
+    openGraph: { type: 'article', title, description: teaser, ...(url ? { url } : {}), siteName: t.shell?.wordmark, locale: OG_LOCALE[locale], ...(images ? { images } : {}) },
+    twitter: images ? { card: 'summary_large_image', title, description: teaser, images } : { card: 'summary', title, description: teaser },
     // Google Scholar reads these; the same values in every interface language.
     other: scholarTags(rec),
   }
@@ -59,9 +61,12 @@ export default async function Page({ params }) {
   // Counts are read, never written, while rendering. If they cannot be read
   // the page still renders, saying so.
   const sb = publicClient()
-  const act = sb ? await getActivity(sb, r.data.public_id) : { error: true }
+  // Both reads at once: the page opens as soon as the slower one returns.
+  const [act, canAsk] = await Promise.all([
+    sb ? getActivity(sb, r.data.public_id) : { error: true },
+    loadReaderAvailable(r.data.public_id),
+  ])
   const ld = jsonLdText(jsonLd(r.data, url))
-  const canAsk = await loadReaderAvailable(r.data.public_id)
   return <>
     {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld }} />}
     <RecordView canAsk={canAsk} record={r.data} citation={citationText(r.data, url)} hasUrl={!!url} shareUrl={url} activity={act.error ? null : act.data} activityError={!!act.error}

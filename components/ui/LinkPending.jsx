@@ -9,5 +9,5 @@ import styles from './LinkPending.module.css'
 
 export default function LinkPending() {
   const { pending } = useLinkStatus()
-  return pending ? <span aria-hidden="true" className={styles.line} /> : null
+  return pending ? <span aria-hidden="true" className={styles.line} data-link-pending="" /> : null
 }

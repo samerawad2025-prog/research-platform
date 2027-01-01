@@ -8,7 +8,7 @@
 import { useState, useSyncExternalStore } from 'react'
 import { useLocale } from '../LocaleProvider'
 import { messagesFor } from '../../lib/i18n'
-import { shareText, shareLinks } from '../../lib/public/shareCard'
+import { shareText, whatsappText, shareLinks } from '../../lib/public/shareCard'
 import s from './research.module.css'
 
 // Ordered by how widely each is used for sharing in Sudan.
@@ -37,7 +37,7 @@ export default function ShareStudy({ record, url: permanentUrl, title }) {
   const url = permanentUrl || (origin ? `${origin}/research/${record.public_id}` : null)
   if (!url) return null
   const text = shareText(record, locale)
-  const links = shareLinks(text, url)
+  const links = shareLinks(text, url, whatsappText(record, locale))
 
   async function nativeShare() {
     try { await navigator.share({ title: record.title || record.title_ar || '', text, url }) } catch { /* closed by the reader */ }

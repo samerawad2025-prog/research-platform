@@ -7,6 +7,7 @@ const { chromium } = require('playwright')
 const { KNOWLEDGE_MESSAGES } = require('../lib/i18nKnowledge')
 const { REVIEW_ACTIONS } = require('../lib/i18nReviewActions')
 const { ADMIN_MESSAGES } = require('../lib/i18nAdmin')
+const { loadConfidentiality } = require('../lib/admin/confidentiality')
 const APP = 'http://127.0.0.1:3100'
 const PAPER = '22222222-2222-4222-8222-222222222222'
 const TOKEN = 'a'.repeat(64)
@@ -383,6 +384,27 @@ async function run() {
       await page.getByRole('link', { name: lang === 'ar' ? 'تصفّح البحوث' : 'Browse research', exact: true }).first().waitFor()
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'landing fits viewport')
       await page.screenshot({ path: 'artifacts/ui/home-' + lang + '.png', fullPage: true })
+      // The volunteer commitment (approved Version 1) is shown as formatted
+      // text, in the reader's language, before anything else opens.
+      const version = loadConfidentiality('volunteer-confidentiality-2026-12-31')
+      let agreed = false
+      const acknowledged = []
+      // Registered last, so these win over the administrator answers above.
+      await page.route(APP + '/api/admin/me', route => json(route, { role: 'volunteer', confidentiality_required: true, acknowledged: agreed }))
+      await page.route(APP + '/api/admin/confidentiality', route => json(route, { required: true, acknowledged: agreed, version: { id: version.id, label: version.versionLabel, date: version.versionDate, texts: version.texts } }))
+      await page.route(APP + '/api/admin/confidentiality/acknowledge', route => { acknowledged.push(route.request().postDataJSON()); agreed = true; return json(route, { ok: true }) })
+      await page.goto(APP + '/admin')
+      const commitment = page.getByRole('region', { name: t.confidentiality.textRegion })
+      await commitment.waitFor()
+      assert.equal(await commitment.getByRole('listitem').count(), 8)
+      assert.equal(await commitment.getByRole('heading', { level: 2 }).count(), 1, 'headings follow the page title')
+      assert.ok(!/##|\*\*/.test(await commitment.innerText()), 'formatted text, not raw markup')
+      assert.equal(await commitment.getAttribute('dir'), lang === 'ar' ? 'rtl' : 'ltr')
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'commitment fits viewport')
+      await page.screenshot({ path: 'artifacts/ui/admin-commitment-' + lang + '.png', fullPage: true })
+      await page.getByRole('button', { name: t.confidentiality.submit, exact: true }).click()
+      await commitment.waitFor({ state: 'detached' })
+      assert.deepEqual(acknowledged, [{ versionId: version.id, language: lang }])
       assert.deepEqual(failures, [])
       console.log('PASS publication workflow ' + lang + ' at ' + width + 'px')
       await ctx.close()

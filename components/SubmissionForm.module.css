@@ -204,6 +204,11 @@
   line-height: var(--leading-body);
 }
 
+/* Holds one screen of height while the agreement terms load. */
+.formSpace {
+  min-height: 100vh;
+}
+
 /* File picker. The native file input is kept as the only source of the
    File but visually hidden in place (as .honeypot is, so it adds no
    overflow in either direction); display:none would stop .click() from

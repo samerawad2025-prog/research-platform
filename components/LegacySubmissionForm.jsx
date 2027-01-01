@@ -13,7 +13,6 @@
 
 import { useState, useMemo, useRef, useId } from 'react'
 import { useRouter } from 'next/navigation'
-import { supabase } from '../lib/supabaseClient'
 import PhoneField from './PhoneField'
 import { DEFAULT_COUNTRY, validateWhatsApp, formatAsYouType } from '../lib/validation/phone'
 import { mark, adoptPendingMarks } from '../lib/timing'
@@ -250,7 +249,12 @@ export default function LegacySubmissionForm() {
     // timing, or lets someone target another submission's file.
     const filePath = buildFilePath(file.name)
 
+    // Loaded at submit so that this form, which the submit page carries beside
+    // the current one, does not put the whole Supabase client into the page's
+    // first download.
+    let supabase
     try {
+      ;({ supabase } = await import('../lib/supabaseClient'))
       // 1. Upload the file first — the RPC below just needs its path
       const { error: uploadError } = await supabase.storage
         .from('papers')
@@ -311,7 +315,7 @@ export default function LegacySubmissionForm() {
     } catch (err) {
       console.error(err)
       // Don't leave an orphaned file behind if a later step failed
-      await supabase.storage.from('papers').remove([filePath]).catch(() => {})
+      await supabase?.storage.from('papers').remove([filePath]).catch(() => {})
       setErrorMsg(userFacingError(err))
       setStatus('error')
       inFlight.current = false

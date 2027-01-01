@@ -28,11 +28,12 @@ async function main(){
  assert.ok(!JSON.stringify(valid).includes('PRIVATE'))
  // Answers come back in selection order even when the model reorders them.
  assert.deepEqual(validateComparison({...good,answers:[answer(1),answer(0)]},contexts.slice(0,2)).answers.map(a=>a.publicId),ids.slice(0,2))
+ // A reply with an unverifiable answer is rejected whole.
  for(const change of [
   o=>o.answers[0].evidence[0].quote='Invented findings.',
   o=>o.answers[0].evidence=[own(1)],
   o=>o.answers[0].evidence=[],
-  o=>o.answers[0].evidence=[own(0),own(0)],
+  o=>o.answers[0].evidence=Array(4).fill(own(0)),
   o=>o.answers[0].evidence[0].source='private_file',
   o=>o.answers[0].study='S3',
   o=>o.answers[0].study='S4',
@@ -43,17 +44,37 @@ async function main(){
   o=>o.answers[0].text='',
   o=>o.answers[0].text='x'.repeat(401),
   o=>{o.answers[0].addresses='no'},
-  o=>o.relations[0].evidence=[ref(0)],
-  o=>o.relations[0].evidence=[ref(0),ref(0)],
-  o=>o.relations[0].evidence[0].quote='Invented findings.',
-  o=>o.relations[0].evidence[0].study='S3',
-  o=>o.relations[0].text='',
-  o=>o.relations=Array(4).fill(o.relations[0]),
   o=>delete o.relations,
  ]){
   const copy=JSON.parse(JSON.stringify(good));change(copy)
   assert.throws(()=>validateComparison(copy,contexts.slice(0,2)))
  }
+ // An unverifiable relation is left out on its own; both answers survive and
+ // nothing unverified is returned.
+ for(const change of [
+  o=>o.relations[0].evidence=[ref(0)],
+  o=>o.relations[0].evidence=[ref(0),ref(0)],
+  o=>o.relations[0].evidence[0].quote='Invented findings.',
+  o=>o.relations[0].evidence[0].study='S3',
+  o=>o.relations[0].text='',
+  o=>o.relations[0].evidence=[ref(0),ref(1),ref(0),ref(1),ref(0)],
+ ]){
+  const copy=JSON.parse(JSON.stringify(good));change(copy)
+  const out=validateComparison(copy,contexts.slice(0,2))
+  assert.deepEqual(out.relations,[]);assert.equal(out.addressed,2);assert.equal(out.dropped.length,1)
+  assert.ok(!JSON.stringify(out.answers).includes('Invented'))
+ }
+ assert.equal(validateComparison({...good,relations:Array(4).fill(good.relations[0])},contexts.slice(0,2)).relations.length,3)
+ // A passage repeated by the model is shown once.
+ assert.equal(validateComparison({...good,answers:[{...answer(0),evidence:[own(0),own(0)]},answer(1)]},contexts.slice(0,2)).answers[0].evidence.length,1)
+ // Retyped punctuation is the same sentence; the source's own characters come back.
+ const curly=contexts.map((c,i)=>({...c,source:{abstract:i===0?'The study asked 250 buyers who aren\u2019t affected between 2021\u20132022.':'the study interviewed 15 farmers.'}}))
+ const retyped=validateComparison({answers:[{...answer(0),evidence:[own(0,"the study asked 250 buyers who aren't affected between 2021-2022.")]},{...answer(1),evidence:[own(1,'The study interviewed 15 farmers')]}],relations:[]},curly.slice(0,2))
+ assert.equal(retyped.answers[0].evidence[0].quote,curly[0].source.abstract)
+ assert.equal(retyped.answers[1].evidence[0].quote,'the study interviewed 15 farmers')
+ // Different words, numbers or units still fail.
+ for(const quote of ["The study asked 251 buyers who aren't affected","The study asked 250 buyers who are affected"])
+  assert.throws(()=>validateComparison({answers:[{...answer(0),evidence:[own(0,quote)]},answer(1,'no')],relations:[]},curly.slice(0,2)))
  // A study that does not address the question carries no model prose at all.
  const none=validateComparison({answers:[answer(0,'no'),answer(1,'no')],relations:[]},contexts.slice(0,2))
  assert.equal(none.addressed,0);assert.ok(none.answers.every(a=>a.text===''&&a.evidence.length===0))
@@ -61,7 +82,7 @@ async function main(){
  assert.equal(validateComparison({answers:[answer(0,'partly'),answer(1)],relations:[]},contexts.slice(0,2)).answers[0].addresses,'partly')
  // One readable study: per-study answer only; a relation needs two studies.
  assert.equal(validateComparison({answers:[answer(0)],relations:[]},contexts.slice(0,1)).addressed,1)
- assert.throws(()=>validateComparison({answers:[answer(0)],relations:good.relations},contexts.slice(0,1)))
+ assert.deepEqual(validateComparison({answers:[answer(0)],relations:good.relations},contexts.slice(0,1)).relations,[])
  const units=contexts.map(c=>({...c,source:{abstract:'The area was 40 m².'}}))
  assert.throws(()=>validateComparison({answers:[{...answer(0),evidence:[own(0,'The area was 40 m2.')]},answer(1,'no')],relations:[]},units))
  for(const invalid of [
@@ -99,7 +120,7 @@ async function main(){
  f=setup({withdrawn:1});r=await handleComparison({...f,env,body});assert.equal(r.status,409);assert.ok(!r.body.answers)
  f=setup({changed:1});r=await handleComparison({...f,env,body});assert.equal(r.status,409);assert.ok(!r.body.answers)
  f=setup({output:{answers:[{...answer(0),evidence:[own(0,'Invented')]},answer(1)],relations:[]}})
- r=await handleComparison({...f,env,body});assert.equal(r.status,503);assert.ok(!r.body.answers)
+ r=await handleComparison({...f,env,body});assert.equal(r.status,503);assert.ok(!r.body.answers);assert.equal(r.body.reason,'no_support')
  f=setup();assert.equal((await handleComparison({...f,env:{},body})).status,404);assert.equal(f.calls.length,0)
  // A comparison is exactly two studies: a third is refused before any read.
  f=setup();r=await handleComparison({...f,env,body:{...body,ids}})
