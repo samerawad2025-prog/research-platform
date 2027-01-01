@@ -279,3 +279,5 @@ jobs:
         run: node supabase/tests/public-postgres.test.js
       - name: Article reading counts, migration 0026, real Postgres
         run: node supabase/tests/article-stats-postgres.test.js
+      - name: Files up to 50 MB, migration 0027, real Postgres
+        run: node supabase/tests/larger-files-postgres.test.js

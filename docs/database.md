@@ -45,7 +45,7 @@ The permanent, append-only extraction history. **Never overwritten, never delete
 Both exist, both empty. Reserved for a future step (turning confirmed metadata into a public article) — not implemented. See `prompts/article-generation.md`.
 
 ## Storage
-Bucket `papers`: private, 20MB limit, `allowed_mime_types` restricted to PDF and DOCX only (`.doc` deliberately excluded — no reliable dependency-light parser exists for the legacy binary format).
+Bucket `papers`: private, 50MB limit, `allowed_mime_types` restricted to PDF and DOCX only (`.doc` deliberately excluded — no reliable dependency-light parser exists for the legacy binary format).
 
 Anonymous users can INSERT into the bucket; the policy "anon can upload research files" checks only `bucket_id = 'papers'`. Nothing ties an upload to an accepted submission, so the form's consent checks are client-side only. There is no anonymous read, update or delete. Migration **0014** (prepared, not applied; applied only at the M2B cutover) removes this policy and revokes `submit_paper` from `PUBLIC`/`anon`/`authenticated`. Uploads then go only through time-limited signed links, issued by the server for a server-chosen path after a server-recorded acceptance (`docs/submission-flow.md`).
 

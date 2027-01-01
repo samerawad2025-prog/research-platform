@@ -156,7 +156,7 @@ async function main() {
       ['POST', ['reviews', PAPER, 'embargo'], { until: '01/01/2030' }], ['POST', ['reviews', PAPER, 'legacy-setting'], { setting: 'everything', note: 'x' }],
       ['POST', ['reviews', PAPER, 'legacy-setting'], { setting: 'hold' }], ['POST', ['reviews', PAPER, 'authority'], { verified: 'true' }],
       ['POST', ['reviews', PAPER, 'documents'], { origin: 'redacted_copy', file: { name: 'a.exe', size: 1, type: 'application/pdf' } }],
-      ['POST', ['reviews', PAPER, 'documents'], { origin: 'redacted_copy', file: { name: 'a.pdf', size: 20 * 1024 * 1024 + 1, type: 'application/pdf' } }],
+      ['POST', ['reviews', PAPER, 'documents'], { origin: 'redacted_copy', file: { name: 'a.pdf', size: 50 * 1024 * 1024 + 1, type: 'application/pdf' } }],
       ['POST', ['reviews', PAPER, 'documents'], { origin: 'redacted_copy', file: { name: 'a.pdf', size: 5, type: 'application/pdf', path: '/etc' } }],
       ['POST', ['reviews', PAPER, 'documents', 'zzz', 'finalize'], {}], ['POST', ['reviews', PAPER, 'files', 'access'], { path: 'intents/other.pdf' }],
       ['POST', ['reviews', PAPER, 'files', 'access'], { versionId: 'x' }], ['POST', ['staff'], { userId: USER, role: 'owner' }], ['POST', ['institutions'], { slug: 'X', nameEn: 'X' }],

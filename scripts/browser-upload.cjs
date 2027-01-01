@@ -53,7 +53,7 @@ function terms(language) {
     available: true, agreements,
     processing: { decision: 'manual', choices: ['manual'], terms: null },
     offer: { token: 'synthetic-offer', decision: 'manual', expiresAt: new Date(Date.now() + 3600_000).toISOString() },
-    maxFileBytes: 20 * 1024 * 1024, fileTypes: ['pdf', 'docx'],
+    maxFileBytes: 50 * 1024 * 1024, fileTypes: ['pdf', 'docx'],
   }
 }
 

@@ -241,7 +241,7 @@ async function main() {
       [{ file: { name: '.pdf', size: 1, type: 'application/pdf' } }, 'file_type_invalid'],
       [{ file: { name: 'a.pdf', size: -1, type: 'application/pdf' } }, 'file_size_invalid'],
       [{ file: { name: 'a.pdf', size: '100', type: 'application/pdf' } }, 'file_size_invalid'],
-      [{ file: { name: 'a.pdf', size: 20971521, type: 'application/pdf' } }, 'file_size_invalid'],
+      [{ file: { name: 'a.pdf', size: 52428801, type: 'application/pdf' } }, 'file_size_invalid'],
     ]
     for (const [over, reason] of cases) assert.strictEqual(validateIntentBody({ ...good(), ...over }).error, reason, JSON.stringify(over))
     assert.strictEqual(validateIntentBody(null).error, 'invalid_body')

@@ -650,7 +650,7 @@ values (
   'papers',
   'papers',
   false,                                    -- private: never served via a public URL
-  20971520,                                 -- 20 MB, enforced by Supabase on every upload
+  52428800,                                 -- 50 MB, enforced by Supabase on every upload
   -- PDF and DOCX only. Legacy .doc has no reliable, dependency-light
   -- extraction path (mammoth handles OOXML .docx, not the old binary
   -- format) - agreed to narrow new submissions to these two and handle
@@ -751,7 +751,7 @@ create table if not exists submission_acceptances (
   -- The one place this acceptance may upload to, chosen by the server.
   object_path text not null unique check (object_path ~ '^intents/[0-9a-f-]{36}/[0-9a-f]{24}\.(pdf|docx)$'),
   file_extension text not null check (file_extension in ('pdf', 'docx')),
-  declared_size bigint not null check (declared_size > 0 and declared_size <= 20971520),
+  declared_size bigint not null check (declared_size > 0 and declared_size <= 52428800),
 
   -- When the Storage upload authorization for object_path stops working,
   -- read from the authorization itself. Intent expiry does NOT revoke it,
@@ -2023,7 +2023,7 @@ create table if not exists document_versions (
   origin text not null check (origin in ('submitted_file', 'original_reviewed', 'redacted_copy')),
   storage_path text not null unique,
   file_extension text not null check (file_extension in ('pdf', 'docx')),
-  declared_size bigint check (declared_size is null or (declared_size > 0 and declared_size <= 20971520)),
+  declared_size bigint check (declared_size is null or (declared_size > 0 and declared_size <= 52428800)),
   size_bytes bigint,
   sha256 text check (sha256 is null or sha256 ~ '^[0-9a-f]{64}$'),
   derived_from uuid references document_versions(id),
@@ -3453,7 +3453,7 @@ begin
   if p_origin = 'original_reviewed' and p_extension <> o.file_extension then
     raise exception 'admin:invalid_input';
   end if;
-  if p_origin = 'redacted_copy' and (v_red is null or coalesce(p_declared_size, 0) <= 0 or p_declared_size > 20971520) then
+  if p_origin = 'redacted_copy' and (v_red is null or coalesce(p_declared_size, 0) <= 0 or p_declared_size > 52428800) then
     raise exception 'admin:invalid_input';
   end if;
   v_path := 'dissemination/' || p_paper::text || '/' || v_id::text || '.' || p_extension;

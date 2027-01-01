@@ -46,7 +46,7 @@ import {
 } from '../lib/submission/clientFlow'
 import styles from './SubmissionForm.module.css'
 
-const MAX_FILE_BYTES = 20 * 1024 * 1024
+const MAX_FILE_BYTES = 50 * 1024 * 1024
 const FILE_TYPES = {
   pdf: 'application/pdf',
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',

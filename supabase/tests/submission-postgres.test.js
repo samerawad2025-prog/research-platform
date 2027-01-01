@@ -219,7 +219,7 @@ async function main() {
       [{ name: 'thesis.pdf', size: 10, type: 'text/plain' }, 'file_type_invalid'],
       [{ name: 'pdf', size: 10, type: 'application/pdf' }, 'file_type_invalid'],
       [{ name: 'thesis.pdf', size: 0, type: 'application/pdf' }, 'file_size_invalid'],
-      [{ name: 'thesis.pdf', size: 20 * 1024 * 1024 + 1, type: 'application/pdf' }, 'file_size_invalid'],
+      [{ name: 'thesis.pdf', size: 50 * 1024 * 1024 + 1, type: 'application/pdf' }, 'file_size_invalid'],
       [{ name: 'thesis.pdf', size: 10.5, type: 'application/pdf' }, 'file_size_invalid'],
       [{ name: 'thesis.pdf', size: 10, type: 'application/pdf', path: 'intents/other' }, 'unexpected_field'],
     ]) {

@@ -117,7 +117,7 @@ export const MESSAGES = {
       formatsLabel: 'Accepted formats',
       formatsValue: 'PDF or DOCX',
       sizeLabel: 'Maximum file size',
-      sizeValue: '20 MB',
+      sizeValue: '50 MB',
     },
     submission: {
       aboutYou: 'About you',
@@ -127,7 +127,7 @@ export const MESSAGES = {
       whatsappLabel: 'WhatsApp number (optional)',
       whatsappHint: 'We may use this only to contact you about your research submission if necessary.',
       yourResearch: 'Your research',
-      uploadLabel: 'Upload your research file (PDF or DOCX, under 20 MB)',
+      uploadLabel: 'Upload your research file (PDF or DOCX, under 50 MB)',
       chooseFile: 'Choose research file',
       required: 'Required',
       noFileSelected: 'No file selected',
@@ -153,17 +153,17 @@ export const MESSAGES = {
         name: 'your name',
         email: 'a valid email address',
         whatsapp: 'a valid WhatsApp number (or clear the field)',
-        file: 'a PDF or DOCX file under 20 MB',
+        file: 'a PDF or DOCX file under 50 MB',
         permission: 'your permission to process the file',
         scope: 'at least one publishing choice',
       },
       errors: {
         noFile: 'Please attach your research file (PDF or DOCX).',
-        tooBig: (sizeMb) => `That file is ${sizeMb} MB. The limit is 20 MB, so please upload a smaller version.`,
+        tooBig: (sizeMb) => `That file is ${sizeMb} MB. The limit is 50 MB, so please upload a smaller version.`,
         wrongType: 'Please upload a PDF or DOCX file. Older .doc files aren’t supported.',
         noPermission: 'Please confirm you allow us to process your research.',
         noScope: 'Please choose at least one thing you’re comfortable with us publishing.',
-        uploadTooLarge: 'That file is too large. The limit is 20 MB, so please upload a smaller version.',
+        uploadTooLarge: 'That file is too large. The limit is 50 MB, so please upload a smaller version.',
         uploadType: 'That file type isn’t supported. Please upload a PDF or DOCX file.',
         uploadGeneric: 'We couldn’t upload your file. Please try again in a moment.',
         internal: 'Something went wrong on our side. Please try again in a moment.',
@@ -486,7 +486,7 @@ export const MESSAGES = {
         </>
       ),
       sizeLabel: 'الحد الأقصى لحجم الملف',
-      sizeValue: <Ltr>20 MB</Ltr>,
+      sizeValue: <Ltr>50 MB</Ltr>,
     },
     submission: {
       aboutYou: 'عنك',
@@ -499,7 +499,7 @@ export const MESSAGES = {
       // A plain string on purpose: <bdi> inside a <label> pads the computed
       // accessible name ("( PDF"), and the bidi algorithm already orders
       // this line and mirrors its brackets correctly on its own.
-      uploadLabel: 'ارفع ملف بحثك (PDF أو DOCX، أقل من \u206620 MB\u2069)',
+      uploadLabel: 'ارفع ملف بحثك (PDF أو DOCX، أقل من \u206650 MB\u2069)',
       chooseFile: 'اختر ملف البحث',
       required: 'مطلوب',
       noFileSelected: 'لم يتم اختيار ملف',
@@ -521,19 +521,19 @@ export const MESSAGES = {
         name: 'اسمك',
         email: 'عنوان بريد إلكتروني صالح',
         whatsapp: 'رقم واتساب صالح (أو اترك الحقل فارغاً)',
-        file: 'ملف PDF أو DOCX بحجم أقل من \u206620 MB\u2069',
+        file: 'ملف PDF أو DOCX بحجم أقل من \u206650 MB\u2069',
         permission: 'موافقتك على معالجة الملف',
         scope: 'خيار نشر واحد على الأقل',
       },
-      // \u2066…\u2069 (LRI…PDI) isolate "20 MB" inside plain strings the way
+      // \u2066…\u2069 (LRI…PDI) isolate "50 MB" inside plain strings the way
       // <bdi dir="ltr"> does in markup; without it RTL shows "MB 20".
       errors: {
         noFile: 'يرجى إرفاق ملف البحث بصيغة PDF أو DOCX.',
-        tooBig: (sizeMb) => `حجم هذا الملف \u2066${sizeMb} MB\u2069. الحد الأقصى هو \u206620 MB\u2069، لذا يرجى رفع نسخة أصغر.`,
+        tooBig: (sizeMb) => `حجم هذا الملف \u2066${sizeMb} MB\u2069. الحد الأقصى هو \u206650 MB\u2069، لذا يرجى رفع نسخة أصغر.`,
         wrongType: 'يرجى رفع ملف بصيغة PDF أو DOCX. ملفات .doc القديمة غير مدعومة.',
         noPermission: 'يرجى تأكيد موافقتك على معالجة بحثك.',
         noScope: 'يرجى اختيار عنصر واحد على الأقل مما توافق على نشره.',
-        uploadTooLarge: 'هذا الملف كبير جداً. الحد الأقصى هو \u206620 MB\u2069، لذا يرجى رفع نسخة أصغر.',
+        uploadTooLarge: 'هذا الملف كبير جداً. الحد الأقصى هو \u206650 MB\u2069، لذا يرجى رفع نسخة أصغر.',
         uploadType: 'نوع هذا الملف غير مدعوم. يرجى رفع ملف بصيغة PDF أو DOCX.',
         uploadGeneric: 'تعذر علينا رفع ملفك. يرجى المحاولة مرة أخرى بعد قليل.',
         internal: 'حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل.',
