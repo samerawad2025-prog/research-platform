@@ -1,13 +1,18 @@
-// Draws the link preview pictures, public/share/{home,submit,library}.jpg:
-// what WhatsApp, Telegram, LinkedIn, X and Facebook show when the home page,
-// the submission page or the library is shared. A browser draws them, so
-// Arabic is shaped properly, and they are committed as JPEG because WhatsApp
-// ignores a preview image over 600 KB.
+// Draws the link preview picture, public/share/home.jpg: what WhatsApp,
+// Telegram, LinkedIn, X and Facebook show when the home page, the submission
+// page, the library or any page without a picture of its own is shared. (A
+// study has its own, drawn on request.) A browser draws it, so Arabic is shaped
+// properly, and it is committed as JPEG because WhatsApp ignores a preview
+// image over 600 KB.
 //
-// Each is laid out like a figure in a journal: a photograph with its caption,
-// then the title in Arabic and English, then one small line. The words come
-// from SHARE_CARDS in lib/i18nInvite.js and the photographs from
-// lib/public/sharePhotos.js. After changing either, run this and put the
+// It is the site's navy identity card: the platform's English name large, the
+// Arabic name above it and the Arabic line below, over the two Niles of the
+// home page's hero. No photograph and no slogan. Everything that is read sits
+// in the middle square, which is all a small preview keeps, with no frame,
+// because WhatsApp also trims a few pixels from the edges.
+//
+// The words come from SITE_CARD in lib/i18nInvite.js and the river lines from
+// components/Confluence.jsx. After changing either, run this and put the
 // printed version in SHARE_VERSION (lib/seo.js) so services fetch the new
 // picture:
 //   NODE_PATH=/path/to/node_modules node scripts/share-art/render.cjs
@@ -17,82 +22,96 @@ const { chromium } = require('playwright')
 const { createHash } = require('node:crypto')
 const { mkdirSync, readFileSync, writeFileSync } = require('node:fs')
 const { join } = require('node:path')
-const { SHARE_CARDS } = require('../../lib/i18nInvite')
-const { PHOTOS, PAGE_PHOTO } = require('../../lib/public/sharePhotos')
-const { OFFICIAL_NAMES } = require('../../lib/public/shareCard')
+const { SITE_CARD } = require('../../lib/i18nInvite')
 
 const ROOT = join(__dirname, '..', '..')
 const W = 1200
 const H = 630
-const PHOTO = 345
+// Text stays in the middle square (what a square thumbnail keeps), and this far
+// from the top and bottom.
+const SAFE_X = (W - H) / 2
+const SAFE_Y = 36
 
 const b64 = (p) => readFileSync(join(ROOT, p)).toString('base64')
 const face = (family, weight, file) =>
   `@font-face{font-family:${family};font-weight:${weight};src:url(data:font/woff;base64,${b64(`assets/fonts/${file}`)}) format('woff')}`
+// The site's own Arabic typeface, with its matching Latin.
 const FONTS = [
-  face('Serif', 600, 'stix-two-text-latin-600-normal.woff'),
-  face('Sans', 400, 'source-sans-3-latin-400-normal.woff'),
-  face('Sans', 600, 'source-sans-3-latin-600-normal.woff'),
-  face('Naskh', 600, 'noto-naskh-arabic-arabic-600-normal.woff'),
-  face('Naskh', 700, 'noto-naskh-arabic-arabic-700-normal.woff'),
+  face('PlexArabic', 400, 'ibm-plex-sans-arabic-arabic-400-normal.woff'),
+  face('PlexArabic', 700, 'ibm-plex-sans-arabic-arabic-700-normal.woff'),
+  face('PlexLatin', 400, 'ibm-plex-sans-arabic-latin-400-normal.woff'),
+  face('PlexLatin', 700, 'ibm-plex-sans-arabic-latin-700-normal.woff'),
 ].join('')
 
 // The identity colours (app/globals.css).
 const NAVY = '#122c42'
-const INK = '#1b2430'
-const MUTED = '#515c69'
 const GOLD = '#b88b43'
-const LINE = '#e1e6eb'
+const LIGHT = '#bfd6df'
+const SOFT = '#e4edf2'
 
-function page(key) {
-  const card = SHARE_CARDS[key]
-  const photo = PAGE_PHOTO[key]
-  const foot = card.foot || OFFICIAL_NAMES
+// The river lines of the home page's hero, read from the component so the two
+// cannot drift apart (Node cannot require JSX). The White Nile is the paler.
+function confluence() {
+  const jsx = readFileSync(join(ROOT, 'components', 'Confluence.jsx'), 'utf8')
+  const lines = (name) => JSON.parse(`[${jsx.match(new RegExp(`const ${name} = \\[([\\s\\S]*?)\\n\\]`))[1].replace(/,\s*$/, '')}]`)
+  const strength = [1, 0.72, 0.5, 0.32]
+  const paths = [
+    ...lines('WHITE_NILE').map((d, i) => [d, strength[i] * 0.7]),
+    ...lines('BLUE_NILE').map((d, i) => [d, strength[i]]),
+  ]
+  if (paths.length !== 8) throw new Error('components/Confluence.jsx: the river lines were not found')
+  return paths
+}
+
+function page() {
+  const rivers = confluence().map(([d, opacity]) => `<path d="${d}" opacity="${opacity}"/>`).join('')
   return `<!doctype html><html><head><meta charset="utf-8"><style>
 ${FONTS}
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{width:${W}px;height:${H}px;overflow:hidden;background:#fff;-webkit-font-smoothing:antialiased}
-.photo{position:relative;width:${W}px;height:${PHOTO}px;overflow:hidden}
-.photo img{display:block;width:${W}px;height:${PHOTO}px}
-.caption{position:absolute;right:0;bottom:0;background:rgba(18,44,66,.9);color:#fff;font:400 21px/1 Sans,Naskh;padding:9px 14px 10px;white-space:nowrap}
-.plate{width:${W}px;height:${H - PHOTO}px;border-top:5px solid ${GOLD};padding:8px 56px 20px;display:flex;flex-direction:column;justify-content:center}
-.ar{font:700 60px/1.5 Naskh,Serif;color:${NAVY};direction:rtl;text-align:right;white-space:nowrap}
-.en{font:600 41px/1.25 Serif,Naskh;color:${INK};white-space:nowrap}
-.foot{display:flex;justify-content:space-between;align-items:center;gap:40px;margin-top:18px;border-top:1px solid ${LINE};padding-top:12px;color:${MUTED};white-space:nowrap}
-.foot .fen{font:600 29px/1.3 Sans,Naskh}
-.foot .far{font:600 28px/1.4 Naskh,Sans;direction:rtl}
+html,body{width:${W}px;height:${H}px;overflow:hidden;background:${NAVY};-webkit-font-smoothing:antialiased}
+svg{position:absolute;inset:0;opacity:.16}
+.band{position:absolute;left:0;bottom:0;width:${W}px;height:20px;background:${GOLD}}
+main{position:relative;height:${H}px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:54px 0 58px;font-family:PlexLatin,PlexArabic}
+.ar{font:700 36px/1.6 PlexArabic,PlexLatin;color:${GOLD};white-space:nowrap}
+.name{max-width:660px;font:700 64px/1.2 PlexLatin,PlexArabic;color:#fff;text-wrap:balance}
+.rule{width:120px;height:3px;background:${GOLD};margin:30px auto 0}
+.foot{font:400 30px/1.6 PlexArabic,PlexLatin;color:${SOFT};white-space:nowrap}
 </style></head><body>
-<div class="photo"><img src="data:image/jpeg;base64,${b64(`assets/share-photos/${photo}.jpg`)}" alt=""><div class="caption" dir="ltr">${PHOTOS[photo].caption.en}</div></div>
-<div class="plate">
-  <div class="ar" lang="ar">${card.ar}</div>
-  <div class="en" dir="ltr" lang="en">${card.en}</div>
-  <div class="foot"><span class="fen" dir="ltr" lang="en">${foot.en}</span><span class="far" lang="ar">${foot.ar}</span></div>
-</div></body></html>`
+<svg width="${W}" height="${H}" viewBox="0 0 480 400" preserveAspectRatio="xMidYMid slice" fill="none" stroke="${LIGHT}" stroke-width="2.5" stroke-linecap="round">${rivers}</svg>
+<div class="band"></div>
+<main>
+  <div class="ar" lang="ar" dir="rtl">${SITE_CARD.ar.name}</div>
+  <div><div class="name" lang="en" dir="ltr">${SITE_CARD.en.name}</div><div class="rule"></div></div>
+  <div class="foot" lang="ar" dir="rtl">${SITE_CARD.ar.foot}</div>
+</main></body></html>`
 }
 
 async function main() {
   const out = join(ROOT, 'public', 'share')
   mkdirSync(out, { recursive: true })
   const browser = await chromium.launch()
-  const hash = createHash('sha256')
   try {
     const tab = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 })
-    for (const key of Object.keys(SHARE_CARDS)) {
-      await tab.setContent(page(key))
-      await tab.evaluate(() => document.fonts.ready)
-      // Every line must fit on the picture: a clipped word would ship silently.
-      const clipped = await tab.evaluate(([w, h]) => [...document.querySelectorAll('.ar,.en,.foot span,.caption')]
-        .filter((e) => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > w || r.bottom > h - 8 }).map((e) => e.textContent), [W, H])
-      if (clipped.length) throw new Error(`${key}: does not fit: ${clipped.join(' | ')}`)
-      const jpg = await tab.screenshot({ type: 'jpeg', quality: 88 })
-      writeFileSync(join(out, `${key}.jpg`), jpg)
-      hash.update(jpg)
-      console.log(`${key}.jpg ${Math.round(jpg.length / 1024)} KB`)
-    }
+    await tab.setContent(page())
+    await tab.evaluate(() => document.fonts.ready)
+    // A clipped or crowded line would ship silently, so fail instead: every
+    // line stays clear of the edges and the name takes at most two lines.
+    const bad = await tab.evaluate(([w, h, sx, sy]) => [...document.querySelectorAll('.ar,.name,.foot')]
+      .filter((e) => {
+        const range = document.createRange()
+        range.selectNodeContents(e)
+        const r = range.getBoundingClientRect()
+        const lines = Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight))
+        return r.left < sx || r.right > w - sx || r.top < sy || r.bottom > h - sy || lines > 2
+      }).map((e) => e.textContent), [W, H, SAFE_X, SAFE_Y])
+    if (bad.length) throw new Error(`does not fit: ${bad.join(' | ')}`)
+    const jpg = await tab.screenshot({ type: 'jpeg', quality: 92 })
+    writeFileSync(join(out, 'home.jpg'), jpg)
+    console.log(`home.jpg ${Math.round(jpg.length / 1024)} KB`)
+    console.log(`SHARE_VERSION = '${createHash('sha256').update(jpg).digest('hex').slice(0, 10)}'`)
   } finally {
     await browser.close()
   }
-  console.log(`SHARE_VERSION = '${hash.digest('hex').slice(0, 10)}'`)
 }
 
 main().catch((e) => { console.error(e.message); process.exit(1) })

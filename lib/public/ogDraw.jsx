@@ -17,8 +17,9 @@ export const GOLD = '#b88b43'
 export const LINE = '#e1e6eb'
 
 // The type of an academic publication, all SIL Open Font License
-// (assets/fonts/OFL-*.txt): STIX Two (made for scientific publishing) for
-// English titles, Source Sans 3 for the details, Noto Naskh Arabic for Arabic.
+// (assets/fonts/OFL*.txt): STIX Two (made for scientific publishing) for
+// English titles, Source Sans 3 for the details, Noto Naskh Arabic for Arabic,
+// and IBM Plex Sans Arabic for the platform's name, as on the home picture.
 // The drawing library takes each glyph from the first listed font that has it.
 const FONTS = [
   ['Serif', 600, 'stix-two-text-latin-600-normal.woff'],
@@ -29,6 +30,8 @@ const FONTS = [
   ['SansMore', 600, 'source-sans-3-latin-ext-600-normal.woff'],
   ['Naskh', 600, 'noto-naskh-arabic-arabic-600-normal.woff'],
   ['Naskh', 700, 'noto-naskh-arabic-arabic-700-normal.woff'],
+  ['Brand', 700, 'ibm-plex-sans-arabic-latin-700-normal.woff'],
+  ['BrandAr', 700, 'ibm-plex-sans-arabic-arabic-700-normal.woff'],
 ]
 
 let fonts = null

@@ -45,7 +45,7 @@ check('an English-titled record gets an English card with its type, year, instit
   assert.equal(cardModel({ ...en, fulltext: { pages: 10 } }).access, 'Full text available')
   // A photograph chosen by the study's subject.
   assert.equal(m.photo, 'finance')
-  assert.equal(cardModel({ ...en, title: 'Oral Poetry of the Butana Region' }).photo, 'books')
+  assert.equal(cardModel({ ...en, title: 'Oral Poetry of the Butana Region' }).photo, null)
   assert.ok(!JSON.stringify(m).includes('PRIVATE-LOOKING'))
 })
 

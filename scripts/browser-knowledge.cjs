@@ -341,7 +341,7 @@ async function main(){
       // The site's own link preview: announced on pages without a card of their own.
       await page.goto(APP+'/submit')
       const submitPicture=await page.locator('meta[property="og:image"]').getAttribute('content')
-      assert.ok(submitPicture.startsWith(APP+'/share/submit.jpg?v='),submitPicture)
+      assert.ok(submitPicture.startsWith(APP+'/share/home.jpg?v='),submitPicture)
       assert.equal(await page.locator('meta[name="twitter:image"]').getAttribute('content'),submitPicture)
       assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'),'summary_large_image')
       assert.equal(await page.locator('meta[property="og:title"]').getAttribute('content'),SHARE_META[locale].submit.title)
@@ -349,9 +349,11 @@ async function main(){
       assert.equal(siteCard.status(),200)
       assert.equal(siteCard.headers()['content-type'],'image/jpeg')
       // Addresses announced before the pictures moved still resolve.
-      const old=await page.request.get(APP+'/share.png?v=1')
-      assert.equal(old.status(),200)
-      assert.equal(old.headers()['content-type'],'image/jpeg')
+      for(const moved of ['/share.png?v=1','/share/submit.jpg?v=1','/share/library.jpg?v=1']){
+        const old=await page.request.get(APP+moved)
+        assert.equal(old.status(),200,moved)
+        assert.equal(old.headers()['content-type'],'image/jpeg',moved)
+      }
       // "For departments and supervisors": from the footer, static text, the
       // permission rules and the same not-endorsed note as the data page.
       const dp=DEPARTMENTS_MESSAGES[locale]
