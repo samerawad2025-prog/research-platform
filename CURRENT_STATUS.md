@@ -1,5 +1,21 @@
 # CURRENT_STATUS.md
 
+## "Why submit" moves as you scroll: 1 January 2027
+
+The founder found the home page's "Why submit" section too wordy and asked for it
+to move with scrolling. Each of the four reasons now has one line of text and a
+small picture of the feature: a search result, a citation built by the download
+code, the publication setting, and the read-and-confirm step, all labelled
+"Example". Where the tabs and a picture fit on the screen they stay in view while
+the page scrolls past, one reason at a time, with no timer. With reduced motion,
+on short screens, with very large text or without scripts, they are tap-only tabs
+(a plain list without scripts). The stylesheet holds the section before scripts
+run, so a reload lands where the reader was. The page is about two screens longer
+to scroll. Checked in Chromium only, not on a real phone or with a screen reader.
+The permission sentence for "Ask this study" and reviewed articles stays, with
+its detail on tap. The founder approved it for the live site. No migration,
+consent text, provider or cost change.
+
 ## 2027-01-01: a better message to the sender, and an email button that works
 
 Reported by the founder from the admin review of a published study: "Send by

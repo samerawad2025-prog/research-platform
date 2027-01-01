@@ -1,0 +1,923 @@
+/* Home page "Why submit": four reasons, each with a small picture of the
+   feature. Motion is short and soft, and stops for reduced-motion readers
+   (app/globals.css shortens every animation; the scroll holding also turns
+   off). */
+
+.showcase {
+  --pin: static;
+  --runway: 0;
+  margin-block: var(--space-5) var(--space-5);
+  container-type: inline-size;
+}
+
+/* Held on screen while the page scrolls past: the empty stretch after it is
+   the scroll distance, just under half a screen for each reason. Chosen here
+   before the page's scripts run, then confirmed or withdrawn by the
+   component once it has measured whether everything fits. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 40rem) {
+  .showcase {
+    --pin: sticky;
+    --runway: 180;
+  }
+}
+
+.showcase[data-hold="yes"] {
+  --pin: sticky;
+  --runway: 180;
+}
+
+.showcase[data-hold="no"] {
+  --pin: static;
+  --runway: 0;
+}
+
+/* The component centres it in the space under the header. */
+.pin {
+  position: var(--pin);
+  top: 5rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* The cap keeps the stretch sensible on very tall screens. */
+.showcase::after {
+  content: "";
+  display: block;
+  height: min(calc(var(--runway) * 1vh), 105rem);
+}
+
+@supports (height: 1svh) {
+  .showcase::after {
+    height: min(calc(var(--runway) * 1svh), 105rem);
+  }
+}
+
+@media print {
+  .showcase .pin {
+    position: static;
+  }
+
+  .showcase::after {
+    display: none;
+  }
+}
+
+/* ---------- the four reasons ---------- */
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+/* With large text settings four in a row would not fit: two by two. */
+@container (max-width: 17rem) {
+  .tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.tab {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  align-items: center;
+  row-gap: 0.35rem;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-2) 0.2rem var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--ink-muted);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--motion-duration) var(--motion-ease),
+    border-color var(--motion-duration) var(--motion-ease),
+    box-shadow var(--motion-duration) var(--motion-ease),
+    transform var(--motion-duration) var(--motion-spring);
+}
+
+.tab:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) {
+  .tab:hover {
+    background: var(--surface-raised);
+    border-color: rgba(31, 111, 120, 0.35);
+  }
+}
+
+.tab[aria-selected="true"] {
+  background: var(--surface-raised);
+  border-color: rgba(31, 111, 120, 0.35);
+  box-shadow: var(--shadow-2);
+}
+
+.tabIcon {
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 1.25rem;
+  transition: background-color var(--motion-duration) var(--motion-ease), color var(--motion-duration) var(--motion-ease);
+}
+
+.tab[aria-selected="true"] .tabIcon {
+  background: var(--identity-navy);
+  color: var(--on-navy);
+}
+
+.tabName {
+  color: var(--identity-navy);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.tabText {
+  display: none;
+}
+
+/* The gold line under the chosen reason. While the page is scrolling through
+   them, each reason's line fills in turn. */
+.progress {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 3px;
+  background: var(--identity-gold);
+}
+
+.showcase[data-hold="yes"] .tab::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 3px;
+  background: var(--line);
+}
+
+.showcase[data-hold="yes"] .progress {
+  scale: clamp(0, calc(var(--progress, 0) - var(--n)), 1) 1;
+  transform-origin: left;
+}
+
+.showcase[data-hold="yes"] .progress:dir(rtl) {
+  transform-origin: right;
+}
+
+.noScript {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--ink-muted);
+  line-height: var(--leading-body);
+}
+
+/* ---------- the stage ---------- */
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-width: 0;
+  padding: 3rem var(--space-4) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(26rem 18rem at 100% 0%, rgba(191, 214, 223, 0.6), transparent 70%),
+    linear-gradient(180deg, var(--surface-raised), #edf4f6);
+  box-shadow: var(--shadow-2);
+}
+
+.stage:dir(rtl) {
+  background:
+    radial-gradient(26rem 18rem at 0% 0%, rgba(191, 214, 223, 0.6), transparent 70%),
+    linear-gradient(180deg, var(--surface-raised), #edf4f6);
+}
+
+/* The two rivers, faint, in the corner the pictures leave free. */
+.art {
+  position: absolute;
+  z-index: -1;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  inline-size: min(22rem, 80%);
+  block-size: 80%;
+  color: var(--accent);
+  opacity: 0.16;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to top, #000 30%, transparent);
+  mask-image: linear-gradient(to top, #000 30%, transparent);
+}
+
+.example {
+  position: absolute;
+  inset-block-start: var(--space-4);
+  inset-inline-start: var(--space-4);
+  padding: 0.1rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  color: var(--ink-muted);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+}
+
+/* All four panels share one cell, so the stage keeps one height. */
+.panels {
+  display: grid;
+}
+
+.panel {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 14px;
+  transition:
+    opacity var(--motion-duration) var(--motion-ease),
+    translate var(--motion-duration) var(--motion-ease),
+    visibility 0s var(--motion-duration);
+}
+
+/* A reason already passed leaves upwards, the way the page is moving. */
+.panel[data-past] {
+  translate: 0 -14px;
+}
+
+.panel[data-active] {
+  opacity: 1;
+  visibility: visible;
+  translate: 0;
+  transition:
+    opacity var(--motion-slow) var(--motion-ease) 60ms,
+    translate var(--motion-slow) var(--motion-ease) 60ms,
+    visibility 0s;
+}
+
+.picture {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  justify-content: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.caption {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  text-align: center;
+}
+
+/* Pieces of a picture arrive one after another once it is on screen. */
+.showcase[data-armed]:not([data-seen]) .picture > * {
+  opacity: 0;
+}
+
+.showcase[data-seen] .panel[data-active] .picture > * {
+  animation: rise 420ms var(--motion-ease) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 80ms);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+/* ---------- shared picture parts ---------- */
+
+.card {
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-2);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* Inside .picture the list itself rises; its chips follow one by one. */
+.showcase[data-seen] .panel[data-active] .chips li {
+  animation: rise 380ms var(--motion-ease) both;
+  animation-delay: calc(var(--i, 0) * 110ms + 200ms);
+}
+
+.lines {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.lines i {
+  display: block;
+  block-size: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+}
+
+.lines i:nth-child(2) { inline-size: 88%; }
+.lines i:nth-child(3) { inline-size: 64%; }
+
+/* ---------- be found ---------- */
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-1);
+  color: var(--ink-muted);
+}
+
+.search svg {
+  flex: none;
+  color: var(--accent);
+  font-size: 1.125rem;
+}
+
+.query {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink);
+  font-size: var(--text-sm);
+}
+
+.caret {
+  flex: none;
+  inline-size: 2px;
+  block-size: 1.1em;
+  margin-inline-start: -0.25rem;
+  background: var(--accent);
+}
+
+.showcase[data-seen] .panel[data-active] .query {
+  animation: type 900ms steps(18, end) 180ms both;
+}
+
+.showcase[data-seen] .panel[data-active] .query:dir(rtl) {
+  animation-name: typeRtl;
+}
+
+.showcase[data-seen] .panel[data-active] .caret {
+  animation: blink 0.9s steps(1) 4;
+}
+
+@keyframes type {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes typeRtl {
+  from { clip-path: inset(0 0 0 100%); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+.result p {
+  margin: 0;
+}
+
+.result .crumb {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  margin-block-end: var(--space-1);
+  color: var(--ink-muted);
+  font-size: var(--text-2xs);
+}
+
+.crumb bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crumb svg {
+  flex: none;
+  color: var(--accent);
+  font-size: 1.05rem;
+}
+
+.resultTitle {
+  color: var(--accent-strong);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.resultMeta {
+  color: var(--ink-muted);
+  font-size: var(--text-2xs);
+  line-height: 1.6;
+}
+
+.result .lines {
+  margin-block-start: var(--space-3);
+}
+
+/* ---------- be cited ---------- */
+
+.segmented {
+  display: flex;
+  align-self: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: rgba(18, 44, 66, 0.07);
+}
+
+.segmented button {
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--motion-duration) var(--motion-ease), color var(--motion-duration) var(--motion-ease);
+}
+
+.segmented button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--surface-raised);
+  color: var(--identity-navy);
+  box-shadow: var(--shadow-contact);
+}
+
+/* The three formats are stacked so switching never moves the page. */
+.citeCard {
+  display: grid;
+  min-width: 0;
+  text-align: left;
+}
+
+.citeText,
+.citeCode {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--motion-slow) var(--motion-ease), visibility 0s var(--motion-slow);
+  overflow-wrap: anywhere;
+}
+
+.citeText[data-on],
+.citeCode[data-on] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--motion-slow) var(--motion-ease), visibility 0s;
+}
+
+.citeText {
+  align-self: center;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+}
+
+.citeCode {
+  color: var(--ink);
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--text-2xs);
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.citeCard mark {
+  padding: 0 0.1em;
+  border-radius: 3px;
+  background: linear-gradient(transparent 58%, rgba(212, 167, 92, 0.42) 0);
+  color: inherit;
+  font-weight: 700;
+}
+
+.apps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  direction: ltr;
+}
+
+.apps li {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  color: var(--ink-muted);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  transition:
+    background-color var(--motion-slow) var(--motion-ease),
+    border-color var(--motion-slow) var(--motion-ease),
+    color var(--motion-slow) var(--motion-ease),
+    transform var(--motion-slow) var(--motion-spring);
+}
+
+.apps li[data-on] {
+  border-color: var(--identity-navy);
+  background: var(--identity-navy);
+  color: var(--on-navy);
+  transform: translateY(-2px);
+}
+
+/* ---------- stay in control ---------- */
+
+.options {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.options legend {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.options label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.7);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background-color var(--motion-duration) var(--motion-ease), border-color var(--motion-duration) var(--motion-ease);
+}
+
+.options label:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-1);
+}
+
+.options input {
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 0;
+}
+
+.cardNote {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-muted);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.rows li + li {
+  border-block-start: 1px solid var(--line);
+}
+
+.state {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  color: var(--ink-muted);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  transition: background-color var(--motion-slow) var(--motion-ease), color var(--motion-slow) var(--motion-ease);
+}
+
+.state[data-open] {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.state svg {
+  font-size: 0.95rem;
+}
+
+/* ---------- little effort ---------- */
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.file svg {
+  flex: none;
+  color: var(--accent);
+  font-size: 1.25rem;
+}
+
+.upload {
+  flex: 1;
+  block-size: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+}
+
+.upload i {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform-origin: left;
+}
+
+.upload i:dir(rtl) {
+  transform-origin: right;
+}
+
+.showcase[data-seen] .panel[data-active] .upload i {
+  animation: fill 800ms var(--motion-ease) 250ms both;
+}
+
+@keyframes fill {
+  from { scale: 0 1; }
+}
+
+.fields {
+  margin: 0;
+  padding-block: var(--space-2);
+}
+
+.fields div {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2.5rem;
+}
+
+.fields div + div {
+  border-block-start: 1px solid var(--line);
+}
+
+.fields dt {
+  color: var(--ink-muted);
+  font-size: var(--text-2xs);
+}
+
+.fields dd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.filled {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.filled.lines {
+  flex: 1;
+}
+
+@container (max-width: 17rem) {
+  .fields div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-block: var(--space-2);
+  }
+}
+
+.tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.35rem;
+  block-size: 1.35rem;
+  border-radius: var(--radius-round);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 0.85rem;
+}
+
+/* The platform reads each field, then it is ticked. */
+.showcase[data-seen] .panel[data-active] .filled {
+  animation: read 500ms var(--motion-ease) both;
+  animation-delay: calc(900ms + var(--i) * 450ms);
+}
+
+.showcase[data-seen] .panel[data-active] .tick {
+  animation: pop 420ms var(--motion-spring) both;
+  animation-delay: calc(1200ms + var(--i) * 450ms);
+}
+
+@keyframes read {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+.confirmed {
+  display: inline-flex;
+  align-self: center;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.35rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--identity-navy);
+  color: var(--on-navy);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+}
+
+.showcase[data-seen] .panel[data-active] .picture > .confirmed {
+  animation: pop 420ms var(--motion-spring) 2500ms both;
+}
+
+/* ---------- wide screens: reasons beside the picture ---------- */
+
+@media (min-width: 58rem) {
+  .pin {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-5);
+  }
+
+  .tabs {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr;
+    gap: var(--space-3);
+  }
+
+  .tab {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto;
+    justify-items: start;
+    align-content: center;
+    align-items: start;
+    column-gap: var(--space-3);
+    row-gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+    text-align: start;
+  }
+
+  .tabIcon {
+    grid-row: 1 / span 2;
+  }
+
+  .tabName {
+    font-size: var(--text-lg);
+  }
+
+  .tabText {
+    display: block;
+    grid-column: 2;
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+    line-height: var(--leading-body);
+  }
+
+  .stage {
+    padding-inline: var(--space-6);
+  }
+
+  .caption {
+    display: none;
+  }
+
+  .picture {
+    align-self: center;
+    inline-size: min(100%, 27rem);
+  }
+}
+
+/* Short phone screens: tighten, so the reasons and a whole picture can still
+   be held on screen together. */
+@media (max-width: 57.99rem) and (max-height: 46rem) {
+  .tabIcon {
+    display: none;
+  }
+
+  .tab {
+    grid-template-rows: 1fr;
+    min-height: 3.5rem;
+    padding-block: var(--space-2) var(--space-3);
+  }
+
+  .stage {
+    padding-block: 2.5rem var(--space-3);
+  }
+
+  .example {
+    inset-block-start: var(--space-3);
+  }
+
+  .panel,
+  .picture {
+    gap: var(--space-2);
+  }
+
+  .card {
+    padding: var(--space-3);
+  }
+
+  .fields {
+    padding-block: var(--space-2);
+  }
+}

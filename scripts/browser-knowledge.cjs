@@ -255,7 +255,19 @@ async function main(){
       await statsBand.getByRole('heading',{name:lm.statsHeading,exact:true}).waitFor()
       assert.deepEqual(await statsBand.locator('dd').allInnerTexts(),['2','1','2026'])
       assert.deepEqual(await statsBand.locator('dt').allInnerTexts(),[lm.stats.studies(2),lm.stats.researchers(1),lm.stats.years(true)])
-      assert.equal(await page.locator('section[aria-labelledby="home-why"] li').count(),lm.reasons.length)
+      // One tab per reason; choosing one shows its picture. It may also scroll
+      // the page there, so wait for that and the picture before using it: a
+      // forced re-scroll by a retried click would move to another reason.
+      const why=page.locator('section[aria-labelledby="home-why"]')
+      assert.equal(await why.getByRole('tab').count(),lm.reasons.length)
+      await why.getByRole('tab',{name:lm.reasons[1].heading}).click()
+      await sleep(1500)
+      assert.equal(await why.getByRole('tab',{name:lm.reasons[1].heading}).getAttribute('aria-selected'),'true')
+      await why.getByRole('button',{name:'BibTeX',exact:true}).click()
+      await why.getByText('@mastersthesis').waitFor()
+      await why.getByRole('tab',{name:lm.reasons[2].heading}).click()
+      await sleep(1500)
+      await why.getByRole('radio',{name:lm.demo.fullText,exact:true}).check()
       // The hero describes the public library, the newest public studies are
       // listed, and "How it works" goes on to the team check and the public page.
       await page.getByText(lm.leadPublic,{exact:true}).waitFor()
