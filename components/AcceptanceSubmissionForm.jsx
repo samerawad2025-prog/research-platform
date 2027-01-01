@@ -480,7 +480,9 @@ export default function AcceptanceSubmissionForm() {
   )
 
   if (terms.status === 'loading') {
-    return page(<p role="status" className={styles.pendingNote}>{a.loading}</p>)
+    // Room for the form while it is on its way, so the footer waits below
+    // the screen instead of jumping when the form arrives.
+    return page(<div className={styles.formSpace}><p role="status" className={styles.pendingNote}>{a.loading}</p></div>)
   }
   if (terms.status !== 'ready') {
     return (
