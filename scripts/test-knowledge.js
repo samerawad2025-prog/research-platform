@@ -128,11 +128,13 @@ async function run(){
       assert.ok(url.includes(article?'gemini-3.6-flash':'gemini-3.8-flash'))
       assert.equal(body.generationConfig.thinkingConfig.thinkingLevel,article?'medium':'low')
       assert.equal('temperature' in body.generationConfig,false)
-      assert.equal(body.generationConfig.maxOutputTokens,article?8192:4096)
+      // A sectioned article is longer than the old four paragraphs.
+      assert.equal(body.generationConfig.maxOutputTokens,article?16384:4096)
       assert.ok(!body.tools && !body.cachedContent,'no search, external storage or tools added')
       assert.ok(body.systemInstruction.parts[0].text.includes('proposed framework'))
       const sent=JSON.parse(body.contents[0].parts[0].text).source, shape=body.generationConfig.responseSchema.properties[article?'en':'claims'].items
-      assert.deepEqual(shape.required,['text','source',article?'quote':'sentence'])
+      // An article paragraph also names its section (docs/article-identity.md).
+      assert.deepEqual(shape.required,article?['section','text','source','quote']:['text','source','sentence'])
       if(article){assert.equal(sent.abstract,context.source.abstract);assert.ok(body.systemInstruction.parts[0].text.includes('exact supporting quotation'))}
       else{
         assert.deepEqual(sent.abstract,[{sentence:1,text:'The study surveyed 40 farms.'},{sentence:2,text:'Water use fell by 12 percent.'}]);assert.deepEqual(sent.abstract_ar,[])

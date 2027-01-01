@@ -1,5 +1,19 @@
 # CURRENT_STATUS.md
 
+## 2027-01-01: Article identity and reader feedback (open PR)
+
+The founder asked for one writing and design identity for the research articles, and for
+reader statistics that improve them, and chose the "photo page" design from three options as a first version.
+Articles are now drafted in named sections with one key figure and a closing line, shown
+under a credited photograph picked by subject, and share with their own headline. Readers
+can say whether an article was clear. `/admin/insights` turns the totals into advice,
+judging nothing before 30 readers. Method: `docs/article-identity.md`.
+
+Not yet live. Migration 0026 (`article_stats`) is needed for the counts and needs the
+founder's approval to apply. The one published article keeps its old text, in the new
+layout, until it is regenerated, reviewed and published again. No consent wording,
+provider or cost change.
+
 ## 2027-01-01: Link previews use the two Niles
 
 The founder found that the bookshelf on the home link made it look like a history

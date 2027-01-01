@@ -7,6 +7,9 @@
 import { ViewTransition } from 'react'
 import Link from 'next/link'
 import KnowledgeReader from './KnowledgeReader'
+import ArticleExplainer from './ArticleExplainer'
+import { DownIcon } from './articleIcons'
+import { readingMinutes } from '../../lib/public/articleFormat'
 import LeavesOpen from './LeavesOpen'
 import { useLocale } from '../LocaleProvider'
 import { KNOWLEDGE_MESSAGES } from '../../lib/i18nKnowledge'
@@ -17,7 +20,7 @@ import ShareStudy from './ShareStudy'
 import AskIcon from './AskIcon'
 import s from './research.module.css'
 
-export default function RecordView({ canAsk, record: r, citation, hasUrl, shareUrl, activity, activityError, directions, related }) {
+export default function RecordView({ canAsk, article, counting, next, record: r, citation, hasUrl, shareUrl, activity, activityError, directions, related }) {
   const { locale } = useLocale()
   const t = messagesFor(locale).research
   const rt = t.record
@@ -36,10 +39,20 @@ export default function RecordView({ canAsk, record: r, citation, hasUrl, shareU
     [rt.supervisor, r.supervisor_name],
   ].filter(([, v]) => v)
   const ft = r.fulltext
-  const ask = canAsk && <a className={s.askJump} href="#ask">
-    <AskIcon />
-    {KNOWLEDGE_MESSAGES[locale].askTop}
+  const km = KNOWLEDGE_MESSAGES[locale]
+  const body = article && (locale === 'ar' ? article.body_ar : article.body_en)
+  // The article sits above the abstract; this takes a reader straight to it.
+  const explained = article && <a className={s.askJump} href="#explained">
+    <DownIcon />
+    {km.article} · {km.readingTime(readingMinutes(body, locale))}
   </a>
+  const ask = <>
+    {explained}
+    {canAsk && <a className={s.askJump} href="#ask">
+      <AskIcon />
+      {km.askTop}
+    </a>}
+  </>
 
   return (
     <ViewTransition enter="page-in" exit="page-out" default="none">
@@ -73,9 +86,13 @@ export default function RecordView({ canAsk, record: r, citation, hasUrl, shareU
         ) : (
           <>
             <p className={s.muted}>{rt.noFullText}</p>
-            {ask && <div className={s.actions}>{ask}</div>}
+            {(explained || canAsk) && <div className={s.actions}>{ask}</div>}
           </>
         )}
+
+        {article && <ArticleExplainer article={article} study={r} locale={locale} publicId={r.public_id}
+          abstracts={{ en: r.abstract, ar: r.abstract_ar }} fulltext={r.fulltext || null}
+          counting={counting ? { publicId: r.public_id, version: article.version } : null} next={next} />}
 
         {abstracts.map((a) => (
           <section key={a.lang} id={`abstract-${a.lang}`}>
@@ -84,7 +101,7 @@ export default function RecordView({ canAsk, record: r, citation, hasUrl, shareU
           </section>
         ))}
 
-        <KnowledgeReader publicId={r.public_id} canAsk={canAsk} abstracts={{ en: r.abstract, ar: r.abstract_ar }} fulltext={r.fulltext || null} />
+        <KnowledgeReader publicId={r.public_id} canAsk={canAsk} abstracts={{ en: r.abstract, ar: r.abstract_ar }} fulltext={r.fulltext || null} hasArticle={!!article} />
 
         {details.length > 0 && (
           <section id="research-details">
@@ -95,7 +112,7 @@ export default function RecordView({ canAsk, record: r, citation, hasUrl, shareU
           </section>
         )}
 
-        <ShareStudy record={r} url={shareUrl} />
+        <ShareStudy record={r} url={shareUrl} article={article} counting={counting ? { publicId: r.public_id, version: article?.version, language: locale === 'ar' ? 'ar' : 'en' } : null} />
 
         <LeavesOpen record={r} />
         {directions}

@@ -3,15 +3,18 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { useLocale } from '../LocaleProvider'
 import { KNOWLEDGE_MESSAGES } from '../../lib/i18nKnowledge'
 import s from './knowledge.module.css'
-import ArticleClosing from './ArticleClosing'
-export default function KnowledgeReader({publicId,canAsk,abstracts,fulltext}) {
-  return <ReaderForPaper key={publicId} publicId={publicId} canAsk={canAsk} abstracts={abstracts} fulltext={fulltext}/>
+import ArticleExplainer from './ArticleExplainer'
+import { QuoteIcon, UpIcon } from './articleIcons'
+// `hasArticle`: the page already shows the article (rendered on the server),
+// so it is not shown a second time here.
+export default function KnowledgeReader({publicId,canAsk,abstracts,fulltext,hasArticle}) {
+  return <ReaderForPaper key={publicId} publicId={publicId} canAsk={canAsk} abstracts={abstracts} fulltext={fulltext} hasArticle={hasArticle}/>
 }
-function ReaderForPaper({publicId,canAsk,abstracts,fulltext}) {
+function ReaderForPaper({publicId,canAsk,abstracts,fulltext,hasArticle}) {
   const {locale}=useLocale()
   const [question,setQuestion]=useState('')
   // Preserve the typed question on language changes, but never an old answer.
-  return <ReaderSession key={locale} publicId={publicId} canAsk={canAsk} abstracts={abstracts} fulltext={fulltext} locale={locale} question={question} setQuestion={setQuestion}/>
+  return <ReaderSession key={locale} publicId={publicId} canAsk={canAsk} abstracts={abstracts} fulltext={fulltext} hasArticle={hasArticle} locale={locale} question={question} setQuestion={setQuestion}/>
 }
 const problem=(t,status,reason)=>reason==='daily_limit'?t.askDaily:reason==='site_limit'?t.askSite:status===429?t.askBusy:reason==='no_support'?t.askUnsupported:t.askFailed
 // The sentence an answer rests on sits behind a small quotation mark at the end
@@ -24,35 +27,7 @@ function Point({t,claim}) {
     <blockquote id={id} dir="auto" hidden={!open}><span>{claim.quote}</span><a className={s.toSource} href={claim.source==='abstract_ar'?'#abstract-ar':'#abstract-en'} aria-label={t.askSee} title={t.askSee}><UpIcon/></a></blockquote>
   </div>
 }
-const QuoteIcon=()=><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M10 7H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2a4 4 0 0 1-3 3v2a6 6 0 0 0 5-6V9a2 2 0 0 0 0-2Zm10 0h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2a4 4 0 0 1-3 3v2a6 6 0 0 0 5-6V9a2 2 0 0 0 0-2Z"/></svg>
-const UpIcon=()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
-// The article and the abstract it was written from share one place: the reader
-// switches between them without leaving where they are.
-function Explainer({t,article,locale,publicId,abstracts,fulltext}) {
-  const [view,setView]=useState('plain')
-  const ar=locale==='ar'
-  const sourceLang=ar?(abstracts?.ar?'ar':'en'):(abstracts?.en?'en':'ar')
-  const abstract=abstracts?.[sourceLang]
-  const showAbstract=view==='abstract'&&!!abstract
-  return <section className={s.panel} aria-labelledby="explainer-label">
-    <div className={s.explainerHead}>
-      <p id="explainer-label" className={s.label}>{t.article}</p>
-      {abstract&&<div className={s.views} role="group" aria-labelledby="explainer-label">
-        <button type="button" className={s.view} aria-pressed={!showAbstract} onClick={()=>setView('plain')}>{t.viewPlain}</button>
-        <button type="button" className={s.view} aria-pressed={showAbstract} onClick={()=>setView('abstract')}>{t.source}</button>
-      </div>}
-    </div>
-    {showAbstract
-      ?<div key="abstract" className={s.swap} lang={sourceLang} dir={sourceLang==='ar'?'rtl':'ltr'}><p className={s.prose}>{abstract}</p></div>
-      :<div key="plain" className={s.swap}>
-        <h2 dir="auto">{ar?article.headline_ar:article.headline}</h2>
-        <p className={s.hint}>{t.articleLabel}</p>
-        <div className={s.prose} dir={ar?'rtl':'ltr'}>{(ar?article.body_ar:article.body_en).split(/\n\n+/).map((p,i)=><p key={i}>{p}</p>)}</div>
-      </div>}
-    <ArticleClosing publicId={publicId} locale={locale} fulltext={fulltext}/>
-  </section>
-}
-function ReaderSession({publicId,canAsk,abstracts,fulltext,locale,question,setQuestion}) {
+function ReaderSession({publicId,canAsk,abstracts,fulltext,hasArticle,locale,question,setQuestion}) {
   const t=KNOWLEDGE_MESSAGES[locale]
   const request=useRef(null),result=useRef(null)
   // The server already said whether this study takes questions, so the panel
@@ -130,6 +105,6 @@ function ReaderSession({publicId,canAsk,abstracts,fulltext,locale,question,setQu
       </div>
       <p className={s.privacy}>{t.askPrivacy} <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">{locale==='ar'?'شروط Google':'Google terms'}</a></p>
     </section>
-    {article&&<Explainer t={t} article={article} locale={locale} publicId={publicId} abstracts={abstracts} fulltext={fulltext}/>}
+    {article&&!hasArticle&&<ArticleExplainer article={article} locale={locale} publicId={publicId} abstracts={abstracts} fulltext={fulltext}/>}
   </>
 }

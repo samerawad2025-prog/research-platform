@@ -48,13 +48,14 @@ const VOID_FUNCTIONS = ['mark_submission_object_removed', 'record_upload_authori
 function pgClient({ psql }, { storage = null } = {}) {
   function builder(table) {
     const q = { op: 'select', cols: '*', filters: [], patch: null, rows: null, returning: null, single: null }
+    const window_ = () => (q.range ? `offset ${q.range[0]} limit ${q.range[1] - q.range[0] + 1}` : '')
     const where = () =>
       q.filters.length
-        ? 'where ' + q.filters.map(([k, c, v]) => (k === 'eq' ? `${c} = ${lit(v)}` : k === 'lt' ? `${c} < ${lit(v)}` : v === null ? `${c} is null` : `${c} is ${lit(v)}`)).join(' and ')
+        ? 'where ' + q.filters.map(([k, c, v]) => (k === 'in' ? `${c} in (${v.map(lit).join(', ')})` : k === 'eq' ? `${c} = ${lit(v)}` : k === 'lt' ? `${c} < ${lit(v)}` : v === null ? `${c} is null` : `${c} is ${lit(v)}`)).join(' and ')
         : ''
     function run() {
       let sql
-      if (q.op === 'select') sql = `select coalesce(json_agg(t), '[]') from (select ${q.cols} from ${table} ${where()}) t`
+      if (q.op === 'select') sql = `select coalesce(json_agg(t), '[]') from (select ${q.cols} from ${table} ${where()} ${window_()}) t`
       else if (q.op === 'update') {
         const set = Object.entries(q.patch).map(([k, v]) => `${k} = ${lit(v)}`).join(', ')
         sql = `with u as (update ${table} set ${set} ${where()} returning ${q.returning || 'id'}) select coalesce(json_agg(u), '[]') from u`
@@ -77,6 +78,8 @@ function pgClient({ psql }, { storage = null } = {}) {
       eq(c, v) { q.filters.push(['eq', c, v]); return b },
       is(c, v) { q.filters.push(['is', c, v]); return b },
       lt(c, v) { q.filters.push(['lt', c, v]); return b },
+      in(c, v) { q.filters.push(['in', c, v]); return b },
+      range(from, to) { q.range = [from, to]; return b },
       maybeSingle() { q.single = 'maybe'; return b },
       single() { q.single = 'single'; return b },
       then(resolve, reject) { try { resolve(run()) } catch (e) { reject(e) } },
