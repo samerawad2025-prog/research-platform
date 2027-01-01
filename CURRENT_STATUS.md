@@ -1,5 +1,44 @@
 # CURRENT_STATUS.md
 
+## 2027-01-01: Link previews use the two Niles
+
+The founder found that the bookshelf on the home link made it look like a history
+blog, and that the navy card of stacked English and Arabic lines looked generic.
+Of three designs the founder chose "The two rivers". The home, submission and
+library links, and every page without a picture of its own, share one picture:
+the White and Blue Niles meeting on navy, with the platform's English name small
+in the lower left. A study whose subject has no photograph (none of the four
+public studies today) gets a navy band with the name and the two rivers, then its
+type, year, institution, title and authors. Study links with a subject photograph
+look as before. The unused photographs and the separate submission and library
+pictures are removed, and their old addresses redirect to the current picture.
+The cards were drawn and checked locally in English and Arabic, including long and
+all-capitals titles, but not yet in WhatsApp itself. No migration, consent
+wording, provider or cost change.
+
+## "Why submit" moves as you scroll: 1 January 2027
+
+The founder found the home page's "Why submit" section too wordy and asked for it
+to move with scrolling. Each of the four reasons now has one line of text and a
+small picture of the feature: a search result, a citation built by the download
+code, the publication setting, and the read-and-confirm step, all labelled
+"Example". Where the tabs and a picture fit on the screen they stay in view while
+the page scrolls past, one reason at a time, with no timer. With reduced motion,
+on short screens, with very large text or without scripts, they are tap-only tabs
+(a plain list without scripts). The stylesheet holds the section before scripts
+run, so a reload lands where the reader was. Checked in Chromium only, not on a
+real phone or with a screen reader.
+
+Later on 1 January the founder asked for the scroll-through to play only once, so
+that scrolling back up is not slowed. It ends when the reader passes the section
+or turns back after the first reason: the section then takes only its own height,
+opens on the first reason and changes on tap, without moving what is on screen.
+A session cookie (`sarp_why`, holding nothing personal) keeps that across pages
+and reloads. The first pass is about two screens longer to scroll.
+The permission sentence for "Ask this study" and reviewed articles stays, with
+its detail on tap. The founder approved it for the live site. No migration,
+consent text, provider or cost change.
+
 ## 2027-01-01: "Ask this study" cites numbered sentences too
 
 The founder approved giving "Ask this study" the same change as Compare. Each
