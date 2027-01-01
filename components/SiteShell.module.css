@@ -32,7 +32,6 @@
 /* ---------- header: glass over the page ---------- */
 
 .header {
-  view-transition-name: site-header;
   position: sticky;
   inset-block-start: 0;
   z-index: 30;

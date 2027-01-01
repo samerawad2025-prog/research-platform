@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Study pages fetched ahead of a tap are reused for at most a minute, so a
+  // withdrawn study cannot linger in a visitor's browser for longer.
+  experimental: { staleTimes: { static: 60 } },
   // The agreement texts are read at request time by the terms route and
   // served only if their hash matches lib/submission/agreements.js.
   outputFileTracingIncludes: {

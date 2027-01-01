@@ -42,12 +42,11 @@ export default function RecordView({ canAsk, record: r, citation, hasUrl, shareU
   </a>
 
   return (
-    <div className={s.wrap}>
+    <ViewTransition enter="page-in" exit="page-out" default="none">
+    <div className={s.wrap} data-vt-page="">
       <article className={s.article}>
         <p className={s.eyebrow}><Link className={s.link} href="/research">{rt.back}</Link></p>
-        <ViewTransition name={`study-title-${r.public_id}`} share="morph" default="none">
-          <h1 className={s.h1} lang={main?.lang} dir="auto">{main?.text}</h1>
-        </ViewTransition>
+        <h1 className={s.h1} lang={main?.lang} dir="auto">{main?.text}</h1>
         {other && <p className={s.altTitle} lang={other.lang} dir="auto"><span className={s.srOnly}>{rt.titleOther}: </span>{other.text}</p>}
 
         {r.authors.length > 0 && (
@@ -118,5 +117,6 @@ export default function RecordView({ canAsk, record: r, citation, hasUrl, shareU
         <PageViewBeacon publicId={r.public_id} />
       </article>
     </div>
+    </ViewTransition>
   )
 }
