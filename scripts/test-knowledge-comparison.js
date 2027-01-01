@@ -3,9 +3,10 @@ const {handleComparison,validateComparison,providerSources,generateComparison}=r
 const ids=['abcdefghjkmn','abcdefghjkmp','abcdefghjkmq']
 const contexts=ids.map((public_id,i)=>({public_id,hash:'h'+i,paper_id:'PRIVATE',permission_id:12,
  source:{title:'Synthetic '+i,abstract:i===0?'The study surveyed 40 farms.':i===1?'The study interviewed 15 farmers.':'The study examined water use.',abstract_ar:'شملت الدراسة مزارع محلية.',contact:'PRIVATE'}}))
-const ref=(i,quote)=>({study:'S'+(i+1),source:'abstract',quote:quote||contexts[i].source.abstract})
-const own=(i,quote)=>({source:'abstract',quote:quote||contexts[i].source.abstract})
-const answer=(i,addresses='yes')=>addresses==='no'?{study:'S'+(i+1),addresses,text:'',evidence:[]}:{study:'S'+(i+1),addresses,text:'Reported sample.',evidence:[own(i)]}
+// Citations name a sentence by number: ref in a relation, own inside an answer.
+const ref=(i,sentence=1)=>({study:'S'+(i+1),source:'abstract',sentence})
+const own=(sentence=1)=>({source:'abstract',sentence})
+const answer=(i,addresses='yes')=>addresses==='no'?{study:'S'+(i+1),addresses,text:'',evidence:[]}:{study:'S'+(i+1),addresses,text:'Reported sample.',evidence:[own()]}
 const good={answers:[answer(0),answer(1)],relations:[{text:'The studies used different samples and methods.',evidence:[ref(0),ref(1)]}]}
 const env={PUBLIC_RESEARCH:'enabled',RESEARCH_KNOWLEDGE:'enabled',SUBMISSION_TOKEN_SECRET:'synthetic-test-only'}
 function setup({missing=-1,changed=-1,withdrawn=-1,quota=true,error=false,output=good}={}){
@@ -30,10 +31,13 @@ async function main(){
  assert.deepEqual(validateComparison({...good,answers:[answer(1),answer(0)]},contexts.slice(0,2)).answers.map(a=>a.publicId),ids.slice(0,2))
  // A reply with an unverifiable answer is rejected whole.
  for(const change of [
-  o=>o.answers[0].evidence[0].quote='Invented findings.',
-  o=>o.answers[0].evidence=[own(1)],
+  o=>o.answers[0].evidence[0].sentence=2,
+  o=>o.answers[0].evidence[0].sentence=0,
+  o=>o.answers[0].evidence[0].sentence='1',
+  o=>o.answers[0].evidence=[{source:'abstract',quote:'The study surveyed 40 farms.'}],
+  o=>o.answers[0].evidence=[ref(1)],
   o=>o.answers[0].evidence=[],
-  o=>o.answers[0].evidence=Array(4).fill(own(0)),
+  o=>o.answers[0].evidence=Array(4).fill(own()),
   o=>o.answers[0].evidence[0].source='private_file',
   o=>o.answers[0].study='S3',
   o=>o.answers[0].study='S4',
@@ -54,7 +58,7 @@ async function main(){
  for(const change of [
   o=>o.relations[0].evidence=[ref(0)],
   o=>o.relations[0].evidence=[ref(0),ref(0)],
-  o=>o.relations[0].evidence[0].quote='Invented findings.',
+  o=>o.relations[0].evidence[0].sentence=9,
   o=>o.relations[0].evidence[0].study='S3',
   o=>o.relations[0].text='',
   o=>o.relations[0].evidence=[ref(0),ref(1),ref(0),ref(1),ref(0)],
@@ -62,19 +66,20 @@ async function main(){
   const copy=JSON.parse(JSON.stringify(good));change(copy)
   const out=validateComparison(copy,contexts.slice(0,2))
   assert.deepEqual(out.relations,[]);assert.equal(out.addressed,2);assert.equal(out.dropped.length,1)
-  assert.ok(!JSON.stringify(out.answers).includes('Invented'))
  }
  assert.equal(validateComparison({...good,relations:Array(4).fill(good.relations[0])},contexts.slice(0,2)).relations.length,3)
- // A passage repeated by the model is shown once.
- assert.equal(validateComparison({...good,answers:[{...answer(0),evidence:[own(0),own(0)]},answer(1)]},contexts.slice(0,2)).answers[0].evidence.length,1)
- // Retyped punctuation is the same sentence; the source's own characters come back.
- const curly=contexts.map((c,i)=>({...c,source:{abstract:i===0?'The study asked 250 buyers who aren\u2019t affected between 2021\u20132022.':'the study interviewed 15 farmers.'}}))
- const retyped=validateComparison({answers:[{...answer(0),evidence:[own(0,"the study asked 250 buyers who aren't affected between 2021-2022.")]},{...answer(1),evidence:[own(1,'The study interviewed 15 farmers')]}],relations:[]},curly.slice(0,2))
- assert.equal(retyped.answers[0].evidence[0].quote,curly[0].source.abstract)
- assert.equal(retyped.answers[1].evidence[0].quote,'the study interviewed 15 farmers')
- // Different words, numbers or units still fail.
- for(const quote of ["The study asked 251 buyers who aren't affected","The study asked 250 buyers who are affected"])
-  assert.throws(()=>validateComparison({answers:[{...answer(0),evidence:[own(0,quote)]},answer(1,'no')],relations:[]},curly.slice(0,2)))
+ // A sentence cited twice by the model is shown once.
+ assert.equal(validateComparison({...good,answers:[{...answer(0),evidence:[own(),own()]},answer(1)]},contexts.slice(0,2)).answers[0].evidence.length,1)
+ // The reader sees the abstract's own sentence, mistakes and all, whatever the
+ // model would have typed. Sentences are numbered as they are sent.
+ const second='The study was conducted on number of (250) current and prospect investors.'
+ const rough=contexts.map((c,i)=>({...c,source:{abstract:i===0?'Banks, e.g. Islamic banks, were compared. '+second+'\n\nPlots covered 40 m².':'The study interviewed 15 farmers.',abstract_ar:'شملت الدراسة مزارع محلية.'}}))
+ const numbered=providerSources(rough.slice(0,2))
+ assert.deepEqual(numbered[0].abstract.map(x=>x.sentence),[1,2,3]);assert.equal(numbered[0].abstract[1].text,second)
+ assert.deepEqual(providerSources([{source:{abstract:'One sentence.'}}])[0].abstract_ar,[])
+ const cited=validateComparison({answers:[{...answer(0),evidence:[own(2),own(3)]},{...answer(1),evidence:[{source:'abstract_ar',sentence:1}]}],relations:[]},rough.slice(0,2))
+ assert.deepEqual(cited.answers[0].evidence.map(e=>e.quote),[second,'Plots covered 40 m².'])
+ assert.equal(cited.answers[1].evidence[0].quote,'شملت الدراسة مزارع محلية.')
  // A study that does not address the question carries no model prose at all.
  const none=validateComparison({answers:[answer(0,'no'),answer(1,'no')],relations:[]},contexts.slice(0,2))
  assert.equal(none.addressed,0);assert.ok(none.answers.every(a=>a.text===''&&a.evidence.length===0))
@@ -83,8 +88,6 @@ async function main(){
  // One readable study: per-study answer only; a relation needs two studies.
  assert.equal(validateComparison({answers:[answer(0)],relations:[]},contexts.slice(0,1)).addressed,1)
  assert.deepEqual(validateComparison({answers:[answer(0)],relations:good.relations},contexts.slice(0,1)).relations,[])
- const units=contexts.map(c=>({...c,source:{abstract:'The area was 40 m².'}}))
- assert.throws(()=>validateComparison({answers:[{...answer(0),evidence:[own(0,'The area was 40 m2.')]},answer(1,'no')],relations:[]},units))
  for(const invalid of [
   {...body,ids:[ids[0]]},{...body,ids:[ids[0],ids[0]]},{...body,ids},{...body,ids:[...ids,ids[0]]},
   {...body,ids:[ids[0],'private-token']},{...body,question:'a'},{...body,question:'x'.repeat(601)},
@@ -119,7 +122,7 @@ async function main(){
  }
  f=setup({withdrawn:1});r=await handleComparison({...f,env,body});assert.equal(r.status,409);assert.ok(!r.body.answers)
  f=setup({changed:1});r=await handleComparison({...f,env,body});assert.equal(r.status,409);assert.ok(!r.body.answers)
- f=setup({output:{answers:[{...answer(0),evidence:[own(0,'Invented')]},answer(1)],relations:[]}})
+ f=setup({output:{answers:[{...answer(0),evidence:[own(7)]},answer(1)],relations:[]}})
  r=await handleComparison({...f,env,body});assert.equal(r.status,503);assert.ok(!r.body.answers);assert.equal(r.body.reason,'no_support')
  f=setup();assert.equal((await handleComparison({...f,env:{},body})).status,404);assert.equal(f.calls.length,0)
  // A comparison is exactly two studies: a third is refused before any read.
@@ -141,6 +144,9 @@ async function main(){
   assert.ok(sent.systemInstruction.parts[0].text.includes('exactly one item per supplied study'))
   assert.ok(!sent.systemInstruction.parts[0].text.includes('S3'))
   assert.deepEqual(sent.generationConfig.responseSchema.properties.answers.items.properties.study.enum,['S1','S2'])
+  assert.ok(sent.systemInstruction.parts[0].text.includes('"sentence"'))
+  assert.equal(sent.generationConfig.responseSchema.properties.answers.items.properties.evidence.items.properties.sentence.type,'INTEGER')
+  assert.equal(JSON.parse(sent.contents[0].parts[0].text).source[0].abstract[0].sentence,1)
   assert.equal(sent.generationConfig.maxOutputTokens,4096)
   return {ok:true,json:async()=>({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify(good)}]}}]})}
  }

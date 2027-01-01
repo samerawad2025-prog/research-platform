@@ -19,6 +19,19 @@ sent another person's work. The Arabic avoids gendered verbs. No migration,
 permission, provider or cost change. Gmail's compose link could not be opened
 signed in from here; check it once after merge.
 
+## 2027-01-01: Compare's explanation cites numbered sentences
+
+The entry below was released the same day, and "Explain" on "Who or what did
+each study examine, and where?" for `4mjckvh4ppkp` and `k2yv2v9p69bn` still
+failed live, now as `no_support` with `detail: quote_not_found`. The model did
+not copy the sentences word for word. The likely reason is that it corrects the
+grammar of one of those abstracts as it copies. Compare now sends each abstract
+as numbered sentences and the model answers with numbers, so the page shows the
+abstract's own sentence. A number the abstract does not have is still rejected.
+"Ask this study" is unchanged and still checks copied quotations. No migration,
+consent wording, provider or cost change. After release, ask that comparison
+again.
+
 ## The submit page's footer no longer jumps: 1 January 2027
 
 While the agreement terms load, the submit page now keeps one screen of height
