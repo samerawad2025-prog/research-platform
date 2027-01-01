@@ -39,6 +39,16 @@ The permission sentence for "Ask this study" and reviewed articles stays, with
 its detail on tap. The founder approved it for the live site. No migration,
 consent text, provider or cost change.
 
+## 2027-01-01: "Ask this study" cites numbered sentences too
+
+The founder approved giving "Ask this study" the same change as Compare. Each
+abstract now goes to the model as numbered sentences and the model answers with
+numbers, so the quotation under each point is the abstract's own sentence and
+cannot fail on a copying difference. Each point cites one sentence. Article
+drafts, which an administrator reviews before publishing, still quote. No
+migration, consent wording, provider or cost change. After release, ask a few
+questions on the live site.
+
 ## 2027-01-01: a better message to the sender, and an email button that works
 
 Reported by the founder from the admin review of a published study: "Send by

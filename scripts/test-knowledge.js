@@ -4,7 +4,9 @@ const {generate,generationProfile,requestJson}=require('../lib/knowledge/gemini'
 const env={RESEARCH_KNOWLEDGE:'enabled',PUBLIC_RESEARCH:'enabled',ADMIN_REVIEW:'enabled',SUBMISSION_TOKEN_SECRET:'synthetic-test-secret'}
 const publicId='abcdefghjkmn',paperId='22222222-2222-4222-8222-222222222222',actor='11111111-1111-4111-8111-111111111111'
 const context={public_id:publicId,paper_id:paperId,permission_id:1,hash:'source-hash',source:{title:'Synthetic study',abstract:'The study surveyed 40 farms. Water use fell by 12 percent.'}}
-const good={insufficient:false,claims:[{text:'The study included 40 farms.',source:'abstract',quote:'The study surveyed 40 farms.'}]}
+// A reader's claim cites a sentence by number; an article draft quotes it.
+const good={insufficient:false,claims:[{text:'The study included 40 farms.',source:'abstract',sentence:1}]}
+const quoted=[{text:'The study included 40 farms.',source:'abstract',quote:'The study surveyed 40 farms.'}]
 function fixture(overrides={}){
   const calls=[];let generated=0
   const sb={auth:{getUser:async()=>({data:{user:{id:actor}}})},rpc:async(name,args)=>{
@@ -34,34 +36,40 @@ async function run(){
   assert.equal(writes,1)
   assert.equal(await saveKnowledgeChoice({token:'a'.repeat(64),language:'en',choice,fetchImpl:async()=>{throw Error('offline')}}),'unavailable')
   assert.equal(await saveKnowledgeChoice({token:'a'.repeat(64),language:'en',choice,fetchImpl:async()=>({ok:false,json:async()=>({reason:'conflict'})})}),'unavailable')
-  assert.equal(validateOutput(good,context).claims.length,1)
-  assert.throws(()=>validateOutput({insufficient:false,claims:[{text:'Invented',source:'abstract',quote:'There were 500 farms.'}]},context))
-  assert.throws(()=>validateOutput({claims:[{text:'No',source:'private_file',quote:'The study surveyed 40 farms.'}]},context))
+  assert.deepEqual(validateOutput(good,context).claims,[{text:'The study included 40 farms.',source:'abstract',quote:'The study surveyed 40 farms.'}])
   assert.deepEqual(validateOutput({insufficient:true,claims:[]},context),{insufficient:true,claims:[]})
+  const cite=over=>({insufficient:false,claims:[{...good.claims[0],...over}]})
   for (const invalid of [
+    cite({sentence:3}), cite({sentence:0}), cite({sentence:'1'}), cite({sentence:1.5}), cite({sentence:undefined}),
+    cite({sentence:undefined,quote:'The study surveyed 40 farms.'}), cite({source:'private_file'}), cite({source:'abstract_ar'}), cite({text:' '}),
     {claims:good.claims}, {insufficient:'false',claims:good.claims},
     {insufficient:true,claims:good.claims}, {insufficient:false,claims:[]},
     {insufficient:false,claims:Array(5).fill(good.claims[0])},
   ]) assert.throws(()=>validateOutput(invalid,context))
+  // The page shows the abstract's own sentence, with its mistakes, in both languages.
+  const rough={source:{abstract:'Banks, e.g. Islamic banks, were compared. The study was conducted on number of (250) current and prospect investors.\n\nPlots covered 40 m².',abstract_ar:'شملت الدراسة 250 مستثمراً. استخدمت العينة الطبقية.'}}
+  const shown=validateOutput({insufficient:false,claims:[{text:'Claim',source:'abstract',sentence:2},{text:'Claim',source:'abstract',sentence:3},{text:'Claim',source:'abstract_ar',sentence:2}]},rough).claims.map(c=>c.quote)
+  assert.deepEqual(shown,['The study was conducted on number of (250) current and prospect investors.','Plots covered 40 m².','استخدمت العينة الطبقية.'])
+  // Article drafts still quote: units and accents are kept, and a retyped
+  // apostrophe, dash, first capital or closing stop gives the source's own characters.
+  const draft=(claims,from)=>validateOutput({headline:'Study',headline_ar:'دراسة',en:claims,ar:claims},from,true)
   const units={source:{abstract:'The sampled area was 40 m². Café observations were recorded.'}}
   const unitClaim={text:'The area was 40 m².',source:'abstract',quote:'The sampled area was 40 m².'}
-  assert.equal(validateOutput({insufficient:false,claims:[unitClaim]},units).claims.length,1)
-  assert.throws(()=>validateOutput({insufficient:false,claims:[{...unitClaim,quote:'The sampled area was 40 m2.'}]},units))
-  assert.equal(validateOutput({insufficient:false,claims:[{...unitClaim,quote:'Cafe\u0301 observations were recorded.'}]},units).claims.length,1)
-  // The model may retype apostrophes, dashes, the first capital or a closing
-  // stop. The answer then quotes the source's own characters.
+  assert.equal(draft([unitClaim],units).evidence.en.length,1)
+  assert.throws(()=>draft([{...unitClaim,quote:'The sampled area was 40 m2.'}],units))
+  assert.equal(draft([{...unitClaim,quote:'Cafe\u0301 observations were recorded.'}],units).evidence.en.length,1)
   const typed={source:{abstract:'Buyers who aren\u2019t affected were counted. the study ran 2021\u20132022, in one town.'}}
-  for(const [quote,shown] of [
+  for(const [quote,kept] of [
     ["Buyers who aren't affected were counted.",'Buyers who aren\u2019t affected were counted.'],
     ['The study ran 2021-2022','the study ran 2021\u20132022'],
     ['the study ran 2021\u20132022.','the study ran 2021\u20132022'],
-  ])assert.equal(validateOutput({insufficient:false,claims:[{text:'Claim',source:'abstract',quote}]},typed).claims[0].quote,shown)
+  ])assert.equal(draft([{text:'Claim',source:'abstract',quote}],typed).evidence.en[0].quote,kept)
   for(const quote of ['Buyers who are affected were counted.','the study ran 2021-2023','in one city.'])
-    assert.throws(()=>validateOutput({insufficient:false,claims:[{text:'Claim',source:'abstract',quote}]},typed))
-  const article={headline:'Farm study',headline_ar:'دراسة المزارع',en:good.claims,ar:good.claims}
+    assert.throws(()=>draft([{text:'Claim',source:'abstract',quote}],typed))
+  const article={headline:'Farm study',headline_ar:'دراسة المزارع',en:quoted,ar:quoted}
   assert.equal(validateOutput(article,context,true).evidence.en.length,1)
-  assert.throws(()=>validateOutput({...article,ar:[{...good.claims[0],quote:'Invented evidence'}]},context,true))
-  assert.throws(()=>validateOutput({...article,en:Array(5).fill(good.claims[0])},context,true))
+  assert.throws(()=>validateOutput({...article,ar:[{...quoted[0],quote:'Invented evidence'}]},context,true))
+  assert.throws(()=>validateOutput({...article,en:Array(5).fill(quoted[0])},context,true))
   let f=fixture()
   let r=await handleKnowledge({...f,env:{},body:{}})
   assert.equal(r.status,404);assert.equal(f.calls.length,0)
@@ -94,7 +102,7 @@ async function run(){
   assert.equal(r.body.reason,'invalid_evidence')
   assert.equal(f.calls.some(c=>c.name==='knowledge_save_draft'),false)
   f=fixture({knowledge_save_draft:()=>({error:{message:'private database detail'}})})
-  r=await handleKnowledgeAdmin({...f,generate:async()=>({headline:'Study',headline_ar:'دراسة',en:good.claims,ar:good.claims}),env,token:'valid-synthetic-token-long-enough',body:{action:'generate',paperId}})
+  r=await handleKnowledgeAdmin({...f,generate:async()=>({headline:'Study',headline_ar:'دراسة',en:quoted,ar:quoted}),env,token:'valid-synthetic-token-long-enough',body:{action:'generate',paperId}})
   assert.equal(r.body.reason,'draft_save_failed')
   assert.ok(!JSON.stringify(r).includes('private database detail'))
   const gEnv={AI_PROVIDER:'gemini',GEMINI_DATA_TERMS:'unpaid',GEMINI_API_KEY:'synthetic-never-valid',GEMINI_MODEL:'gemini-3.5-flash-lite'}
@@ -123,6 +131,14 @@ async function run(){
       assert.equal(body.generationConfig.maxOutputTokens,article?8192:4096)
       assert.ok(!body.tools && !body.cachedContent,'no search, external storage or tools added')
       assert.ok(body.systemInstruction.parts[0].text.includes('proposed framework'))
+      const sent=JSON.parse(body.contents[0].parts[0].text).source, shape=body.generationConfig.responseSchema.properties[article?'en':'claims'].items
+      assert.deepEqual(shape.required,['text','source',article?'quote':'sentence'])
+      if(article){assert.equal(sent.abstract,context.source.abstract);assert.ok(body.systemInstruction.parts[0].text.includes('exact supporting quotation'))}
+      else{
+        assert.deepEqual(sent.abstract,[{sentence:1,text:'The study surveyed 40 farms.'},{sentence:2,text:'Water use fell by 12 percent.'}]);assert.deepEqual(sent.abstract_ar,[])
+        assert.equal(shape.properties.sentence.type,'INTEGER');assert.ok(body.systemInstruction.parts[0].text.includes('"sentence"'))
+        assert.ok(!body.systemInstruction.parts[0].text.includes('quotation'))
+      }
       return {ok:true,json:async()=>({candidates:[{finishReason:'STOP',content:{parts:[{thought:true,text:'not output'},{text:JSON.stringify(good)}]}}]})}
     }})
   }
@@ -205,7 +221,7 @@ async function run(){
       assert.equal(out.r.status, 429); assert.equal(out.r.body.reason, reason)
     }
     const fx = fixture()
-    const bad = await handleKnowledge({ ...fx, env, body: { action: 'ask', publicId, question: 'Unsupported question', language: 'en' }, generate: async () => ({ insufficient: false, claims: [{ text: 'x', source: 'abstract', quote: 'words that are not in it' }] }) })
+    const bad = await handleKnowledge({ ...fx, env, body: { action: 'ask', publicId, question: 'Unsupported question', language: 'en' }, generate: async () => ({ insufficient: false, claims: [{ text: 'x', source: 'abstract', sentence: 9 }] }) })
     assert.equal(bad.status, 503); assert.equal(bad.body.reason, 'no_support')
     // A failed attempt keeps nothing, and the route's shared cache is asked by study, abstract and language.
     const seen = [], kept = new Map()
