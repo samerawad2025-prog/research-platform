@@ -1,10 +1,16 @@
 # CURRENT_STATUS.md
 
-## Research files up to 50 MB (open PR, needs migration 0027)
+## Uploads carry on after a dropped connection (open PR)
+
+Files over 6 MB now go to Storage in 6 MB pieces through its signed resumable endpoint, with the same upload token as before. When the connection drops the form says so, waits, and carries on from what arrived; after about two minutes without headway it gives up, and pressing submit again resumes the same upload. Smaller files still go in one request. No migration, permission or dependency.
+
+Checked against a stand-in Storage server (unit and browser tests). On the test project only the endpoint's existence, its browser permissions and its refusal of a bad token were checked: **no real file has gone through it**, so try one large upload after release. A reload or a closed page still starts over. The 30-minute window to finish a submission is unchanged, so a very slow upload of a large file can still expire.
+
+## Research files up to 50 MB (PR 134, live 2 January)
 
 Large scanned theses were refused at 20 MB. The form, the intent and finalize checks, the admin redacted copy and the bucket now allow 50 MB, which is the most the Supabase free plan stores in one file and the most Gemini reads in one PDF. Vercel is not in the upload path (the browser uploads straight to Storage).
 
-**Release order:** apply `0027_larger_files.sql` first, then merge. The old code keeps enforcing 20 MB, so applying early changes nothing. Not applied to production.
+`0027_larger_files.sql` was applied to production on 2 January 2027 with the founder's approval, then merged. Checked live: bucket, checks, function body and grants, and the limit the form receives.
 
 Checked with synthetic 29 MB and 50 MB scans: the reading step sends a 2 to 5 MB slice; for files whose pages share one image list the slice is the whole file, and peak memory stayed near 350 MB of the function's 2 GB. No real scanned thesis has been tried.
 
