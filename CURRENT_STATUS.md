@@ -1,5 +1,11 @@
 # CURRENT_STATUS.md
 
+## Review one study after another (2 January 2027)
+
+A submission's review page now links to the next one waiting for a decision (confirmed by its sender, not yet decided) and shows how many wait. When another one is waiting, **Approve and next** approves and opens it; the screen that opens names what was approved, with **Tell the sender** and **View page**. **Approve** still stays on the study. The page also stays when the approval did not make the study public (an embargo, for example), so the reason is read, and when the answer to the approval was lost. The buttons on the screen that opens wait 0.7 seconds, so a double tap cannot approve the next study as well. No migration, dependency or new endpoint: the list is the existing queue request filtered to pending, confirmed submissions.
+
+Checked with synthetic data in the admin browser suite (English at 1280px, Arabic at 360px) and for overflow and accessibility from 320px to 2560px. Not tried against the live review queue.
+
 ## Several theses in a row (2 January 2027, waiting for the founder)
 
 Someone depositing more than one work had to type their details again each time. The thank-you screen (and "Start a new submission" after a wrong or password-protected file) now offers to submit another, and the form starts with name, email, WhatsApp, role, sharing and reading choices filled in. File, authors and the agreement box start empty. The details stay in that tab for four hours and only that link uses them. No server, database or permission change. Checked with unit tests and a hosted browser test in both languages; not tried by a real depositor.

@@ -487,6 +487,27 @@ async function main() {
     for (const code of [...new Set([...m23.matchAll(/'error', '([a-z_]+)'/g)].map((x) => x[1]))]) assert.ok(new RegExp(`\\b${code}: 409`).test(src), code)
   })
 
+  await check('moving down the list: the next study still waiting for a decision', () => {
+    const { nextWaiting, waitingOthers } = require('../lib/admin/waiting')
+    const item = (paper_id, day, extra = {}) => ({ paper_id, submitted_at: `2027-01-0${day}T10:00:00.123456+00:00`, status: 'pending', states: { confirmed: true }, ...extra })
+    // Queue order: newest first. Unconfirmed and decided studies are not waiting.
+    const list = [item('d', 4), item('x', 3, { states: { confirmed: false } }), item('c', 3), item('y', 2, { status: 'declined' }), item('b', 2), item('a', 1)]
+    const next = (id, day) => nextWaiting(list, id, `2027-01-0${day}T10:00:00.123456+00:00`)?.paper_id || null
+    assert.deepStrictEqual(waitingOthers(list, 'c').map((x) => x.paper_id), ['d', 'b', 'a'])
+    assert.strictEqual(next('d', 4), 'c')
+    assert.strictEqual(next('c', 3), 'b')
+    assert.strictEqual(next('a', 1), 'd', 'after the last one, back to the top')
+    // The one just decided has left the list: its date places it.
+    const without = list.filter((x) => x.paper_id !== 'c')
+    assert.strictEqual(nextWaiting(without, 'c', '2027-01-03T10:00:00.123456+00:00').paper_id, 'b')
+    assert.strictEqual(nextWaiting(without, 'z', '2026-12-01T10:00:00+00:00').paper_id, 'd')
+    // A decided study still listed (its status already changed) keeps its place.
+    assert.strictEqual(nextWaiting(list.map((x) => (x.paper_id === 'c' ? { ...x, status: 'approved' } : x)), 'c', '').paper_id, 'b')
+    assert.strictEqual(nextWaiting([item('a', 1)], 'a', '2027-01-01'), null)
+    assert.strictEqual(nextWaiting([], 'a', '2027-01-01'), null)
+    assert.strictEqual(nextWaiting(undefined, 'a'), null)
+  })
+
   await check('review action and feedback wording exists in both languages', () => {
     const { REVIEW_ACTIONS } = require('../lib/i18nReviewActions')
     const { ADMIN_MESSAGES } = require('../lib/i18nAdmin')

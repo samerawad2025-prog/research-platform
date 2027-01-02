@@ -5,10 +5,12 @@
 // state here and a short message; a failure says why and what to do next.
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { REVIEW_ACTIONS } from '../../lib/i18nReviewActions'
 import { KNOWLEDGE_MESSAGES } from '../../lib/i18nKnowledge'
 import { DELETION } from '../../lib/i18nDeletion'
 import { api } from '../../lib/admin/adminClient'
+import { setArrival } from '../../lib/admin/adminCache'
 import { errorText } from './AdminProvider'
 import { useToast } from './Toasts'
 import { ActionButton, ConfirmDialog, Icon } from './ui'
@@ -18,27 +20,37 @@ import s from './admin.module.css'
 import f from './feedback.module.css'
 
 const resultOf = (decision) => (decision === 'reopen' ? 'pending' : decision)
+// A second tap on the screen that follows "Approve and next" must not approve
+// that study too, so its buttons wait a moment.
+const ARRIVAL_HOLD_MS = 700
 
 export default function DecisionCard({
   d, t, locale, paperId, isAdmin, reload, apply, busy, setBusy, detailsOpen, onToggleDetails, onOpenSection,
-  deleting, onDelete, deleteButton, knowledgeEnabled, onTell, fileNotice,
+  deleting, onDelete, deleteButton, knowledgeEnabled, onTell, fileNotice, waiting, arrived,
 }) {
   const r = t.review
   const a = REVIEW_ACTIONS[locale]
   const toast = useToast()
+  const router = useRouter()
   const [step, setStep] = useState(null) // 'authority' | 'version'
   const [confirm, setConfirm] = useState(null) // 'declined' | 'withdrawn'
   const [version, setVersion] = useState('')
   const [authorityNote, setAuthorityNote] = useState('')
   const [problem, setProblem] = useState(null) // { text, list, retry }
   const [decidedHere, setDecidedHere] = useState(false)
-  const [next, setNext] = useState(null)
+  // The press in progress is "Approve and next"; saved, and about to move on.
+  const [thenNext, setThenNext] = useState(false)
+  const [advancing, setAdvancing] = useState(false)
+  const [held, setHeld] = useState(arrived)
+  // Fixed when the card appears, so a late list never moves the buttons.
+  const [offerNext] = useState(() => !!waiting.next)
   const [scrolledPast, setScrolledPast] = useState(false)
   const card = useRef(null)
   const head = useRef(null)
   const body = useRef(null)
   const bar = useRef(null)
   const approveButton = useRef(null)
+  const nextButton = useRef(null)
   const stepBox = useRef(null)
   const problemBox = useRef(null)
   const file = useOpenFile(paperId, t)
@@ -53,6 +65,11 @@ export default function DecisionCard({
   const needsAuthority = d.submitter?.claimed_role === 'authorized_depositor' && !d.review.authority_verified_at
   // The one forward step from this state: approve, reopen, or nothing left.
   const primary = status === 'withdrawn' ? 'reopen' : status === 'approved' && inEffect ? null : 'approved'
+  const next = waiting.next
+  // Only for a study still undecided: reversing a refusal is not part of a run.
+  const canAdvance = offerNext && primary === 'approved' && !['approved', 'declined'].includes(status) && !!next
+  const decided = decidedHere && status !== 'pending' && !advancing
+  const locked = !!busy || held || advancing
   const working = busy.startsWith('decide:') ? busy.slice(7) : ''
 
   const tone = status === 'approved' ? (stale ? 'wait' : 'ok') : status === 'declined' ? 'bad' : status === 'withdrawn' ? 'muted' : 'wait'
@@ -75,17 +92,12 @@ export default function DecisionCard({
     permission_not_supported: d.acceptance?.legacy ? 'lg-h' : 'ev-h', blocking_issue_open: 'issues-h',
   })[code]
 
-  async function findNext() {
-    const res = await api('GET', 'queue?status=pending&limit=10')
-    if (res.ok) setNext(res.data.items?.find((x) => x.paper_id !== paperId && x.states?.confirmed) || null)
-  }
-
   async function undo(revision) {
     setBusy('decide:reopen')
     const res = await api('POST', `reviews/${paperId}/decision`, { decision: 'reopen', reason: null, expectedRevision: revision, disseminationVersionId: null })
     if (res.ok) {
       apply({ status: 'pending', revision: res.data?.revision })
-      setNext(null)
+      waiting.refresh()
       toast.show({ id: 'decision', text: a.saved.reopen, detail: a.reopened })
     } else toast.show({ id: 'decision', tone: 'error', text: errorText(t, res) })
     await reload()
@@ -93,9 +105,10 @@ export default function DecisionCard({
   }
 
   // The change is saved: show it at once, then fetch the full record.
-  async function settle(decision, data, { previous, wasPublic, fresh, recovered }) {
+  async function settle(decision, data, { previous, wasPublic, fresh, recovered, goNext }) {
+    const target = goNext ? next : null
     apply({ status: data?.status || resultOf(decision), revision: data?.revision })
-    setConfirm(null); setStep(null); setDecidedHere(true); setBusy('')
+    setConfirm(null); setStep(null); setDecidedHere(true); setBusy(''); setAdvancing(!!target)
     const message = {
       id: 'decision',
       text: a.saved[decision],
@@ -105,12 +118,27 @@ export default function DecisionCard({
         ? { label: a.undo, onClick: () => undo(data.revision) }
         : null,
     }
-    toast.show(message)
+    // Moving on says it on the next screen instead.
+    if (!target) toast.show(message)
     requestAnimationFrame(() => {
       const at = document.activeElement
       if (!at || at === document.body || card.current?.contains(at) || bar.current?.contains(at)) head.current?.focus({ preventScroll: true })
     })
     const now = fresh || await reload()
+    // Only a study that is now public is left behind. Anything else stays on
+    // screen, where it says why.
+    if (target && now?.states?.publication_approved && now.eligibility?.record_public) {
+      const study = now.paper
+      setArrival({
+        to: target.paper_id,
+        from: { id: paperId, title: (locale === 'ar' && study.title_ar) || study.title || study.title_ar || t.queue.untitled, publicUrl: now.public_url || null },
+      })
+      router.push(`/admin/review/${target.paper_id}`)
+      return
+    }
+    setAdvancing(false)
+    if (target) toast.show(message)
+    waiting.refresh()
     if (!now) {
       toast.show({ id: 'refresh', tone: 'error', text: t.feedback.refreshFailed, action: { label: t.feedback.reload, onClick: reload } })
       return
@@ -119,13 +147,13 @@ export default function DecisionCard({
       const live = now.public_site_enabled && now.eligibility?.record_public
       toast.show({ ...message, detail: recovered ? a.savedAnyway : live ? a.publicNow : a.notPublicYet, action: now.public_url ? { label: a.view, href: now.public_url } : null })
     }
-    if (decision !== 'reopen') findNext()
   }
 
-  async function decide(decision, { confirmed = false } = {}) {
-    if (busy) return
+  async function decide(decision, { confirmed = false, goNext = false } = {}) {
+    if (locked) return
     const previous = status
     if (previous === 'approved' && (decision === 'declined' || decision === 'withdrawn') && !confirmed) { setConfirm(decision); return }
+    setThenNext(goNext)
     if (decision === 'approved' && needsAuthority) { setStep('authority'); return }
     if (decision === 'approved' && fullText && !chosen) { setStep('version'); return }
     const request = {
@@ -133,9 +161,9 @@ export default function DecisionCard({
       expectedRevision: d.revision, disseminationVersionId: decision === 'approved' && fullText ? chosen : null,
     }
     const wasPublic = isPublic
-    setBusy(`decide:${decision}`); setProblem(null); setNext(null)
+    setBusy(`decide:${decision}`); setProblem(null)
     const res = await api('POST', `reviews/${paperId}/decision`, request)
-    if (res.ok) { await settle(decision, res.data, { previous, wasPublic }); return }
+    if (res.ok) { await settle(decision, res.data, { previous, wasPublic, goNext }); return }
     if (res.status === 0 || res.status >= 500) {
       // The answer was lost or broken: the change may have been saved. Read
       // the record before saying what happened.
@@ -144,7 +172,7 @@ export default function DecisionCard({
         await settle(decision, { status: now.review.status, revision: now.revision }, { previous, wasPublic, fresh: now, recovered: true })
         return
       }
-      setProblem({ text: !now ? a.unconfirmed : res.status === 0 ? a.nothingChanged : errorText(t, res), retry: { decision, confirmed } })
+      setProblem({ text: !now ? a.unconfirmed : res.status === 0 ? a.nothingChanged : errorText(t, res), retry: { decision, confirmed, goNext } })
     } else {
       setProblem({ text: errorText(t, res), list: (res.data?.failures || []).map((x) => ({ code: x.code, text: blockerText(r, x, t.scorecard.sep) })) })
       if (res.data?.reason === 'stale_revision') await reload()
@@ -161,7 +189,7 @@ export default function DecisionCard({
     await reload()
     setBusy(''); setStep(null); setAuthorityNote('')
     toast.show({ id: 'decision', text: a.authoritySaved })
-    requestAnimationFrame(() => approveButton.current?.focus())
+    requestAnimationFrame(() => (thenNext ? nextButton : approveButton).current?.focus())
   }
 
   async function useOriginal() {
@@ -183,11 +211,20 @@ export default function DecisionCard({
   useEffect(() => {
     const el = body.current
     if (!el || typeof IntersectionObserver === 'undefined') return
-    const observer = new IntersectionObserver(([x]) => setScrolledPast(!x.isIntersecting && x.boundingClientRect.top < 0), { rootMargin: '-72px 0px 0px 0px' })
+    // The deep bottom margin counts everything below the screen as in view, so a
+    // jump straight past the card is noticed as well as a scroll.
+    const observer = new IntersectionObserver(([x]) => setScrolledPast(!x.isIntersecting && x.boundingClientRect.top < 0), { rootMargin: '-72px 0px 100000px 0px' })
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
-  const barShown = scrolledPast && isAdmin && !!primary && !step && !confirm && !deleting
+  useEffect(() => {
+    if (!held) return
+    const timer = setTimeout(() => setHeld(false), ARRIVAL_HOLD_MS)
+    return () => clearTimeout(timer)
+  }, [held])
+  // Once this one is settled, the phone bar offers the next instead.
+  const barMovesOn = !!next && (decided || !primary)
+  const barShown = scrolledPast && isAdmin && (!!primary || barMovesOn) && !advancing && !step && !confirm && !deleting
   useEffect(() => {
     if (!barShown) return
     const root = document.documentElement
@@ -198,7 +235,8 @@ export default function DecisionCard({
   // Used by the card and by the phone bar.
   const forward = primary === 'reopen'
     ? { pending: working === 'reopen', pendingLabel: a.reopening, onClick: () => decide('reopen'), children: a.reopen }
-    : { pending: working === 'approved', pendingLabel: a.approving, onClick: () => decide('approved'), children: stale ? a.approveAgain : a.approve }
+    : { pending: working === 'approved' && !thenNext, pendingLabel: a.approving, onClick: () => decide('approved'), children: stale ? a.approveAgain : a.approve }
+  const onward = { pending: working === 'approved' && thenNext, pendingLabel: a.approving, onClick: () => decide('approved', { goNext: true }), children: a.approveNext }
 
   return (
     <section ref={card} className={f.decision} data-tone={tone} data-section="decision" aria-label={a.actions}>
@@ -232,7 +270,7 @@ export default function DecisionCard({
             <div>
               <p>{problem.text}</p>
               {problem.list?.length > 0 && <ul>{problem.list.map((x) => <li key={x.code}>{x.text}{sectionFor(x.code) && <> <button type="button" className={s.link} onClick={() => onOpenSection(sectionFor(x.code))}>{a.resolve}</button></>}</li>)}</ul>}
-              {problem.retry && <button type="button" className={s.link} disabled={!!busy} onClick={() => decide(problem.retry.decision, { confirmed: problem.retry.confirmed })}>{t.retry}</button>}
+              {problem.retry && <button type="button" className={s.link} disabled={locked} onClick={() => decide(problem.retry.decision, { confirmed: problem.retry.confirmed, goNext: problem.retry.goNext })}>{t.retry}</button>}
             </div>
           </div>
         )}
@@ -263,7 +301,7 @@ export default function DecisionCard({
               <ActionButton className={s.secondary} pending={file.opening} pendingLabel={r.opening} onClick={file.open}>{r.openOriginal}</ActionButton>
               {versions.length === 0
                 ? <ActionButton className={s.primary} pending={busy === 'des'} pendingLabel={r.designating} disabled={!!busy} onClick={useOriginal}>{a.useOriginal}</ActionButton>
-                : <ActionButton className={s.primary} pending={working === 'approved'} pendingLabel={a.approving} disabled={!!busy || !chosen} onClick={() => decide('approved')}>{a.approve}</ActionButton>}
+                : <ActionButton className={s.primary} pending={working === 'approved'} pendingLabel={a.approving} disabled={locked || !chosen} onClick={() => decide('approved', { goNext: thenNext && !!next })}>{thenNext && next ? a.approveNext : a.approve}</ActionButton>}
               <button type="button" className={s.secondary} disabled={!!busy} onClick={() => setStep(null)}>{t.cancel}</button>
             </div>
             {file.link && <p><a href={file.link} target="_blank" rel="noopener noreferrer">{t.feedback.openFile}</a></p>}
@@ -273,24 +311,27 @@ export default function DecisionCard({
 
         {isAdmin && !step && (
           <div className={f.actions}>
-            {primary && <ActionButton ref={approveButton} data-primary className={s.primary} disabled={!!busy} {...forward} />}
+            {canAdvance && <ActionButton ref={nextButton} data-primary className={s.primary} disabled={locked} {...onward} />}
+            {primary && <ActionButton ref={approveButton} data-primary={!canAdvance || undefined} data-wide className={canAdvance ? s.secondary : s.primary} disabled={locked} {...forward} />}
             {!primary && d.public_url && <a data-primary className={f.primaryLink} href={d.public_url} target="_blank" rel="noopener noreferrer">{r.publicLinkOpen}</a>}
             {!primary && onTell && <button type="button" data-primary className={s.secondary} onClick={onTell}>{a.tell}</button>}
             {status !== 'withdrawn' && status !== 'declined' && (
-              <ActionButton className={primary ? s.secondary : f.quiet} pending={working === 'declined' && !confirm} pendingLabel={a.declining} disabled={!!busy} onClick={() => decide('declined')}>{a.decline}</ActionButton>
+              <ActionButton className={primary ? s.secondary : f.quiet} pending={working === 'declined' && !confirm} pendingLabel={a.declining} disabled={locked} onClick={() => decide('declined')}>{a.decline}</ActionButton>
             )}
             {status !== 'withdrawn' && (
-              <ActionButton className={primary ? s.secondary : f.quiet} pending={working === 'withdrawn' && !confirm} pendingLabel={a.archiving} disabled={!!busy} onClick={() => decide('withdrawn')}>{a.archive}</ActionButton>
+              <ActionButton className={primary ? s.secondary : f.quiet} pending={working === 'withdrawn' && !confirm} pendingLabel={a.archiving} disabled={locked} onClick={() => decide('withdrawn')}>{a.archive}</ActionButton>
             )}
           </div>
         )}
 
-        {next && (
-          <Link className={f.next} href={`/admin/review/${next.paper_id}`}>
+        {advancing && <p role="status" className={f.checking}><span className={f.spinner} aria-hidden="true" />{a.openingNext}</p>}
+        {decided && next && (
+          <Link className={f.next} href={`/admin/review/${next.paper_id}`} onNavigate={() => setArrival({ to: next.paper_id })}>
             <span><small>{a.next}</small><strong>{next.title || next.title_ar || t.queue.untitled}</strong></span>
             <Icon name="forward" />
           </Link>
         )}
+        {decided && !next && waiting.known && !waiting.failed && <p className={s.muted}>{a.noneWaiting}</p>}
       </div>
 
       <div className={f.utility}>
@@ -306,9 +347,11 @@ export default function DecisionCard({
         onConfirm={() => decide(confirm, { confirmed: true })} onCancel={() => setConfirm(null)} />
 
       {barShown && (
-        <div ref={bar} className={f.quickBar}>
+        <div ref={bar} className={f.quickBar} data-quick-bar>
           <span className={f.quickStatus}>{title}</span>
-          <ActionButton data-primary className={s.primary} disabled={!!busy} {...forward} />
+          {barMovesOn
+            ? <Link data-primary className={f.primaryLink} href={`/admin/review/${next.paper_id}`} onNavigate={() => setArrival({ to: next.paper_id })}>{a.nextWaiting(waiting.count)}</Link>
+            : <ActionButton data-primary className={s.primary} disabled={locked} {...(canAdvance ? onward : forward)} />}
         </div>
       )}
     </section>
