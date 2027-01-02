@@ -26,6 +26,9 @@ const units = ({ json }) => json(`select json_agg(json_build_array(u.name_en, u.
   join institutions i on i.id = u.institution_id where i.slug = 'university-of-khartoum'`)
 
 const upgraded = create('faculty_names_test', execFileSync('git', ['-C', ROOT, 'show', `${BASE_REF}:supabase/schema.sql`], { encoding: 'utf8', maxBuffer: 1 << 24 }))
+// Back to the state before 0028, whatever the base schema already carries.
+upgraded.sqlOk(`update academic_units set name_ar = null,
+  source_note = replace(source_note, ' Arabic name confirmed by the founder on 2027-01-02.', '')`)
 // A name someone already entered is kept.
 upgraded.sqlOk(`update academic_units set name_ar = 'اسم أدخله مراجع' where name_en = 'Faculty of Law'`)
 pipe('faculty_names_test', read('supabase/migrations/0028_uofk_arabic_faculty_names.sql'))
