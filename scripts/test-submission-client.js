@@ -13,6 +13,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 
 const flow = require('../lib/submission/clientFlow')
+const repeat = require('../lib/submission/repeatDeposit')
 const { parseAgreement, acceptanceSentence } = require('../lib/submission/agreementMarkdown')
 const { validateLinkedIn, publicLinkedIn, LINKEDIN_PROFILE } = require('../lib/validation/linkedin')
 const { AGREEMENTS } = require('../lib/submission/agreements')
@@ -125,6 +126,71 @@ check('pending/receipt storage: no file and no confirmation token kept; expiry i
   assert.strictEqual(flow.takeReceived(), false, 'one time only')
   delete global.window
   assert.strictEqual(flow.readPending(), null, 'no storage is not an error')
+})
+
+const memoryStore = () => {
+  const map = new Map()
+  return { map, getItem: (k) => map.get(k) ?? null, setItem: (k, v) => map.set(k, String(v)), removeItem: (k) => map.delete(k) }
+}
+const lastDeposit = {
+  fullName: 'Sara', email: 'sara@example.invalid', whatsapp: '091 234 5678', whatsappCountry: 'SD',
+  role: 'authorized_depositor', setting: 'record_abstract', processing: 'manual',
+}
+
+check('submit another: only who deposits and how they share is kept; never authors, acceptance or links', () => {
+  const store = memoryStore()
+  assert.strictEqual(repeat.rememberDeposit({ ...lastDeposit, authors: ['A Writer'], acceptedFor: 'agreement-id', knowledgeChoice: { hash: 'h' }, intentToken: 'secret-intent', confirmationToken: 'secret-link' }, { name: 'a.pdf', size: 10, type: 'application/pdf' }, { store }), true)
+  const raw = [...store.map.values()].join('')
+  for (const never of ['A Writer', 'agreement-id', 'secret-intent', 'secret-link', 'application/pdf']) assert.ok(!raw.includes(never), never)
+  assert.deepStrictEqual(repeat.readDeposit({ store }).details, lastDeposit)
+  repeat.forgetDeposit({ store })
+  assert.strictEqual(repeat.readDeposit({ store }), null)
+})
+
+check('submit another: every value it can fill in is one the server accepts', () => {
+  for (const role of repeat.ROLES) {
+    for (const setting of repeat.SETTINGS) {
+      for (const processing of repeat.PROCESSING) {
+        const body = flow.intentBody({ ...base, claimedRole: role, publicationSetting: setting, processingChoice: processing, authors: ['A Writer'] })
+        assert.strictEqual(validateIntentBody(body).error, undefined, `${role} ${setting} ${processing}`)
+        assert.strictEqual(validateIntentBody(body).value.processingChoice, processing)
+      }
+    }
+  }
+})
+
+check('submit another: old, damaged or edited storage is ignored, and blocked storage is not an error', () => {
+  const store = memoryStore()
+  const now = Date.now()
+  repeat.rememberDeposit(lastDeposit, { name: 'a.pdf', size: 10 }, { store, now })
+  assert.ok(repeat.readDeposit({ store, now: now + repeat.MAX_AGE_MS - 1 }))
+  assert.strictEqual(repeat.readDeposit({ store, now: now + repeat.MAX_AGE_MS }), null, 'too old')
+  const key = [...store.map.keys()][0]
+  for (const bad of ['not json', 'null', '{}', JSON.stringify({ expiresAt: now + 1000, details: { ...lastDeposit, role: 'admin' } }), JSON.stringify({ expiresAt: now + 1000, details: { ...lastDeposit, fullName: 7 } }), JSON.stringify({ expiresAt: now + 1000, details: { ...lastDeposit, whatsappCountry: ['SD'] } })]) {
+    store.map.set(key, bad)
+    assert.strictEqual(repeat.readDeposit({ store, now }), null, bad)
+    assert.strictEqual(repeat.alreadySent({ name: 'a.pdf', size: 10 }, { store, now }), false, bad)
+  }
+  assert.strictEqual(repeat.rememberDeposit({ ...lastDeposit, email: '' }, null, { store }), false, 'an unusable entry is not written')
+  assert.strictEqual(repeat.rememberDeposit(lastDeposit, null, { store: null }), false)
+  assert.strictEqual(repeat.readDeposit({ store: null }), null)
+  const full = { getItem: () => null, setItem: () => { throw new Error('quota') }, removeItem: () => { throw new Error('blocked') } }
+  assert.strictEqual(repeat.rememberDeposit(lastDeposit, null, { store: full }), false)
+  repeat.forgetDeposit({ store: full })
+})
+
+check('submit another: the same name and size is recognised as already sent, within a limit', () => {
+  const store = memoryStore()
+  const file = (n, size = 10) => ({ name: `${n}.pdf`, size })
+  for (const f of [file('a'), file('b'), file('a')]) repeat.rememberDeposit(lastDeposit, f, { store })
+  assert.strictEqual(repeat.readDeposit({ store }).files.length, 2, 'one entry per file')
+  assert.strictEqual(repeat.alreadySent(file('a'), { store }), true)
+  assert.strictEqual(repeat.alreadySent(file('a', 11), { store }), false, 'a changed file is not the same')
+  assert.strictEqual(repeat.alreadySent(file('c'), { store }), false)
+  assert.strictEqual(repeat.alreadySent(null, { store }), false)
+  for (let i = 0; i < repeat.MAX_FILES; i++) repeat.rememberDeposit(lastDeposit, file(`n${i}`), { store })
+  assert.strictEqual(repeat.readDeposit({ store }).files.length, repeat.MAX_FILES)
+  assert.strictEqual(repeat.alreadySent(file('b'), { store }), false, 'the oldest drop out')
 })
 
 check('agreement text: served only when its hash matches; both languages parse with their exact acceptance sentence', () => {

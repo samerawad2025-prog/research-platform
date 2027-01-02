@@ -1,5 +1,9 @@
 # CURRENT_STATUS.md
 
+## Several theses in a row (2 January 2027, waiting for the founder)
+
+Someone depositing more than one work had to type their details again each time. The thank-you screen (and "Start a new submission" after a wrong or password-protected file) now offers to submit another, and the form starts with name, email, WhatsApp, role, sharing and reading choices filled in. File, authors and the agreement box start empty. The details stay in that tab for four hours and only that link uses them. No server, database or permission change. Checked with unit tests and a hosted browser test in both languages; not tried by a real depositor.
+
 ## Confirm screen on small phones (2 January 2027)
 
 The phone keyboard's Go or Enter key, pressed in an author name or any one-line

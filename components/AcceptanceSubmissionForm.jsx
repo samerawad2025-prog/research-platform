@@ -45,6 +45,7 @@ import {
   clearPending,
   markReceived,
 } from '../lib/submission/clientFlow'
+import { rememberDeposit, readDeposit, forgetDeposit, alreadySent } from '../lib/submission/repeatDeposit'
 import styles from './SubmissionForm.module.css'
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024
@@ -80,7 +81,8 @@ async function postJson(url, body) {
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 
-export default function AcceptanceSubmissionForm() {
+// again: the form was opened with "Submit another" (app/submit/page.jsx).
+export default function AcceptanceSubmissionForm({ again = false }) {
   const router = useRouter()
   const { locale } = useLocale()
   const all = messagesFor(locale)
@@ -110,6 +112,11 @@ export default function AcceptanceSubmissionForm() {
     website: '',
   })
   const [file, setFile] = useState(null)
+  // The chosen file was already sent from this tab.
+  const [sentBefore, setSentBefore] = useState(false)
+  // The details below came from the last submission from this tab.
+  const [carried, setCarried] = useState(false)
+  const nameRef = useRef(null)
   const [knowledgeChoice,setKnowledgeChoice]=useState(null)
   const fileSerial = useRef(0)
   const [touched, setTouched] = useState({})
@@ -187,6 +194,18 @@ export default function AcceptanceSubmissionForm() {
     if (pending) setRecovery(pending)
   }, [loadTerms])
 
+  // "Submit another": who is depositing and how they share, filled in. The
+  // file, the authors and the acceptance always start empty.
+  useEffect(() => {
+    if (!again) return
+    const last = readDeposit()
+    if (!last) return
+    // sessionStorage is only readable after hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setForm((f) => ({ ...f, ...last.details }))
+    setCarried(true)
+  }, [again])
+
   // Offer expiry: refresh before it lapses, but never under an attempt
   // that has already recorded its acceptance.
   const offerExpiresAt = terms.data?.offer?.expiresAt
@@ -236,6 +255,33 @@ export default function AcceptanceSubmissionForm() {
     setTouched((x) => ({ ...x, [field]: true }))
   }
 
+  // Someone else is submitting now: forget this tab's last deposit and begin
+  // again from nothing.
+  function startEmpty() {
+    if (locked) return
+    forgetDeposit()
+    setCarried(false)
+    setTouched({})
+    setForm((f) => ({
+      ...f,
+      fullName: '',
+      email: '',
+      whatsapp: '',
+      whatsappCountry: DEFAULT_COUNTRY,
+      role: '',
+      authors: [''],
+      setting: 'record_abstract_fulltext',
+      processing: 'automatic',
+      acceptedFor: null,
+    }))
+    fileSerial.current += 1
+    setFile(null)
+    setSentBefore(false)
+    if (fileInputRef.current) fileInputRef.current.value = ''
+    setKnowledgeChoice(null)
+    nameRef.current?.focus()
+  }
+
   function discardIntent() {
     intentRef.current = null
     clearPending()
@@ -260,6 +306,9 @@ export default function AcceptanceSubmissionForm() {
         clearPending()
         intentRef.current = null
         markReceived()
+        // For the next deposit from this tab. A recovered attempt has no
+        // details to remember.
+        if (intent.carry) rememberDeposit(intent.carry, intent.file)
         await rememberKnowledgeChoice(res.body.confirmationToken,intent.knowledgeChoice)
         if (res.body.extraction?.mayStart) {
           // keepalive: the request must survive the navigation below.
@@ -394,7 +443,17 @@ export default function AcceptanceSubmissionForm() {
           setError(out.error)
           return
         }
-        intent = { ...res.body, key, knowledgeChoice:selectedKnowledge, uploaded: false, file: chosenFile, fileType: chosenType }
+        // Kept in memory only, and remembered in this tab once stored.
+        const carry = {
+          fullName: form.fullName.trim(),
+          email: form.email.trim(),
+          whatsapp: form.whatsapp,
+          whatsappCountry: form.whatsappCountry,
+          role: form.role,
+          setting: form.setting,
+          processing: form.processing,
+        }
+        intent = { ...res.body, key, knowledgeChoice:selectedKnowledge, uploaded: false, file: chosenFile, fileType: chosenType, carry }
         intentRef.current = intent
         savePending(intent)
         if (intent.processing?.changedFromOffer) {
@@ -473,7 +532,8 @@ export default function AcceptanceSubmissionForm() {
       <h1 className={styles.pageHeading}>{ux.pageTitle}</h1>
       <p className={styles.pageIntro}>{ux.pageIntro}</p>
 
-      {!recovery && (
+      {/* Someone submitting again has just been through these. */}
+      {!recovery && !again && (
         <section className={styles.nextSteps} aria-labelledby="next-steps-heading">
           <h2 id="next-steps-heading" className={styles.nextHeading}>{ux.steps.heading}</h2>
           <ol className={styles.stepList}>{ux.steps.list.map(([label, text]) => <li key={label}><strong>{label}</strong>{' '}<span>{text}</span></li>)}</ol>
@@ -544,6 +604,13 @@ export default function AcceptanceSubmissionForm() {
         <p role="status" className={styles.notice} ref={noticeRef} tabIndex={-1}>{noticeText}</p>
       )}
 
+      {carried && (
+        <div className={styles.carried}>
+          <p role="status">{a.repeat.filled}</p>
+          <button type="button" className={styles.quietButton} onClick={startEmpty} disabled={locked}>{a.repeat.startEmpty}</button>
+        </div>
+      )}
+
       {/* Every control that makes up the accepted snapshot. Disabled as a
           group while locked, so nothing can drift from the intent. */}
       <fieldset className={styles.lockGroup} disabled={locked} aria-describedby={phase === 'narrowed' ? 'locked-note' : undefined}>
@@ -552,6 +619,7 @@ export default function AcceptanceSubmissionForm() {
         <label className={styles.field}>
           {t.fullName}
           <input
+            ref={nameRef}
             required
             autoComplete="name"
             value={form.fullName}
@@ -658,7 +726,9 @@ export default function AcceptanceSubmissionForm() {
                 return
               }
               fileSerial.current += 1
-              setFile(e.target.files[0] || null)
+              const chosen = e.target.files[0] || null
+              setFile(chosen)
+              setSentBefore(alreadySent(chosen))
             }}
           />
           <div className={styles.filePicker}>
@@ -674,6 +744,11 @@ export default function AcceptanceSubmissionForm() {
               {!kind ? t.errors.wrongType : t.errors.tooBig((file.size / (1024 * 1024)).toFixed(1))}
             </p>
           )}
+          {/* Only a warning: it may well be a corrected copy. The wrapper is
+              always there, so screen readers announce what appears in it. */}
+          <div role="status" className={styles.warningSlot}>
+            {fileOk && sentBefore && <p className={styles.fieldWarning}>{a.repeat.sameFile}</p>}
+          </div>
         </div>
       </fieldset>
 
