@@ -52,7 +52,7 @@ The local stack's gateway is a small stand-in for Supabase's hosted gateway (Kon
    - the offer is genuine, unexpired, and showed this agreement with this hash;
    - processing now is not broader than the offer (else `409 offer_stale`, before anything is recorded);
    - the agreement id is in the application registry (`lib/submission/agreements.js`) **and** is an active row in `agreement_versions` with the same language and hash;
-   - the setting, role, contact details, file extension, declared MIME type and size (at most 20 MB).
+   - the setting, role, contact details, file extension, declared MIME type and size (at most 50 MB).
 
    It then records a **`submission_acceptances`** row containing the fields below. For a depositor, it then records the declared authors on that row (`record_declared_authors`, once, immutable) **before** any upload link exists; if that fails, no link is issued.
    - the agreement version, language and hash;
@@ -205,7 +205,7 @@ What the researcher accepts includes how their document will be processed, so th
 **What the researcher sees and does:**
 1. **About you:** name, email, and optional WhatsApp.
 2. **Your role:** author, one of the authors, or submitting on behalf of the authors. A depositor must enter the authors' names in order; the form says they will not be listed as an author.
-3. **The file** (PDF or DOCX, at most 20 MB).
+3. **The file** (PDF or DOCX, at most 50 MB).
 4. **Publication permission,** two ordinary choices:
    - **Record and abstract only** (the default);
    - **Record, abstract and full text**, which readers may read online and download after approval.

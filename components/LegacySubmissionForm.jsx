@@ -25,7 +25,7 @@ import styles from './SubmissionForm.module.css'
 // lib/i18n.jsx under submission.scope, keyed by these exact values.
 const SCOPE_OPTIONS = ['full_paper', 'metadata_and_article', 'abstract_and_citation']
 
-const MAX_FILE_BYTES = 20 * 1024 * 1024 // matches the storage bucket's own limit
+const MAX_FILE_BYTES = 50 * 1024 * 1024 // matches the storage bucket's own limit
 const ACCEPTED_EXTENSIONS = ['.pdf', '.docx']
 
 // A Supabase Storage object key only accepts a conservative ASCII

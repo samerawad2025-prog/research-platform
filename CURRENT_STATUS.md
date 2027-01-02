@@ -1,5 +1,15 @@
 # CURRENT_STATUS.md
 
+## Research files up to 50 MB (open PR, needs migration 0027)
+
+Large scanned theses were refused at 20 MB. The form, the intent and finalize checks, the admin redacted copy and the bucket now allow 50 MB, which is the most the Supabase free plan stores in one file and the most Gemini reads in one PDF. Vercel is not in the upload path (the browser uploads straight to Storage).
+
+**Release order:** apply `0027_larger_files.sql` first, then merge. The old code keeps enforcing 20 MB, so applying early changes nothing. Not applied to production.
+
+Checked with synthetic 29 MB and 50 MB scans: the reading step sends a 2 to 5 MB slice; for files whose pages share one image list the slice is the whole file, and peak memory stayed near 350 MB of the function's 2 GB. No real scanned thesis has been tried.
+
+Known limits: the free plan holds 1 GB of files in total (18 MB used on 2 January) and 5 GB of downloads a month. An upload has 30 minutes to finish, so 50 MB needs about 240 kbit/s. Resumable uploads are the next step.
+
 ## Arabic theses are cited in Arabic (1 January 2027)
 
 A record with an Arabic title and no English one now has an Arabic citation:
