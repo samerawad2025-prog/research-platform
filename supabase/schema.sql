@@ -1890,6 +1890,37 @@ where i.slug = 'university-of-khartoum'
   and not exists (select 1 from academic_units x
                   where x.institution_id = i.id and normalize_name_text(x.name_en) = normalize_name_text(u.name_en));
 
+-- Arabic names, confirmed by the founder (migration 0028). Fills blanks only.
+update academic_units u
+set name_ar = n.name_ar,
+    source_note = concat_ws(' ', u.source_note, 'Arabic name confirmed by the founder on 2027-01-02.')
+from institutions i, (values
+  ('Faculty of Arts', 'كلية الآداب'),
+  ('Faculty of Law', 'كلية القانون'),
+  ('Faculty of Science', 'كلية العلوم'),
+  ('Faculty of Nursing Sciences', 'كلية علوم التمريض'),
+  ('Faculty of Medicine', 'كلية الطب'),
+  ('Faculty of Medical Laboratory Sciences', 'كلية علوم المختبرات الطبية'),
+  ('Faculty of Pharmacy', 'كلية الصيدلة'),
+  ('Faculty of Dentistry', 'كلية طب الأسنان'),
+  ('Faculty of Engineering', 'كلية الهندسة'),
+  ('Faculty of Architecture', 'كلية العمارة'),
+  ('Faculty of Mathematical Sciences', 'كلية العلوم الرياضية'),
+  ('School of Management Studies', 'مدرسة العلوم الإدارية'),
+  ('Faculty of Economic and Social Studies', 'كلية الدراسات الاقتصادية والاجتماعية'),
+  ('Faculty of Education', 'كلية التربية'),
+  ('Faculty of Agriculture', 'كلية الزراعة'),
+  ('Faculty of Forestry', 'كلية الغابات'),
+  ('Faculty of Animal Production', 'كلية الإنتاج الحيواني'),
+  ('Faculty of Veterinary Medicine', 'كلية الطب البيطري'),
+  ('Faculty of Geographical and Environmental Sciences', 'كلية العلوم الجغرافية والبيئية'),
+  ('Faculty of Technological and Developmental Studies', 'كلية الدراسات التقنية والتنموية'),
+  ('Faculty of Public and Environmental Health', 'كلية الصحة العامة وصحة البيئة')
+) as n(name_en, name_ar)
+where u.institution_id = i.id and i.slug = 'university-of-khartoum'
+  and normalize_name_text(u.name_en) = normalize_name_text(n.name_en)
+  and u.name_ar is null;
+
 -- ------------------------------------------------------------
 -- Global release restrictions. Separate from any review decision.
 -- ------------------------------------------------------------
