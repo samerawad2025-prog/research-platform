@@ -12,7 +12,9 @@ const { execFileSync } = require('node:child_process')
 const { makePsql } = require('./pg-adapter')
 
 const ROOT = path.join(__dirname, '../..')
-const BASE_REF = process.env.BASE_REF || 'origin/research-platform'
+// The schema as it was before 0028. The base branch holds the names once 0028
+// has merged, so the upgrade is shown from a fixed earlier commit.
+const BASE_REF = process.env.BASE_REF || 'd668a5383e38ec73177810954e52a76a6dd2eeda'
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8')
 const pipe = (db, sql) => execFileSync('psql', ['-X', '-q', '-v', 'ON_ERROR_STOP=1', '-d', db], { input: sql, stdio: ['pipe', 'ignore', 'pipe'] })
 function create(db, schema) {
