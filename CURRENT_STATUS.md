@@ -1,6 +1,6 @@
 # CURRENT_STATUS.md
 
-## Review one study after another (open PR)
+## Review one study after another (2 January 2027)
 
 A submission's review page now links to the next one waiting for a decision (confirmed by its sender, not yet decided) and shows how many wait. When another one is waiting, **Approve and next** approves and opens it; the screen that opens names what was approved, with **Tell the sender** and **View page**. **Approve** still stays on the study. The page also stays when the approval did not make the study public (an embargo, for example), so the reason is read, and when the answer to the approval was lost. The buttons on the screen that opens wait 0.7 seconds, so a double tap cannot approve the next study as well. No migration, dependency or new endpoint: the list is the existing queue request filtered to pending, confirmed submissions.
 
