@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { api } from '../../lib/admin/adminClient'
-import { forgetQueue, patchQueueItem, peekQueueItem } from '../../lib/admin/adminCache'
+import { clearArrival, forgetQueue, patchQueueItem, peekQueueItem, readArrival, setArrival } from '../../lib/admin/adminCache'
+import { REVIEW_ACTIONS } from '../../lib/i18nReviewActions'
 import { useAdmin, errorText } from './AdminProvider'
 import { useToast } from './Toasts'
-import { ActionButton, Skeleton } from './ui'
+import { ActionButton, Icon, Skeleton } from './ui'
 import { DeletePanel, DeletedNotice } from './AdminDeletion'
 import { DELETION } from '../../lib/i18nDeletion'
 import DecisionCard from './DecisionCard'
@@ -15,6 +17,7 @@ import TellAuthor from './TellAuthor'
 import FollowUpMail from './FollowUpMail'
 import HiddenContentNotice from './HiddenContentNotice'
 import useOpenFile from './useOpenFile'
+import useWaiting from './useWaiting'
 import { blockerText } from './blockers'
 import s from './admin.module.css'
 import fb from './feedback.module.css'
@@ -29,6 +32,27 @@ function Msg({ m }) {
   if (!m) return null
   return <p role={m.ok ? 'status' : 'alert'} className={m.ok ? s.ok : s.error}>{m.text}</p>
 }
+function focusSection(el) {
+  el.setAttribute('tabindex', '-1')
+  el.focus({ preventScroll: true })
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+// What was just approved, shown on the study that opened after it. It takes
+// focus so the change of screen is announced.
+function Arrival({ a, from, onTell }) {
+  const box = useRef(null)
+  useEffect(() => { box.current?.focus({ preventScroll: true }) }, [])
+  return (
+    <div ref={box} tabIndex={-1} role="status" className={fb.arrival} data-arrival>
+      <Icon name="check" />
+      <p>{a.approvedBefore} <bdi>{from.title}</bdi></p>
+      {from.publicUrl && <span className={fb.arrivalLinks}>
+        <button type="button" className={s.link} onClick={onTell}>{a.tell}</button>
+        <a href={from.publicUrl} target="_blank" rel="noopener noreferrer">{a.view}</a>
+      </span>}
+    </div>
+  )
+}
 function Dl({ rows }) {
   return <dl className={s.dl}>{rows.filter((r) => r[1] !== undefined && r[1] !== null && r[1] !== '').map(([k, val]) => (<div key={k} style={{ display: 'contents' }}><dt>{k}</dt><dd className={s.bidi}>{val}</dd></div>))}</dl>
 }
@@ -36,8 +60,14 @@ function Dl({ rows }) {
 export default function AdminReview({ paperId, knowledgeEnabled = false }) {
   const { me, t, locale } = useAdmin()
   const toast = useToast()
+  const router = useRouter()
   const r = t.review
+  const a = REVIEW_ACTIONS[locale]
   const isAdmin = me.role === 'administrator'
+  // Set when the screen before this one sent the reviewer here.
+  const [arrival] = useState(() => readArrival(paperId))
+  useEffect(() => { clearArrival() }, [])
+  const arrivedTold = useRef(false)
   const [d, setD] = useState(null)
   const [err, setErr] = useState(null)
   const [institutions, setInstitutions] = useState([])
@@ -52,6 +82,15 @@ export default function AdminReview({ paperId, knowledgeEnabled = false }) {
   const loaded = useRef(false)
   const fmt = (x) => (x ? new Date(x).toLocaleString(locale === 'ar' ? 'ar-SD-u-nu-latn' : 'en-GB') : '')
   const instName = (i) => (locale === 'ar' && i?.name_ar) || i?.name_en
+  const waiting = useWaiting(paperId, d?.paper?.submitted_at, isAdmin)
+  // "Tell the sender" on the next study's screen lands on the card itself.
+  useEffect(() => {
+    if (!arrival?.tell || arrivedTold.current || !d) return
+    const card = document.getElementById('tell-h')
+    if (!card) return
+    arrivedTold.current = true
+    focusSection(card)
+  }, [arrival, d, waiting.settled])
 
   // Returns the record, or null if it could not be read. Only the newest
   // answer is shown, and a failed refresh keeps what is on screen.
@@ -116,28 +155,45 @@ export default function AdminReview({ paperId, knowledgeEnabled = false }) {
     if (!el) return
     const box = el.closest('details')
     if (box) box.open = true
-    el.setAttribute('tabindex', '-1')
-    el.focus({ preventScroll: true })
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    focusSection(el)
   }
   function showTell() {
     const el = document.getElementById('tell-h')
-    if (!el) return
-    el.setAttribute('tabindex', '-1')
-    el.focus({ preventScroll: true })
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (el) focusSection(el)
   }
+
+  // The way back, the way on, and what was just done.
+  const topArea = (
+    <>
+      <div key="top" className={fb.topRow}>
+        <Link href="/admin" className={s.back}>{t.back}</Link>
+        {isAdmin && waiting.next && (
+          <nav aria-label={a.waitingNav}>
+            <Link href={`/admin/review/${waiting.next.paper_id}`} className={fb.skip}>
+              {a.nextWaiting(waiting.count)}<Icon name="forward" />
+              <span className={fb.srOnly}>: {waiting.next.title || waiting.next.title_ar || t.queue.untitled}</span>
+            </Link>
+          </nav>
+        )}
+        {isAdmin && waiting.failed && !waiting.known && (
+          <span className={s.muted}>{a.waitingUnknown} <button type="button" className={s.link} onClick={waiting.refresh}>{t.retry}</button></span>
+        )}
+      </div>
+      {arrival?.from && <Arrival key="arrival" a={a} from={arrival.from}
+        onTell={() => { setArrival({ to: arrival.from.id, tell: true }); router.push(`/admin/review/${arrival.from.id}`) }} />}
+    </>
+  )
 
   if (deletion && deletion !== 'confirm') {
     return <DeletedNotice paperId={paperId} t={t} locale={locale} info={deletion}
       onRestored={async () => { forgetQueue(); await load(); setDeletion(null); toast.show({ text: DELETION[locale].restoredBody }) }} />
   }
-  if (err) return <div><Link href="/admin">{t.back}</Link><p role="alert" className={s.error}>{errorText(t, err)} <button type="button" className={s.link} onClick={load}>{t.retry}</button></p></div>
-  if (!d) {
+  if (err) return <div>{topArea}<p role="alert" className={s.error}>{errorText(t, err)} <button type="button" className={s.link} onClick={load}>{t.retry}</button></p></div>
+  if (!d || !waiting.settled) {
     const known = peekQueueItem(paperId)
     return (
       <div>
-        <p><Link href="/admin" className={s.back}>{t.back}</Link></p>
+        {topArea}
         {known
           ? <h1 className={`${s.h1} ${s.bidi}`}>{known.title || known.title_ar || t.queue.untitled}</h1>
           : <div className={`${fb.skeleton} ${fb.skeletonTitle}`} style={{ inlineSize: '80%' }} />}
@@ -154,7 +210,7 @@ export default function AdminReview({ paperId, knowledgeEnabled = false }) {
 
   return (
     <div>
-      <p><Link href="/admin" className={s.back}>{t.back}</Link></p>
+      {topArea}
       <h1 className={`${s.h1} ${s.bidi}`}>{p.title || p.title_ar || t.queue.untitled}</h1>
 
       {d.follow_up && (
@@ -167,6 +223,7 @@ export default function AdminReview({ paperId, knowledgeEnabled = false }) {
       <DecisionCard key={paperId} {...{ d, t, locale, paperId, isAdmin, apply, busy, setBusy, deleteButton, knowledgeEnabled }}
         reload={load} detailsOpen={editing} onToggleDetails={() => setEditing((x) => !x)} onOpenSection={openSection}
         deleting={deletion === 'confirm'} onDelete={() => setDeletion('confirm')} onTell={tellShown ? showTell : null}
+        waiting={waiting} arrived={!!arrival?.from}
         fileNotice={isAdmin && fullText ? <HiddenContentNotice key={paperId} t={t} paperId={paperId} /> : null} />
       {isAdmin && deletion === 'confirm' && <DeletePanel paperId={paperId} t={t} locale={locale}
         onCancel={() => { setDeletion(null); deleteButton.current?.focus() }}

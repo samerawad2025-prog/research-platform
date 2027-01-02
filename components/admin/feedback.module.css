@@ -72,6 +72,21 @@
 .next .icon { color: var(--accent); }
 .next .icon:dir(rtl) { scale: -1 1; }
 
+/* ---------- moving down the list ---------- */
+
+.topRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-4); margin-block-end: var(--space-2); }
+.skip { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; font-size: var(--text-sm); font-weight: 600; text-decoration: none; }
+.skip:hover { text-decoration: underline; }
+.skip .icon { inline-size: 1.1rem; block-size: 1.1rem; }
+.skip .icon:dir(rtl) { scale: -1 1; }
+.arrival { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); padding-block: var(--space-2); padding-inline: var(--space-4); margin-block-end: var(--space-4); border: 1px solid var(--accent); border-radius: var(--radius-md); background: var(--accent-soft); font-size: var(--text-sm); }
+.arrival > .icon { color: var(--accent-strong); }
+.arrival p { flex: 1 1 12rem; min-width: 0; margin: 0; padding-block: var(--space-2); font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.arrival bdi { font-weight: 400; }
+/* Wrapped on a phone, the links line up under the title, past the tick. */
+.arrivalLinks { display: inline-flex; align-items: center; gap: var(--space-3); margin-inline-start: calc(1.25rem + var(--space-3)); }
+.arrivalLinks > a { display: inline-flex; align-items: center; min-height: 44px; }
+
 /* ---------- confirmation dialog ---------- */
 
 .dialog { inline-size: min(28rem, calc(100vw - 2rem)); max-width: none; padding: 0; border: 0; border-radius: var(--radius-xl); background: var(--surface-raised); color: var(--ink); box-shadow: var(--shadow-3); }
@@ -115,7 +130,7 @@
   .status, .body { padding-inline: var(--space-4); }
   .utility { margin-inline: var(--space-4); }
   .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .actions > [data-primary], .actions > :only-child { grid-column: 1 / -1; }
+  .actions > [data-primary], .actions > [data-wide], .actions > :only-child { grid-column: 1 / -1; }
   .dialog { inline-size: 100vw; margin-block: auto 0; border-end-start-radius: 0; border-end-end-radius: 0; }
   .dialogActions { flex-direction: column-reverse; }
 }

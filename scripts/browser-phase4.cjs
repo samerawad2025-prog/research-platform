@@ -80,6 +80,153 @@ async function phoneEmail(browser) {
   await ctx.close()
   console.log('PASS email links on a phone')
 }
+// Several studies wait: "Approve and next" moves down the list, and stays put
+// whenever the approval did not make the study public.
+async function reviewInTurn(browser, lang, width) {
+  const t = ADMIN_MESSAGES[lang], a = REVIEW_ACTIONS[lang]
+  const ids = ['aaaaaaaa', 'bbbbbbbb', 'cccccccc', 'dddddddd'].map((x) => `${x}-2222-4222-8222-222222222222`)
+  const [A, B, C, D] = ids
+  const titles = { [A]: 'Study A on water', [B]: 'Study B on schools', [C]: 'Study C on health', [D]: 'Study D on roads' }
+  const day = { [A]: 4, [B]: 3, [C]: 2, [D]: 1 }
+  const status = Object.fromEntries(ids.map((id) => [id, 'pending']))
+  const embargoed = new Set([C])
+  let listFails = true, listDelay = 0
+  const saves = []
+  const ctx = await browser.newContext({ viewport: { width, height: 900 } })
+  await ctx.addCookies([{ name: 'sarp_lang', value: lang, url: APP }])
+  await ctx.addInitScript(signIn)
+  const page = await ctx.newPage()
+  const failures = []
+  page.on('pageerror', (e) => failures.push(e.message))
+  const study = (id) => {
+    const d = detail(status[id], 'rev-' + status[id])
+    d.paper = { ...d.paper, title: titles[id], submitted_at: `2027-01-0${day[id]}T10:00:00+00:00` }
+    if (embargoed.has(id) && status[id] === 'approved') {
+      d.eligibility = { record_public: false, fulltext_public: false, reasons: ['embargo'], fulltext_reasons: [] }
+      d.public_url = null
+    }
+    return d
+  }
+  await page.route('**/*', async (route) => {
+    const req = route.request(), u = new URL(req.url())
+    if (u.origin !== APP) return route.abort()
+    const path = u.pathname.replace('/api/admin/', '')
+    if (path === 'me') return json(route, { role: 'administrator', confidentiality_required: false })
+    if (path === 'institutions' || path === 'staff') return json(route, [])
+    if (path === 'metrics-exclusion') return json(route, { ok: true })
+    if (path === 'queue') {
+      assert.equal(u.searchParams.get('status'), 'pending')
+      assert.equal(u.searchParams.get('confirmed'), 'yes')
+      if (listFails) return json(route, { reason: 'database_not_ready' }, 503)
+      if (listDelay) await wait(listDelay)
+      const items = ids.filter((id) => status[id] === 'pending').map((id) => ({ paper_id: id, title: titles[id], submitted_at: `2027-01-0${day[id]}T10:00:00+00:00`, status: 'pending', states: { confirmed: true }, institution: {} }))
+      return json(route, { total: items.length, items })
+    }
+    const id = ids.find((x) => path === 'reviews/' + x || path === `reviews/${x}/decision`)
+    if (id && path.endsWith('/decision')) {
+      saves.push({ id, ...req.postDataJSON() })
+      status[id] = saves.at(-1).decision
+      await wait(500)
+      return json(route, { ok: true, status: status[id], revision: 'rev-' + status[id] })
+    }
+    if (id) {
+      if (status[id] === 'approved') await wait(600) // long enough to see the check before moving on
+      return json(route, study(id))
+    }
+    return route.continue()
+  })
+  const decision = page.locator('[data-section="decision"]')
+  const arrival = page.locator('[data-arrival]')
+  // The link at the top; the phone bar offers the same once a study is settled.
+  const next = (n) => page.getByRole('navigation', { name: a.waitingNav }).getByRole('link', { name: new RegExp('^' + a.nextWaiting(n).replace(/[()]/g, '\\$&')) })
+  const heading = (name) => page.getByRole('heading', { level: 1, name, exact: true })
+  const approveAndNext = decision.getByRole('button', { name: a.approveNext, exact: true })
+  const approve = decision.getByRole('button', { name: a.approve, exact: true })
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
+
+  // The list cannot be read: the review still works, and says so.
+  await page.goto(APP + '/admin/review/' + A)
+  await page.getByText(a.waitingUnknown, { exact: false }).waitFor()
+  assert.equal(await approve.count(), 1)
+  assert.equal(await approveAndNext.count(), 0)
+  listFails = false
+  await page.getByRole('button', { name: t.retry, exact: true }).click()
+  await next(3).waitFor()
+  assert.equal(await approveAndNext.count(), 0, 'buttons already on screen do not move')
+  // A slow list does not hold the page, and does not move the buttons either.
+  listDelay = 2500
+  await page.reload()
+  await approve.waitFor()
+  await next(3).waitFor()
+  assert.equal(await approveAndNext.count(), 0)
+  listDelay = 0
+  await page.reload()
+  await approveAndNext.waitFor()
+  assert.equal(await approve.count(), 1, 'staying on the study is still possible')
+  assert.ok(await fits(), 'review fits the screen')
+  await page.screenshot({ path: 'artifacts/ui/admin-next-' + lang + '.png' })
+
+  await approveAndNext.click()
+  await page.getByText(a.openingNext, { exact: true }).waitFor()
+  await heading(titles[B]).waitFor()
+  assert.equal(new URL(page.url()).pathname, '/admin/review/' + B)
+  // Buttons wait a moment, so a second tap cannot approve this one too.
+  assert.equal(await approveAndNext.isDisabled(), true)
+  assert.deepEqual(saves.map((x) => x.id), [A])
+  assert.ok((await arrival.textContent()).includes(titles[A]))
+  assert.equal(await arrival.getByRole('link', { name: a.view, exact: true }).getAttribute('href'), PUBLIC)
+  assert.ok(await arrival.evaluate((el) => el === document.activeElement), 'the change of screen is announced')
+  await next(2).waitFor()
+  assert.ok(await fits(), 'the next study fits the screen')
+  await page.screenshot({ path: 'artifacts/ui/admin-next-arrived-' + lang + '.png' })
+
+  // Back to the one just approved, straight onto its message card.
+  await arrival.getByRole('button', { name: a.tell, exact: true }).click()
+  await heading(titles[A]).waitFor()
+  await page.locator('#tell-h').waitFor()
+  await page.waitForFunction(() => document.activeElement?.id === 'tell-h')
+  assert.equal(await arrival.count(), 0)
+  // Down at the message on a phone, the next study is still within reach.
+  if (width < 768) await page.locator('[data-quick-bar]').getByRole('link', { name: a.nextWaiting(3), exact: true }).click()
+  else await next(3).click()
+  await heading(titles[B]).waitFor()
+
+  // Approve and stay: the list moves on only when asked.
+  await approve.click()
+  await page.getByText(a.saved.approved, { exact: true }).waitFor()
+  if (width < 768) {
+    // Scrolled past the card on a phone, the next study stays within reach.
+    await page.setViewportSize({ width, height: 420 })
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    await page.locator('[data-quick-bar]').getByRole('link', { name: a.nextWaiting(2), exact: true }).waitFor()
+    await page.setViewportSize({ width, height: 900 })
+    await page.evaluate(() => window.scrollTo(0, 0))
+  }
+  await decision.getByRole('link', { name: new RegExp(a.next + '.*' + titles[C]) }).click()
+  await heading(titles[C]).waitFor()
+  assert.equal(await arrival.count(), 0)
+
+  // Approved but under embargo, so not public: stay and say why.
+  await approveAndNext.click()
+  await page.getByText(t.review.reasons.embargo, { exact: true }).waitFor()
+  assert.equal(new URL(page.url()).pathname, '/admin/review/' + C)
+  await page.getByText(a.saved.approved, { exact: true }).waitFor()
+  await decision.getByRole('link', { name: new RegExp(titles[D]) }).click()
+  await heading(titles[D]).waitFor()
+
+  // The last one: nothing to move on to, and it says so.
+  await approve.waitFor()
+  assert.equal(await approveAndNext.count(), 0)
+  await approve.click()
+  await page.getByText(a.noneWaiting, { exact: true }).waitFor()
+  assert.deepEqual(saves.map((x) => x.id), ids)
+  assert.deepEqual(saves.map((x) => x.decision), ['approved', 'approved', 'approved', 'approved'])
+  assert.ok(await fits(), 'the last study fits the screen')
+  assert.deepEqual(failures, [])
+  console.log('PASS review one after another ' + lang + ' at ' + width + 'px')
+  await ctx.close()
+}
+
 async function run() {
   const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', '3100'], { stdio: 'ignore', env: process.env })
   let browser
@@ -410,6 +557,8 @@ async function run() {
       await ctx.close()
     }
     await phoneEmail(browser)
+    await reviewInTurn(browser, 'en', 1280)
+    await reviewInTurn(browser, 'ar', 360)
     // Actual route shell: bad input is rejected and never cached.
     const bad = await fetch(APP + '/api/submissions/publication-status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: 'bare-paper-id' }) })
     assert.equal(bad.status, 400)
