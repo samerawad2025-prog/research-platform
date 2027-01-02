@@ -68,7 +68,7 @@ The local stack's gateway is a small stand-in for Supabase's hosted gateway (Kon
    - `intentId` and `intentToken`. The token is a secret; only its hash is stored.
    - `processing: { decision, offered, choice, changedFromOffer }`. `decision` is **authoritative**. `changedFromOffer` compares the decision with what the offer and the researcher's choice allowed together, so a researcher's own manual choice is never reported as a change.
    - an upload authorization for that one path: `upload.path`, `upload.token` and `upload.signedUrl`, created with `upsert: false`.
-3. **Upload.** The browser uploads the file with that authorization, for example with `supabase.storage.from('papers').uploadToSignedUrl(path, token, file)`. The bucket stays private.
+3. **Upload.** The browser uploads the file with that authorization, for example with `supabase.storage.from('papers').uploadToSignedUrl(path, token, file)`. The bucket stays private. Files over 6 MB use the signed resumable endpoint (`/storage/v1/upload/resumable/sign`, token in `x-signature`) so a dropped connection resumes (`lib/submission/resumableUpload.js`).
 4. **`POST /api/submissions/finalize`** with `{ intentId, intentToken }`. The server:
    - reads the object at the recorded path, never at a path the browser names;
    - checks its size equals the declared size;

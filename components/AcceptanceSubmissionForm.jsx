@@ -20,6 +20,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { uploadStorage } from '../lib/submission/uploadStorage.mjs'
+import { resumableUpload, PIECE_BYTES } from '../lib/submission/resumableUpload'
 import { progressFetch } from '../lib/submission/uploadTransport'
 import { takeEarlyTerms } from '../lib/submission/earlyTerms'
 import UploadProgress from './UploadProgress'
@@ -300,14 +301,26 @@ export default function AcceptanceSubmissionForm() {
           setError('uploadFailed')
           return
         }
-        setSent({ share: 0, bytes: intent.file.size })
+        setSent({ share: 0, bytes: intent.file.size, waiting: false })
         setPhase('upload')
         let outcome
         try {
-          const storage = uploadStorage(progressFetch((share) => setSent((s) => ({ ...s, share }))))
-          const { error: upErr } = await storage.from('papers').uploadToSignedUrl(intent.upload.path, intent.upload.token, intent.file, {
-            contentType: intent.fileType,
-          })
+          const onProgress = (share) => setSent((s) => ({ ...s, share }))
+          let upErr
+          if (intent.file.size > PIECE_BYTES) {
+            // In pieces, so a dropped connection does not lose the file.
+            intent.resume = intent.resume || {}
+            ;({ error: upErr } = await resumableUpload({
+              file: intent.file, bucket: 'papers', path: intent.upload.path, token: intent.upload.token,
+              contentType: intent.fileType, state: intent.resume, onProgress,
+              onWaiting: (waiting) => setSent((s) => (s.waiting === waiting ? s : { ...s, waiting })),
+            }))
+          } else {
+            const storage = uploadStorage(progressFetch(onProgress))
+            ;({ error: upErr } = await storage.from('papers').uploadToSignedUrl(intent.upload.path, intent.upload.token, intent.file, {
+              contentType: intent.fileType,
+            }))
+          }
           outcome = classifyUpload(upErr)
         } catch {
           outcome = 'failed'
@@ -732,7 +745,7 @@ export default function AcceptanceSubmissionForm() {
         </Button>
       </div>
       {workingText && <p role="status" className={styles.pendingNote}>{workingText}</p>}
-      {phase === 'upload' && <UploadProgress share={sent.share} bytes={sent.bytes} a={a} />}
+      {phase === 'upload' && <UploadProgress share={sent.share} bytes={sent.bytes} waiting={sent.waiting} a={a} />}
       {!working && outstanding.length > 0 && (
         <p id="still-needed" className={styles.pendingNote}>{t.stillNeeded(outstanding)}</p>
       )}
