@@ -12,7 +12,13 @@ phones the author rows are shorter and the header scrolls away on this page.
 Checked in a headless phone-sized browser with synthetic records, not on a real
 phone. No migration, consent, provider or cost change.
 
-## Uploads carry on after a dropped connection (open PR)
+## Arabic faculty names (PR 137, live 2 January)
+
+The 21 University of Khartoum units now have Arabic names, confirmed by the founder on 2 January. A thesis that states its faculty in Arabic is then matched to it, and Arabic pages show the Arabic name. Applied to production on 2 January with the founder's approval: 21 of 21 units have an Arabic name.
+
+## Research files up to 50 MB (open PR, needs migration 0027)
+
+## Uploads carry on after a dropped connection (PR 136, live 2 January)
 
 Files over 6 MB now go to Storage in 6 MB pieces through its signed resumable endpoint, with the same upload token as before. When the connection drops the form says so, waits, and carries on from what arrived; after about two minutes without headway it gives up, and pressing submit again resumes the same upload. Smaller files still go in one request. No migration, permission or dependency.
 
