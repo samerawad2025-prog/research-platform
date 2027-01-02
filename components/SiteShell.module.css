@@ -277,6 +277,13 @@
     inset-block-start: -3.75rem;
   }
 
+  /* A page that is a task to finish: the whole header scrolls away, so
+     nothing floats over its fields or the keyboard. */
+  .header[data-task] {
+    position: relative;
+    inset-block-start: 0;
+  }
+
   .headerInner,
   .footerInner {
     padding-inline: var(--space-4);

@@ -168,7 +168,7 @@ async function main() {
     assert.strictEqual(r.title_ar, 'ملوحة المياه الجوفية في مشروع الجزيرة')
     assert.deepStrictEqual(r.authors, [{ name: 'Amna Hassan', linkedin_url: 'https://www.linkedin.com/in/amna-example' }, { name: 'Omer Ali', linkedin_url: null }], 'order kept; LinkedIn only where its owner chose')
     assert.deepStrictEqual(r.institution, { name_en: 'University of Khartoum', name_ar: 'جامعة الخرطوم' })
-    assert.deepStrictEqual(r.unit, { name_en: 'Faculty of Science', name_ar: null }, 'the verified unit from the directory seed')
+    assert.deepStrictEqual(r.unit, { name_en: 'Faculty of Science', name_ar: 'كلية العلوم' }, 'the verified unit from the directory seed')
     assert.strictEqual(r.fulltext, null)
     assert.ok(sitemap().includes(pids.eligible))
     assert.ok(cat({ limit: 50 }).items.some((i) => i.public_id === pids.eligible))

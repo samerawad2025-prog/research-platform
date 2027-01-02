@@ -1,5 +1,17 @@
 # CURRENT_STATUS.md
 
+## Confirm screen on small phones (2 January 2027)
+
+The phone keyboard's Go or Enter key, pressed in an author name or any one-line
+box, confirmed the whole record, and so did Enter on a tick box with a computer
+keyboard. Enter now only closes the box; only the Confirm button confirms. Long
+names wrap instead of being cut off, the abstract editor grows to show all of the text and
+keeps its paragraphs, a failed check or the "needs your attention" notice leads
+to the field, and a field with two readings no longer says it was not found. On
+phones the author rows are shorter and the header scrolls away on this page.
+Checked in a headless phone-sized browser with synthetic records, not on a real
+phone. No migration, consent, provider or cost change.
+
 ## Arabic faculty names (PR 137, live 2 January)
 
 The 21 University of Khartoum units now have Arabic names, confirmed by the founder on 2 January. A thesis that states its faculty in Arabic is then matched to it, and Arabic pages show the Arabic name. Applied to production on 2 January with the founder's approval: 21 of 21 units have an Arabic name.

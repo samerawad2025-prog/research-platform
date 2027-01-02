@@ -1,6 +1,8 @@
 // Hosted CI and local: built app, the confirmation page's database calls
 // answered here. Corrections typed and not confirmed survive a reload in
-// the same tab. No credentials, no database, no external request.
+// the same tab; on a phone, Enter never confirms, a failed check leads to
+// its field, and long text stays in view. No credentials, no database, no
+// external request.
 const assert = require('node:assert/strict')
 const { spawn } = require('node:child_process')
 const { mkdirSync } = require('node:fs')
@@ -41,8 +43,9 @@ async function run() {
       page.on('pageerror', (e) => errors.push(e.message))
       page.on('dialog', (d) => d.accept()) // the leave-page question on reload
       let year = 2025
+      let confirms = 0
       await page.route('**/rest/v1/rpc/get_paper_for_confirmation', (route) => json(route, paper(year)))
-      await page.route('**/rest/v1/rpc/confirm_researcher_metadata', (route) => json(route, null))
+      await page.route('**/rest/v1/rpc/confirm_researcher_metadata', (route) => { confirms += 1; return json(route, null) })
       await page.route('**/api/**', (route) => json(route, {}))
       await page.goto(`${APP}/confirm/${TOKEN}`)
 
@@ -56,7 +59,7 @@ async function run() {
         await input.press('Tab')
       }
       const notice = page.locator('[class*="draftNotice"]')
-      const author = page.locator('input[dir="auto"]').first()
+      const author = page.locator('textarea[class*="nameInput"]').first()
       await title.waitFor()
       assert.equal(await notice.count(), 0, 'no notice on a first visit')
 
@@ -72,13 +75,56 @@ async function run() {
 
       // A name removed by mistake comes back.
       await page.locator('button[class*="removeButton"]').first().click()
-      assert.equal(await page.locator('input[class*="nameInput"]').count(), 0)
+      assert.equal(await page.locator('textarea[class*="nameInput"]').count(), 0)
       await page.locator('[class*="removedNote"] button').click()
       assert.equal(await author.inputValue(), paper(year).researchers[0].full_name)
       if (width < 480) {
         const box = await page.locator('button[class*="removeButton"]').first().boundingBox()
         assert(box.width >= 44 && box.height >= 44, 'the remove control is thumb sized')
       }
+
+      // The keyboard's Enter key closes a box. It never confirms the record.
+      await author.press('Enter')
+      await page.getByRole('button', { name: lang === 'ar' ? /^الجامعة/ : /^University/ }).click()
+      await page.locator('input[class*="editInput"]').press('Enter')
+      assert.equal(await page.locator('[class*="editInput"]').count(), 0, 'Enter closes the box')
+      await wait(300)
+      assert.equal(confirms, 0, 'Enter does not confirm')
+
+      // A browser submits on Enter from a tick box too.
+      await page.locator('button[class*="addLinkButton"]').first().click()
+      const link = page.locator('[class*="socialInputs"] input[type="text"]')
+      await link.fill('https://www.linkedin.com/in/synthetic-researcher')
+      await page.locator('[class*="publicChoice"] input').press('Enter')
+      await wait(300)
+      assert.equal(confirms, 0, 'Enter on a tick box does not confirm')
+      await link.fill('')
+
+      // A blank name: Confirm leads to it and says why beside it.
+      const name = paper(year).researchers[0].full_name
+      await author.fill('')
+      await page.locator('form button[type="submit"]').click()
+      await page.waitForFunction(() => document.activeElement?.matches('textarea[class*="nameInput"]'))
+      assert(await author.evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight }), 'the blank name is on screen')
+      assert.equal(await page.locator('[class*="rowError"]').count(), 1)
+      await author.fill(name)
+      assert.equal(await page.locator('[class*="rowError"]').count(), 0, 'the message goes once it is fixed')
+
+      // The "needs your attention" notice goes to the first flagged field.
+      await page.locator('[class*="attentionJump"]').click()
+      assert(await page.evaluate(() => Boolean(document.activeElement?.closest('[data-attention]'))))
+
+      // A long name wraps and a long abstract opens whole: nothing hidden.
+      const whole = (locator) => locator.evaluate((el) => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1)
+      await author.fill('Abdelrahman Mohamed Elhassan Abdalla Ibrahim Abdelgadir Osman')
+      assert(await whole(author), 'the whole name is visible')
+      await author.fill(name)
+      await page.getByRole('button', { name: lang === 'ar' ? /^الملخص/ : /^Abstract/ }).click()
+      const abstract = page.locator('textarea[class*="editInput"]')
+      await abstract.fill(Array(40).fill('A synthetic sentence about groundwater recharge.').join(' '))
+      assert(await whole(abstract), 'the whole abstract is visible while editing')
+      await abstract.fill(paper(year).abstract)
+      await abstract.press('Tab')
 
       // Type, reload: it is still there.
       await typeTitle(TYPED)
