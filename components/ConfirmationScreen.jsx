@@ -11,13 +11,14 @@
 // model was unsure about are visibly flagged, and one action at the
 // bottom confirms the whole thing.
 
-import { useState, useEffect, useRef, useId } from 'react'
+import { useState, useEffect, useRef, useId, useSyncExternalStore } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { normalizeYear } from '../lib/extraction/applyResult'
 import { isFieldVisible, needsLanguageLabel, routeByScript } from '../lib/fields/languagePairs'
 import { seedResearchers } from '../lib/fields/researcherSeed'
 import { validateLinkedIn } from '../lib/validation/linkedin'
 import { takeReceived } from '../lib/submission/clientFlow'
+import { readDeposit } from '../lib/submission/repeatDeposit'
 import { deriveView } from '../lib/fields/confirmationView'
 import { mark, report } from '../lib/timing'
 import Button from './ui/Button'
@@ -324,6 +325,8 @@ function FieldNote({ entry, onPick, dir }) {
   return null
 }
 
+const noSubscription = () => () => {}
+
 // manualMode comes from the server page (EXTRACTION_MODE), as a plain
 // boolean. It only chooses what to show; the rule itself is enforced by
 // /api/extract, which sends nothing to a provider in manual mode
@@ -372,6 +375,8 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
   // Arrived straight from a completed submission (a one-time flag in this
   // tab, set by the submission form; it holds no token).
   const [received, setReceived] = useState(false)
+  // Whether "Submit another" has this tab's last deposit to fill in.
+  const canFillNext = useSyncExternalStore(noSubscription, () => Boolean(readDeposit()), () => false)
   useEffect(() => {
     // sessionStorage is only readable after hydration.
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -853,6 +858,11 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
         <p><a className={styles.primaryLink} href={`/confirm/${token}/preview`} referrerPolicy="no-referrer">{kt.viewResearch}</a></p>
         <button type="button" className={knowledgeStyles.secondary} onClick={() => { setEditingConfirmed(true); setStatus('idle') }}>{kt.editDetails}</button>
         <KeepLink token={token} text={t.keepLink.done} t={t.keepLink} />
+        {/* After the private link, which has to be kept before leaving. */}
+        <div className={styles.completionNext}>
+          <a className={styles.nextDeposit} href="/submit?again=1">{t.done.another}</a>
+          {canFillNext && <p>{t.done.anotherHint}</p>}
+        </div>
         {/* The moment an author has just finished is the best one to ask
             them to pass it on. Only the submission page's address is
             shared, never this private one. */}
@@ -920,7 +930,7 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
         <h1 className={styles.noticeHeading}>{t.notResearch.heading}</h1>
         <p>{t.notResearch.body1}</p>
         <p>{t.notResearch.body2}</p>
-        <a href="/submit" className={styles.primaryLink}>{t.newSubmission}</a>
+        <a href="/submit?again=1" className={styles.primaryLink}>{t.newSubmission}</a>
       </div>
     )
   }
@@ -935,7 +945,7 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
         <h1 className={styles.noticeHeading}>{t.encrypted.heading}</h1>
         <p>{t.encrypted.body1}</p>
         <p>{t.encrypted.body2}</p>
-        <a href="/submit" className={styles.primaryLink}>{t.newSubmission}</a>
+        <a href="/submit?again=1" className={styles.primaryLink}>{t.newSubmission}</a>
         <p>{t.manual.orEnter}</p>
         {enterYourselfButton(false)}
         {choiceError}

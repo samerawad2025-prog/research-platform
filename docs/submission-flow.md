@@ -218,6 +218,8 @@ What the researcher accepts includes how their document will be processed, so th
    - One unchecked checkbox, labelled with the agreement's own acceptance sentence.
    - Submit stays disabled until every required field is valid and the box is ticked; a "Still needed" line says what is missing. The server enforces acceptance on its own.
 
+**Submitting several in a row.** The thank-you screen offers "Submit another", which opens `/submit?again=1`. The form then starts with the last submission's name, email, WhatsApp number, role, sharing choice and reading choice, and says so, with "Start with an empty form" beside it. The file, the authors and the agreement box always start empty: every submission is accepted and recorded on its own, as before. Those details are kept only in the tab's `sessionStorage` for four hours (`lib/submission/repeatDeposit.js`), and a plain visit to `/submit` does not use them. The form also warns, without blocking, when a file has the same name and size as one already sent from the tab.
+
 **Offer changes and recovery:**
 
 | Situation | What happens |

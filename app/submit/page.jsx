@@ -25,14 +25,16 @@ export async function generateMetadata() {
   };
 }
 
-export default function SubmitPage() {
+export default async function SubmitPage({ searchParams }) {
   // SUBMISSION_ACCEPTANCE_FLOW=enabled selects the acceptance form. If that
   // flow is then unavailable, the form says so; it never falls back to the
   // legacy anonymous path (docs/submission-flow.md, "Cutover").
   if (String(process.env.SUBMISSION_ACCEPTANCE_FLOW || "").trim().toLowerCase() === "enabled") {
+    // "Submit another" (lib/submission/repeatDeposit.js).
+    const again = (await searchParams)?.again === "1";
     return (
       <>
-        <AcceptanceSubmissionForm />
+        <AcceptanceSubmissionForm again={again} />
         {/* Asks for the agreement while the scripts are still downloading
             (lib/submission/earlyTerms.js). */}
         <script type="module" async dangerouslySetInnerHTML={{ __html: EARLY_TERMS_SCRIPT }} />

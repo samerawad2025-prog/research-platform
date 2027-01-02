@@ -700,6 +700,22 @@
   justify-content: center;
 }
 
+/* The next one of several deposits. */
+.completionNext {
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
+}
+
+.completionPage .completionNext p {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-2xs);
+}
+
+.nextDeposit {
+  composes: secondary from './ui/controls.module.css';
+}
+
 .completionClosing {
   margin-top: var(--space-5);
   padding-top: var(--space-4);

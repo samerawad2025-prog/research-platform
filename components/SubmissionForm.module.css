@@ -267,6 +267,48 @@
   color: var(--ink-muted);
 }
 
+/* A warning about the chosen file that does not stop the submission. While
+   there is none, its place takes no room in the field's column. */
+.warningSlot:empty {
+  margin-block-start: calc(-1 * var(--space-2));
+}
+
+.fieldWarning {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-inline-start: 3px solid var(--attention);
+  background: var(--attention-surface);
+  font-size: var(--text-2xs);
+  font-weight: 400;
+  line-height: var(--leading-body);
+}
+
+/* Said once at the top when "Submit another" filled the form in. */
+.carried {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  margin: 0 0 var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+}
+
+.carried p {
+  margin: var(--space-2) 0;
+  flex: 1 1 14rem;
+}
+
+.carried button {
+  margin-block: 0;
+}
+
 /* Quiet, but a word rather than a colour or a bare asterisk: it must
    read the same to someone who cannot see colour or does not know the
    asterisk convention. */
