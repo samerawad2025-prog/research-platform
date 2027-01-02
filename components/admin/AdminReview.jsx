@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -67,6 +67,9 @@ export default function AdminReview({ paperId, knowledgeEnabled = false }) {
   // Set when the screen before this one sent the reviewer here.
   const [arrival] = useState(() => readArrival(paperId))
   useEffect(() => { clearArrival() }, [])
+  // Moving on starts at the top of the next study. Left alone, the browser keeps
+  // the old scroll position and this one opens part way down.
+  useLayoutEffect(() => { if (arrival) window.scrollTo({ top: 0, behavior: 'instant' }) }, [arrival])
   const arrivedTold = useRef(false)
   const [d, setD] = useState(null)
   const [err, setErr] = useState(null)
@@ -169,7 +172,7 @@ export default function AdminReview({ paperId, knowledgeEnabled = false }) {
         <Link href="/admin" className={s.back}>{t.back}</Link>
         {isAdmin && waiting.next && (
           <nav aria-label={a.waitingNav}>
-            <Link href={`/admin/review/${waiting.next.paper_id}`} className={fb.skip}>
+            <Link href={`/admin/review/${waiting.next.paper_id}`} className={fb.skip} onNavigate={() => setArrival({ to: waiting.next.paper_id })}>
               {a.nextWaiting(waiting.count)}<Icon name="forward" />
               <span className={fb.srOnly}>: {waiting.next.title || waiting.next.title_ar || t.queue.untitled}</span>
             </Link>

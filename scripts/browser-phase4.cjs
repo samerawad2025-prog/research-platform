@@ -143,6 +143,16 @@ async function reviewInTurn(browser, lang, width) {
   const approveAndNext = decision.getByRole('button', { name: a.approveNext, exact: true })
   const approve = decision.getByRole('button', { name: a.approve, exact: true })
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
+  const opensAtTop = async (title) => {
+    await heading(title).waitFor()
+    await approve.waitFor()
+    assert.equal(await page.evaluate(() => scrollY), 0, 'the next study opens at its top')
+  }
+  // Follows a link while scrolled right down, without Playwright scrolling to it.
+  const followFromBottom = async (link) => {
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    await link.evaluate((el) => el.click())
+  }
 
   // The list cannot be read: the review still works, and says so.
   await page.goto(APP + '/admin/review/' + A)
@@ -189,7 +199,7 @@ async function reviewInTurn(browser, lang, width) {
   // Down at the message on a phone, the next study is still within reach.
   if (width < 768) await page.locator('[data-quick-bar]').getByRole('link', { name: a.nextWaiting(3), exact: true }).click()
   else await next(3).click()
-  await heading(titles[B]).waitFor()
+  await opensAtTop(titles[B])
 
   // Approve and stay: the list moves on only when asked.
   await approve.click()
@@ -202,8 +212,8 @@ async function reviewInTurn(browser, lang, width) {
     await page.setViewportSize({ width, height: 900 })
     await page.evaluate(() => window.scrollTo(0, 0))
   }
-  await decision.getByRole('link', { name: new RegExp(a.next + '.*' + titles[C]) }).click()
-  await heading(titles[C]).waitFor()
+  await followFromBottom(decision.getByRole('link', { name: new RegExp(a.next + '.*' + titles[C]) }))
+  await opensAtTop(titles[C])
   assert.equal(await arrival.count(), 0)
 
   // Approved but under embargo, so not public: stay and say why.
@@ -211,11 +221,10 @@ async function reviewInTurn(browser, lang, width) {
   await page.getByText(t.review.reasons.embargo, { exact: true }).waitFor()
   assert.equal(new URL(page.url()).pathname, '/admin/review/' + C)
   await page.getByText(a.saved.approved, { exact: true }).waitFor()
-  await decision.getByRole('link', { name: new RegExp(titles[D]) }).click()
-  await heading(titles[D]).waitFor()
+  await followFromBottom(decision.getByRole('link', { name: new RegExp(titles[D]) }))
+  await opensAtTop(titles[D])
 
   // The last one: nothing to move on to, and it says so.
-  await approve.waitFor()
   assert.equal(await approveAndNext.count(), 0)
   await approve.click()
   await page.getByText(a.noneWaiting, { exact: true }).waitFor()

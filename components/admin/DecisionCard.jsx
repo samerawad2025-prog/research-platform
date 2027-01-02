@@ -211,7 +211,9 @@ export default function DecisionCard({
   useEffect(() => {
     const el = body.current
     if (!el || typeof IntersectionObserver === 'undefined') return
-    const observer = new IntersectionObserver(([x]) => setScrolledPast(!x.isIntersecting && x.boundingClientRect.top < 0), { rootMargin: '-72px 0px 0px 0px' })
+    // The deep bottom margin counts everything below the screen as in view, so a
+    // jump straight past the card is noticed as well as a scroll.
+    const observer = new IntersectionObserver(([x]) => setScrolledPast(!x.isIntersecting && x.boundingClientRect.top < 0), { rootMargin: '-72px 0px 100000px 0px' })
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
@@ -324,7 +326,7 @@ export default function DecisionCard({
 
         {advancing && <p role="status" className={f.checking}><span className={f.spinner} aria-hidden="true" />{a.openingNext}</p>}
         {decided && next && (
-          <Link className={f.next} href={`/admin/review/${next.paper_id}`}>
+          <Link className={f.next} href={`/admin/review/${next.paper_id}`} onNavigate={() => setArrival({ to: next.paper_id })}>
             <span><small>{a.next}</small><strong>{next.title || next.title_ar || t.queue.untitled}</strong></span>
             <Icon name="forward" />
           </Link>
@@ -348,7 +350,7 @@ export default function DecisionCard({
         <div ref={bar} className={f.quickBar} data-quick-bar>
           <span className={f.quickStatus}>{title}</span>
           {barMovesOn
-            ? <Link data-primary className={f.primaryLink} href={`/admin/review/${next.paper_id}`}>{a.nextWaiting(waiting.count)}</Link>
+            ? <Link data-primary className={f.primaryLink} href={`/admin/review/${next.paper_id}`} onNavigate={() => setArrival({ to: next.paper_id })}>{a.nextWaiting(waiting.count)}</Link>
             : <ActionButton data-primary className={s.primary} disabled={locked} {...(canAdvance ? onward : forward)} />}
         </div>
       )}
