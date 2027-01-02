@@ -22,6 +22,7 @@ import { useLocale } from '../LocaleProvider'
 import { messagesFor } from '../../lib/i18n'
 import { titles, named } from './format'
 import AskIcon from './AskIcon'
+import AbstractPreview from './AbstractPreview'
 import s from './research.module.css'
 
 // The same filters as the page, without the page number: an export is
@@ -150,7 +151,7 @@ export default function Catalogue({ data, filters, error, askable = [], children
                     <h2 className={s.resultTitle} lang={main?.lang} dir="auto"><Link href={`/research/${r.public_id}`} {...warm(`/research/${r.public_id}`)}>{main?.text}<LinkPending /></Link></h2>
                     {other && <p className={s.altTitle} lang={other.lang} dir="auto">{other.text}</p>}
                     {r.authors.length > 0 && <p className={s.byline} dir="auto">{r.authors.map((a) => a.name).join(nameSeparator(r.authors.map((a) => a.name)))}</p>}
-                    {r.snippet && <p className={s.snippet} lang={r.snippet_lang || undefined} dir="auto">{r.snippet}</p>}
+                    {r.snippet && <AbstractPreview publicId={r.public_id} snippet={r.snippet} lang={r.snippet_lang} title={main?.text || r.public_id} t={c} retryLabel={c.retry} locale={locale} />}
                     <ul className={s.meta}>
                       {r.year && <li>{r.year}</li>}
                       {named(r.unit, locale) && <li><bdi>{named(r.unit, locale)}</bdi></li>}

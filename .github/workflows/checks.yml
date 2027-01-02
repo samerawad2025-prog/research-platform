@@ -94,6 +94,9 @@ jobs:
       - name: Upload progress transport
         run: node scripts/test-upload-transport.js
 
+      - name: Resuming a dropped upload
+        run: node scripts/test-resumable-upload.js
+
       - name: Submit page loading (same upload request, early agreement request)
         run: node scripts/test-submit-loading.js
 
@@ -108,6 +111,9 @@ jobs:
 
       - name: Public research pages and files (Phase 3 M5)
         run: node scripts/test-public.js
+
+      - name: Browse card abstracts (preview, full text on request)
+        run: node scripts/test-abstract-preview.js
 
       - name: Visitor counts skip private pages
         run: node scripts/test-visits.js
