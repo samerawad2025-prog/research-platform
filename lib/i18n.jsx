@@ -248,6 +248,7 @@ export const MESSAGES = {
         label: 'File upload',
         amount: (percent, done, total) => `${percent}% uploaded (${done} of ${total} MB)`,
         keepOpen: 'Keep this page open. On a slow connection this can take a few minutes.',
+        waiting: 'Connection lost. Keep this page open: the upload will carry on by itself when the connection returns.',
       },
       narrowedHeading: 'Processing has changed',
       narrowedBody:
@@ -627,6 +628,7 @@ export const MESSAGES = {
         label: 'رفع الملف',
         amount: (percent, done, total) => `تم رفع ${percent}% (${done} من ${total} ميغابايت)`,
         keepOpen: 'أبقِ هذه الصفحة مفتوحة. قد يستغرق الأمر بضع دقائق عند بطء الاتصال.',
+        waiting: 'انقطع الاتصال. أبقِ هذه الصفحة مفتوحة، وسيُستأنف الرفع تلقائياً عند عودة الاتصال.',
       },
       narrowedHeading: 'تغيّرت طريقة المعالجة',
       narrowedBody:

@@ -94,6 +94,9 @@ jobs:
       - name: Upload progress transport
         run: node scripts/test-upload-transport.js
 
+      - name: Resuming a dropped upload
+        run: node scripts/test-resumable-upload.js
+
       - name: Submit page loading (same upload request, early agreement request)
         run: node scripts/test-submit-loading.js
 
