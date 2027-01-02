@@ -229,6 +229,14 @@ jobs:
           NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key
           SUBMISSION_ACCEPTANCE_FLOW: enabled
 
+      - name: Several deposits in a row, browser checks (synthetic only)
+        run: NODE_PATH="$RUNNER_TEMP/sarp-browser/node_modules" node scripts/browser-repeat-deposit.cjs
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:3199
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key
+          SUBMISSION_ACCEPTANCE_FLOW: enabled
+          EXTRACTION_MODE: manual
+
       - name: Confirmation draft, browser checks (synthetic only)
         run: NODE_PATH="$RUNNER_TEMP/sarp-browser/node_modules" node scripts/browser-confirm-draft.cjs
         env:

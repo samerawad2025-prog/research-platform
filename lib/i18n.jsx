@@ -294,6 +294,12 @@ export const MESSAGES = {
         authors: 'the authors’ names',
         accept: 'your acceptance of the agreement',
       },
+      // "Submit another" (lib/submission/repeatDeposit.js).
+      repeat: {
+        filled: 'Filled in from your last submission.',
+        startEmpty: 'Start with an empty form',
+        sameFile: 'You already submitted a file with this name and size. Check that this is the right one.',
+      },
     },
     country: {
       name: (country) => country.name_en,
@@ -311,6 +317,8 @@ export const MESSAGES = {
         body:
           'Your details are ready for administrative review. Confirmation does not automatically publish your research.',
         closing: `Thank you for contributing your work to the ${OFFICIAL_NAME.en}.`,
+        another: 'Submit another thesis or paper',
+        anotherHint: 'Your name, contact details and choices will be filled in.',
       },
       notResearch: {
         heading: 'This doesn’t look like an academic paper',
@@ -676,6 +684,11 @@ export const MESSAGES = {
         authors: 'أسماء المؤلفين',
         accept: 'موافقتك على الاتفاقية',
       },
+      repeat: {
+        filled: 'عبّأنا بياناتك من تقديمك السابق.',
+        startEmpty: 'ابدأ بنموذج فارغ',
+        sameFile: 'سبق أن قدّمت ملفاً بالاسم والحجم نفسيهما. تأكد أن هذا هو الملف المقصود.',
+      },
     },
     country: {
       name: (country) => country.name_ar,
@@ -693,6 +706,8 @@ export const MESSAGES = {
         body:
           'أصبحت تفاصيل بحثك جاهزة للمراجعة الإدارية. تأكيد التفاصيل لا ينشر البحث تلقائياً.',
         closing: `شكراً لمساهمتك ببحثك في ${OFFICIAL_NAME.ar}.`,
+        another: 'قدّم رسالة أو ورقة أخرى',
+        anotherHint: 'سنعبّئ اسمك وبيانات التواصل واختياراتك تلقائياً.',
       },
       notResearch: {
         heading: 'لا يبدو هذا مستنداً أكاديمياً',
