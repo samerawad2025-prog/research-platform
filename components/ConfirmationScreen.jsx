@@ -94,8 +94,8 @@ const METADATA_FIELDS = [
   { key: 'faculty', dir: 'auto' },
   { key: 'degree_type', dir: 'auto' },
   { key: 'year', dir: 'ltr' },
-  { key: 'abstract', multiline: true, pair: 'abstract_ar', primary: true, dir: 'ltr' },
-  { key: 'abstract_ar', multiline: true, dir: 'rtl', pair: 'abstract' },
+  { key: 'abstract', multiline: true, paragraphs: true, pair: 'abstract_ar', primary: true, dir: 'ltr' },
+  { key: 'abstract_ar', multiline: true, paragraphs: true, dir: 'rtl', pair: 'abstract' },
 ]
 
 // A primary title/abstract box is certainly English only when its Arabic
@@ -154,16 +154,71 @@ function neededToPublish(key, values) {
   return false
 }
 
-function InlineField({ label, value, entry, multiline, dir, onChange, disabled, emptyHint, manual, requiredNote }) {
+const isEnter = (e) => e.key === 'Enter' && !e.nativeEvent.isComposing
+
+// In a one-line box the phone keyboard's Go key would submit the form, which
+// confirms the whole record. Here Enter only closes the keyboard.
+function closeOnEnter(e) {
+  if (!isEnter(e)) return
+  e.preventDefault()
+  e.currentTarget.blur()
+}
+
+// A browser also submits a form on Enter from a tick box. Only the Confirm
+// button confirms a record.
+function keepEnterFromConfirming(e) {
+  if (isEnter(e) && e.target.tagName === 'INPUT') e.preventDefault()
+}
+
+// Brings a field to the middle of the screen and puts the focus on it.
+function showField(el) {
+  el.focus({ preventScroll: true })
+  el.scrollIntoView({ block: 'center' })
+}
+
+// problem: the message for a confirm check this field failed.
+function InlineField({ label, value, entry, multiline, paragraphs, dir, inputMode, onChange, disabled, emptyHint, manual, requiredNote, problem }) {
   const { locale } = useLocale()
   const t = messagesFor(locale).confirmation
   const [editing, setEditing] = useState(false)
   // Hand entry starts with every field empty on purpose. Flagging all of
   // them as "needs your attention" would read as nine errors.
   const attention = !manual && needsAttention(entry)
+  // Two readings, or one that could not be confirmed, were found: "not found
+  // in your paper" would contradict the note under the field.
+  const unsure = entry?.status === 'conflicting' || entry?.status === 'ambiguous'
+  const hint = !unsure ? emptyHint || t.emptyHint : entry.candidates?.length ? t.chooseHint : t.manual.emptyHint
   const labelId = useId()
   const buttonId = useId()
   const noteId = useId()
+  const problemId = useId()
+  const describedBy = [requiredNote && noteId, problem && problemId].filter(Boolean).join(' ') || undefined
+  const buttonRef = useRef(null)
+  const closedByKey = useRef(false)
+  // Closing a box with Enter keeps the keyboard user's place.
+  useEffect(() => {
+    if (editing || !closedByKey.current) return
+    closedByKey.current = false
+    buttonRef.current?.focus({ preventScroll: true })
+  }, [editing])
+
+  const closeEditorOnEnter = (e) => {
+    if (!isEnter(e)) return
+    e.preventDefault()
+    closedByKey.current = true
+    setEditing(false)
+  }
+  const editor = {
+    className: styles.editInput,
+    value,
+    dir,
+    autoFocus: true,
+    'aria-labelledby': labelId,
+    'aria-describedby': describedBy,
+    'data-problem': problem ? true : undefined,
+    onChange: (e) => onChange(e.target.value),
+    onBlur: () => setEditing(false),
+  }
 
   if (disabled) {
     return (
@@ -176,7 +231,7 @@ function InlineField({ label, value, entry, multiline, dir, onChange, disabled, 
   }
 
   return (
-    <div className={`${styles.field} ${attention ? styles.fieldAttention : ''}`}>
+    <div className={`${styles.field} ${attention ? styles.fieldAttention : ''}`} data-attention={attention || undefined}>
       <h3 className={styles.fieldLabel} id={labelId}>
         {label}
         {attention && <span className={styles.attentionDot} role="img" aria-label={t.needsAttention} />}
@@ -185,33 +240,17 @@ function InlineField({ label, value, entry, multiline, dir, onChange, disabled, 
 
       {editing ? (
         multiline ? (
-          <textarea
-            className={styles.editInput}
-            value={value}
-            rows={4}
-            dir={dir}
-            autoFocus
-            aria-labelledby={labelId}
-            aria-describedby={requiredNote ? noteId : undefined}
-            onChange={(e) => onChange(e.target.value)}
-            onBlur={() => setEditing(false)}
-          />
+          <span className={styles.editGrow} data-value={value}>
+            <textarea {...editor} rows={4} onKeyDown={paragraphs ? undefined : closeEditorOnEnter} />
+          </span>
         ) : (
-          <input
-            className={styles.editInput}
-            value={value}
-            dir={dir}
-            autoFocus
-            aria-labelledby={labelId}
-            aria-describedby={requiredNote ? noteId : undefined}
-            onChange={(e) => onChange(e.target.value)}
-            onBlur={() => setEditing(false)}
-          />
+          <input {...editor} inputMode={inputMode} enterKeyHint="done" onKeyDown={closeEditorOnEnter} />
         )
       ) : (
-        <button type="button" id={buttonId} className={styles.valueButton} aria-labelledby={`${labelId} ${buttonId}`} aria-describedby={requiredNote ? noteId : undefined} onClick={() => setEditing(true)}>
+        <button type="button" ref={buttonRef} id={buttonId} className={styles.valueButton} aria-labelledby={`${labelId} ${buttonId}`} aria-describedby={describedBy} data-problem={problem ? true : undefined} onClick={() => setEditing(true)}>
           {value ? (
-            <span className={styles.value} dir={dir}>{value}</span>
+            // An abstract keeps its paragraphs, as the public page shows it.
+            <span className={paragraphs ? `${styles.value} ${styles.paragraphs}` : styles.value} dir={dir}>{value}</span>
           ) : (
             // The old text said "Not found in your paper. Tap to add
             // it." for EVERY empty field. On a field that legitimately
@@ -219,12 +258,13 @@ function InlineField({ label, value, entry, multiline, dir, onChange, disabled, 
             // instruction, and a real submitter answered it by typing
             // a sentence explaining the absence, which then became the
             // paper's permanent title (BUG_HISTORY.md #20).
-            <span className={styles.emptyValue}>{emptyHint || t.emptyHint}</span>
+            <span className={styles.emptyValue}>{hint}</span>
           )}
           {/* Part of the name too, so what is read matches what is seen. */}
           {' '}<span className={styles.editHint}>{t.edit}</span>
         </button>
       )}
+      {problem && <p id={problemId} className={styles.fieldError}>{problem}</p>}
 
       <FieldNote entry={entry} onPick={onChange} dir={dir} />
     </div>
@@ -327,6 +367,7 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
   // Anything typed since the page loaded or was last confirmed. Drafts
   // are not saved on the server, so leaving would lose it.
   const dirtyRef = useRef(false)
+  const formRef = useRef(null)
   const seededRef = useRef(false)
   // Arrived straight from a completed submission (a one-time flag in this
   // tab, set by the submission form; it holds no token).
@@ -576,18 +617,40 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
     setRetryNonce((n) => n + 1) // re-runs the polling effect
   }
 
+  // A failed check points at one field. Bring it on screen instead of leaving
+  // the person to hunt for it up a long page.
+  useEffect(() => {
+    if (!errorMsg?.at) return
+    const el = formRef.current?.querySelector('[data-problem]')
+    if (el) showField(el)
+  }, [errorMsg])
+
+  // The message goes once that field is edited. Without an argument: any
+  // field message, for changes that move rows around.
+  function clearProblem(...places) {
+    setErrorMsg((m) => (m?.at && (places.length === 0 || places.includes(m.at)) ? null : m))
+  }
+
+  function showFirstFlagged() {
+    const el = formRef.current?.querySelector('[data-attention] :is(button, input, textarea)')
+    if (el) showField(el)
+  }
+
   function setValue(key, v) {
     dirtyRef.current = true
+    clearProblem(`field:${key}`)
     setValues((prev) => ({ ...prev, [key]: v }))
   }
 
   function updateResearcher(index, patch) {
     dirtyRef.current = true
+    clearProblem(`name:${index}`, `linkedin:${index}`)
     setResearchers((list) => list.map((r, i) => (i === index ? { ...r, ...patch } : r)))
   }
 
   function moveResearcher(index, direction) {
     dirtyRef.current = true
+    clearProblem()
     setResearchers((list) => {
       const next = [...list]
       const target = index + direction
@@ -601,6 +664,7 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
 
   function removeResearcher(index) {
     dirtyRef.current = true
+    clearProblem()
     const person = researchers[index]
     setRemoved(person?.full_name?.trim() ? { person, index } : null)
     setResearchers((list) => list.filter((_, i) => i !== index).map((r, i) => ({ ...r, author_order: i + 1 })))
@@ -608,6 +672,7 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
 
   function undoRemove() {
     if (!removed) return
+    clearProblem()
     setResearchers((list) => {
       const next = [...list]
       next.splice(removed.index, 0, removed.person)
@@ -629,8 +694,9 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
     // String(...) rather than .trim() directly: a researcher row whose
     // name is null or undefined would throw here, and a throw in this
     // handler is invisible (see the try/catch below).
-    if (researchers.some((r) => !String(r.full_name ?? '').trim())) {
-      setErrorMsg({ key: 'emptyResearcher' })
+    const emptyName = researchers.findIndex((r) => !String(r.full_name ?? '').trim())
+    if (emptyName !== -1) {
+      setErrorMsg({ key: 'emptyResearcher', at: `name:${emptyName}` })
       return
     }
     // "A title in at least one language", not "an English title".
@@ -640,7 +706,8 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
     // research" into it and that became the paper's title, while the
     // correctly extracted Arabic title sat unused (BUG_HISTORY.md #20).
     if (!values.title?.trim() && !values.title_ar?.trim()) {
-      setErrorMsg({ key: 'missingTitle' })
+      // With both empty, only the "title" box is on screen.
+      setErrorMsg({ key: 'missingTitle', at: 'field:title' })
       return
     }
     // Accepts Arabic-Indic digits, matching how the server normalizes
@@ -648,11 +715,12 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
     // while the extractor happily reads it would be the form telling
     // the submitter their own document's year is invalid.
     if (values.year?.trim() && normalizeYear(values.year) === null) {
-      setErrorMsg({ key: 'invalidYear' })
+      setErrorMsg({ key: 'invalidYear', at: 'field:year' })
       return
     }
-    if (researchers.some((r) => validateLinkedIn(r.linkedin_url).state === 'invalid')) {
-      setErrorMsg({ key: 'linkedin' })
+    const badLink = researchers.findIndex((r) => validateLinkedIn(r.linkedin_url).state === 'invalid')
+    if (badLink !== -1) {
+      setErrorMsg({ key: 'linkedin', at: `linkedin:${badLink}` })
       return
     }
 
@@ -931,7 +999,7 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
       ).length
 
   return (
-    <form onSubmit={handleConfirm} className={styles.page} lang={locale} dir={dir}>
+    <form ref={formRef} onSubmit={handleConfirm} onKeyDown={keepEnterFromConfirming} className={styles.page} lang={locale} dir={dir}>
       <header className={styles.header}>
         {received && (
           <div className={styles.receipt} role="status">
@@ -970,7 +1038,10 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
         {showFallbackNote && <p className={styles.attentionBanner}>{t.manual.fallbackNote}</p>}
         {showChosenNote && <p className={styles.subtitle}>{t.manual.chosenNote}</p>}
         {!extracting && attentionCount > 0 && (
-          <p className={styles.attentionBanner}>{t.attention(attentionCount)}</p>
+          <button type="button" className={styles.attentionJump} onClick={showFirstFlagged}>
+            <span>{t.attention(attentionCount)}</span>
+            <span className={styles.attentionGo}>{t.attentionGo(attentionCount)} <span aria-hidden="true">&#8595;</span></span>
+          </button>
         )}
         {!extracting && !manual && partial && <p className={styles.attentionBanner}>{t.partial}</p>}
         <KeepLink token={token} text={t.keepLink.form} t={t.keepLink} />
@@ -990,23 +1061,41 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
             <ul className={styles.researcherList}>
               {researchers.map((r, i) => (
                 <li key={i} className={styles.researcherRow}>
-                  <div className={styles.orderControls}>
-                    {/* Up/down is author order, not a visual direction, so the
-                        arrows are identical in both interfaces. */}
-                    <button type="button" onClick={() => moveResearcher(i, -1)} disabled={i === 0} aria-label={t.moveUp}>&#8593;</button>
-                    <button type="button" onClick={() => moveResearcher(i, 1)} disabled={i === researchers.length - 1} aria-label={t.moveDown}>&#8595;</button>
-                  </div>
-                  <input
-                    className={styles.nameInput}
-                    value={r.full_name}
-                    onChange={(e) => updateResearcher(i, { full_name: e.target.value })}
-                    placeholder={t.fullName}
-                    aria-label={t.researcherName(i + 1)}
-                    // A name may be written in either script.
-                    dir="auto"
-                  />
+                  {/* Nothing to reorder with a single name. */}
+                  {researchers.length > 1 && (
+                    <div className={styles.orderControls}>
+                      {/* Up/down is author order, not a visual direction, so the
+                          arrows are identical in both interfaces. */}
+                      <button type="button" onClick={() => moveResearcher(i, -1)} disabled={i === 0} aria-label={t.moveUp}>&#8593;</button>
+                      <button type="button" onClick={() => moveResearcher(i, 1)} disabled={i === researchers.length - 1} aria-label={t.moveDown}>&#8595;</button>
+                    </div>
+                  )}
+                  {/* A text area so a long name wraps instead of being cut
+                      off; it still holds one line of text. */}
+                  <span className={styles.nameGrow} data-value={r.full_name ?? ''}>
+                    <textarea
+                      className={styles.nameInput}
+                      rows={1}
+                      value={r.full_name ?? ''}
+                      onChange={(e) => updateResearcher(i, { full_name: e.target.value.replace(/[\r\n]+/g, ' ') })}
+                      onKeyDown={closeOnEnter}
+                      enterKeyHint="done"
+                      // A phone keyboard must not "correct" a name.
+                      spellCheck={false}
+                      autoCorrect="off"
+                      placeholder={t.fullName}
+                      aria-label={t.researcherName(i + 1)}
+                      aria-describedby={errorMsg?.at === `name:${i}` ? `name-problem-${i}` : undefined}
+                      data-problem={errorMsg?.at === `name:${i}` ? true : undefined}
+                      // A name may be written in either script.
+                      dir="auto"
+                    />
+                  </span>
                   <button type="button" className={styles.removeButton} onClick={() => removeResearcher(i)} aria-label={t.remove}>&times;</button>
-                  <LinkedInField researcher={r} index={i} onChange={(patch) => updateResearcher(i, patch)} />
+                  {errorMsg?.at === `name:${i}` && (
+                    <p id={`name-problem-${i}`} className={`${styles.fieldError} ${styles.rowError}`}>{errorText}</p>
+                  )}
+                  <LinkedInField researcher={r} index={i} problem={errorMsg?.at === `linkedin:${i}`} onChange={(patch) => updateResearcher(i, patch)} />
                 </li>
               ))}
             </ul>
@@ -1040,6 +1129,9 @@ export default function ConfirmationScreen({ token, manualMode = false }) {
             entry={manual ? undefined : satisfiedByPartner(f.key) ? { status: 'found' } : detail[f.key]}
             manual={manual}
             multiline={f.multiline}
+            paragraphs={f.paragraphs}
+            inputMode={f.key === 'year' ? 'numeric' : undefined}
+            problem={errorMsg?.at === `field:${f.key}` ? errorText : undefined}
             dir={valueDir(f, needsLanguageLabel(f, values))}
             disabled={extracting}
             emptyHint={
@@ -1111,17 +1203,22 @@ function ReadingFlow() {
 // LinkedIn only (Phase 3 M3). Stored whatever the publication permission,
 // private by default. Only the submitter, on their own row, can choose to
 // show it; everyone else's link stays private until they choose.
-function LinkedInField({ researcher, index, onChange }) {
+function LinkedInField({ researcher, index, onChange, problem }) {
   const { locale } = useLocale()
   const t = messagesFor(locale).confirmation
   const inputId = useId()
-  const [open, setOpen] = useState(Boolean(researcher.linkedin_url))
+  // Also open whenever there is a link, including one a restored draft
+  // brings back after the page has loaded.
+  const [opened, setOpened] = useState(false)
+  const open = opened || Boolean(researcher.linkedin_url)
   const check = validateLinkedIn(researcher.linkedin_url)
 
   if (!open) {
     return (
-      <button type="button" className={styles.addLinkButton} onClick={() => setOpen(true)}>
-        {t.linkedinAdd}
+      <button type="button" className={styles.addLinkButton} onClick={() => setOpened(true)}>
+        <span className={styles.longLabel}>{t.linkedinAdd}</span>
+        {/* Phones have room for the short form; the full one is still read. */}
+        <span className={styles.shortLabel} aria-hidden="true">+ <bdi dir="ltr">LinkedIn</bdi></span>
       </button>
     )
   }
@@ -1144,6 +1241,11 @@ function LinkedInField({ researcher, index, onChange }) {
         dir="ltr"
         value={researcher.linkedin_url || ''}
         onChange={(e) => onChange({ linkedin_url: e.target.value, ...(e.target.value.trim() ? {} : { linkedin_public: false }) })}
+        // Keeps the box open while it is emptied and retyped.
+        onFocus={() => setOpened(true)}
+        onKeyDown={closeOnEnter}
+        enterKeyHint="done"
+        data-problem={problem ? true : undefined}
       />
       {check.state === 'invalid' && (
         <p id={`${inputId}-error`} className={styles.fieldError}>{t.linkedinInvalid}</p>

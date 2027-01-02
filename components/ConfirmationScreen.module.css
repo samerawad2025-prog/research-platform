@@ -104,6 +104,26 @@
   line-height: var(--leading-body);
 }
 
+/* The notice is also the way to the first flagged field. */
+.attentionJump {
+  composes: attentionBanner;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  width: 100%;
+  min-height: 44px;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.attentionGo {
+  font-weight: 600;
+  color: var(--accent-strong);
+}
+
 /* ---------- sections ---------- */
 
 .section {
@@ -210,7 +230,7 @@
   justify-content: space-between;
   gap: var(--space-4);
   width: 100%;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   padding: var(--space-2) var(--space-2);
   /* Flush with the field label, with room for the "Edit" hint. */
   margin-inline: calc(-1 * var(--space-2));
@@ -238,6 +258,10 @@
 .value {
   line-height: var(--leading-body);
   color: var(--ink);
+}
+
+.paragraphs {
+  white-space: pre-line;
 }
 
 .emptyValue {
@@ -290,6 +314,47 @@
    the page. */
 .editInput:focus-visible {
   border-color: var(--accent-strong);
+}
+
+/* ---------- boxes that grow with their text ---------- */
+
+/* So a long name or a whole abstract stays in view on a narrow screen. A
+   hidden copy of the text behind the box sets the height, so the copy and
+   the box must share font, padding and border width. */
+.nameGrow,
+.editGrow {
+  display: grid;
+  min-width: 0;
+}
+
+.nameGrow::after,
+.editGrow::after {
+  content: attr(data-value) " ";
+  visibility: hidden;
+  white-space: pre-wrap;
+}
+
+.nameGrow::after,
+.editGrow::after,
+.nameGrow textarea,
+.editGrow textarea {
+  grid-area: 1 / 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.nameGrow textarea,
+.editGrow textarea {
+  resize: none;
+  overflow: hidden;
+}
+
+.editGrow::after {
+  padding: var(--space-3);
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: var(--text-control);
+  line-height: var(--leading-body);
 }
 
 /* ---------- field notes ---------- */
@@ -403,16 +468,25 @@
   cursor: default;
 }
 
-.nameInput {
+.nameGrow {
   flex: 1;
   /* Raw: the width at which this row wraps rather than crushing the
      name field. Component geometry, not a spacing step. */
   min-width: 170px;
+}
+
+.nameInput,
+.nameGrow::after {
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--line-control);
-  border-radius: var(--radius-md);
+  font: inherit;
   font-size: var(--text-control);
-  font-family: inherit;
+  line-height: 1.5;
+}
+
+.nameInput {
+  width: 100%;
+  border-radius: var(--radius-md);
   color: var(--ink);
   background: var(--surface-raised);
 }
@@ -436,6 +510,11 @@
 
 .removeButton:hover {
   background: var(--danger-surface);
+}
+
+/* A confirm check that failed on this name. */
+.rowError {
+  flex-basis: 100%;
 }
 
 .removedNote {
@@ -481,6 +560,10 @@
   margin: var(--space-1) 0 var(--space-1);
   width: 100%;
   text-align: start;
+}
+
+.shortLabel {
+  display: none;
 }
 
 .socialInputs {
@@ -631,14 +714,23 @@
   /* The name gets the whole line, so a long one can be read and checked;
      the order and remove controls sit under it at thumb size. */
   .researcherRow { padding: var(--space-3) 0; }
-  .researcherRow .nameInput { order: 1; flex: 1 0 100%; padding-inline: var(--space-3); }
+  .researcherRow .nameGrow { order: 1; flex: 1 0 100%; }
+  .researcherRow .nameInput, .researcherRow .nameGrow::after { padding-inline: var(--space-3); }
+  .researcherRow .rowError { order: 1; }
   .researcherRow .orderControls { order: 2; flex-direction: row; gap: var(--space-2); }
   .researcherRow .orderControls button { width: 44px; height: 44px; }
-  .researcherRow .removeButton { order: 3; width: 44px; height: 44px; margin-inline-start: auto; }
-  .researcherRow .addLinkButton, .researcherRow .socialInputs { order: 4; }
+  /* Order, LinkedIn and remove share one line under the name. */
+  .researcherRow .addLinkButton { order: 3; width: auto; margin: 0; }
+  .researcherRow .removeButton { order: 4; width: 44px; height: 44px; margin-inline-start: auto; }
+  .researcherRow .socialInputs { order: 5; }
+  .longLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .shortLabel { display: inline; }
+  /* "Edit" sits on the label's line, so the value gets the whole width. */
+  .field { position: relative; }
+  .fieldLabel { padding-inline-end: 3.5rem; }
   .completionPage { margin: var(--space-4) var(--space-3); padding: var(--space-5) var(--space-4); }
   .section { padding: var(--space-4); }
-  .editHint { opacity: 1; }
+  .editHint { position: absolute; inset-block-start: var(--space-3); inset-inline-end: 0; padding-top: 0; opacity: 1; }
 }
 
 /* Secondary action on a notice screen ("Enter the details yourself"

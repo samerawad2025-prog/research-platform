@@ -21,6 +21,9 @@ export default function SiteShell({ children, showResearch = false }) {
   // Which section of the site is open, for the highlighted navigation pill.
   const section = pathname.startsWith('/research') ? 'research' : pathname.startsWith('/submit') ? 'submit' : null
   const current = (name) => (section === name ? (pathname === `/${name}` ? 'page' : 'true') : undefined)
+  // The confirmation form (not its preview): on a phone the header must not
+  // float over what is being checked.
+  const task = /^\/confirm\/[^/]+\/?$/.test(pathname)
   // Marks that the visitor has moved within the site, so the stylesheet leaves
   // page entrances to the view transition from then on (app/globals.css).
   const firstPath = useRef(pathname)
@@ -44,7 +47,7 @@ export default function SiteShell({ children, showResearch = false }) {
 
       {/* Named inline: CSS modules would rename it, and the transition rules
           in app/globals.css would never match. */}
-      <header className={styles.header} style={{ viewTransitionName: 'site-header' }} data-scrolled={scrolled || undefined}>
+      <header className={styles.header} style={{ viewTransitionName: 'site-header' }} data-scrolled={scrolled || undefined} data-task={task || undefined}>
         <div className={styles.headerInner}>
           <Link href="/" className={styles.wordmark}>
             {t.wordmark}

@@ -1,5 +1,17 @@
 # CURRENT_STATUS.md
 
+## Confirm screen on small phones (2 January 2027)
+
+The phone keyboard's Go or Enter key, pressed in an author name or any one-line
+box, confirmed the whole record, and so did Enter on a tick box with a computer
+keyboard. Enter now only closes the box; only the Confirm button confirms. Long
+names wrap instead of being cut off, the abstract editor grows to show all of the text and
+keeps its paragraphs, a failed check or the "needs your attention" notice leads
+to the field, and a field with two readings no longer says it was not found. On
+phones the author rows are shorter and the header scrolls away on this page.
+Checked in a headless phone-sized browser with synthetic records, not on a real
+phone. No migration, consent, provider or cost change.
+
 ## Research files up to 50 MB (open PR, needs migration 0027)
 
 Large scanned theses were refused at 20 MB. The form, the intent and finalize checks, the admin redacted copy and the bucket now allow 50 MB, which is the most the Supabase free plan stores in one file and the most Gemini reads in one PDF. Vercel is not in the upload path (the browser uploads straight to Storage).

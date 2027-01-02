@@ -347,6 +347,7 @@ export const MESSAGES = {
       loadingSubtitle: 'This usually takes under a minute. The page will fill in on its own.',
       readySubtitle: 'Please check everything below, and correct anything we got wrong.',
       attention: (n) => (n === 1 ? '1 field needs your attention.' : `${n} fields need your attention.`),
+      attentionGo: (n) => (n === 1 ? 'Go to it' : 'Go to the first'),
       partial:
         'We read the beginning of your document, but couldn’t automatically verify every field. Please look over everything below carefully.',
       teamHeading: 'Research team',
@@ -376,6 +377,7 @@ export const MESSAGES = {
       edit: 'Edit',
       emptyHint: 'Not found in your paper. Tap to add it.',
       pairEmptyHint: 'Your paper doesn’t appear to have this in this language. You can leave it empty, or add your own wording so people searching in that language can find your study.',
+      chooseHint: 'Choose one below, or tap to type it.',
       neededToPublish: 'Needed before publication',
       conflicting: 'Your paper gives two different values here. Choose the correct one.',
       ambiguous: 'We could not confirm this value. Please check it.',
@@ -730,6 +732,7 @@ export const MESSAGES = {
           : n === 2
             ? 'هناك حقلان يحتاجان إلى انتباهك.'
             : `هناك ${n} حقول تحتاج إلى انتباهك.`,
+      attentionGo: (n) => (n === 1 ? 'انتقل إليه' : 'انتقل إلى أولها'),
       partial:
         'قرأنا بداية مستندك، لكننا لم نتمكن من التحقق تلقائياً من كل حقل. يرجى مراجعة جميع التفاصيل أدناه بعناية.',
       teamHeading: 'فريق البحث',
@@ -758,6 +761,7 @@ export const MESSAGES = {
       edit: 'تعديل',
       emptyHint: 'لم نعثر عليه في بحثك. اضغط لإضافته.',
       pairEmptyHint: 'لا يبدو أن بحثك يتضمن هذا المحتوى بهذه اللغة. يمكنك ترك الحقل فارغاً، أو إضافته بصياغتك ليعثر عليه من يبحث بهذه اللغة.',
+      chooseHint: 'اختر من الأسفل، أو اضغط لكتابتها.',
       neededToPublish: 'مطلوب قبل النشر',
       conflicting: 'يذكر بحثك قيمتين مختلفتين هنا. اختر الصحيحة.',
       ambiguous: 'تعذّر علينا التأكد من هذه القيمة. يرجى التحقق منها.',
