@@ -281,3 +281,5 @@ jobs:
         run: node supabase/tests/article-stats-postgres.test.js
       - name: Files up to 50 MB, migration 0027, real Postgres
         run: node supabase/tests/larger-files-postgres.test.js
+      - name: Arabic faculty names, migration 0028, real Postgres
+        run: node supabase/tests/faculty-names-postgres.test.js

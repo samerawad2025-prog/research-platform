@@ -1,5 +1,9 @@
 # CURRENT_STATUS.md
 
+## Arabic faculty names (open PR, needs migration 0028)
+
+The 21 University of Khartoum units now have Arabic names, confirmed by the founder on 2 January. A thesis that states its faculty in Arabic is then matched to it, and Arabic pages show the Arabic name. Not applied to production; the change is data only and no code depends on it.
+
 ## Research files up to 50 MB (open PR, needs migration 0027)
 
 Large scanned theses were refused at 20 MB. The form, the intent and finalize checks, the admin redacted copy and the bucket now allow 50 MB, which is the most the Supabase free plan stores in one file and the most Gemini reads in one PDF. Vercel is not in the upload path (the browser uploads straight to Storage).
